@@ -2,9 +2,13 @@
 \pset tuples_only on
 \pset format unaligned
 
-SELECT v2_access_harness.record_result('Migration history contains 001 through 008',
-  (SELECT count(*)=8 FROM supabase_migrations.schema_migrations),
-  'eight ordered local migration history rows');
+SELECT v2_access_harness.record_result('Migration history contains 001 through 010',
+  (SELECT array_agg(version ORDER BY version)=ARRAY[
+    '20260823022521','20260823030000','20260823040000','20260823050000',
+    '20260823060000','20260823070000','20260824220000','20260825090000',
+    '20260830120000','20260912090000'
+  ]::text[] FROM supabase_migrations.schema_migrations),
+  'exact ordered local migration history rows');
 SELECT v2_access_harness.record_result('v1 ten tables remain present',
   (SELECT count(*)=10 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
    WHERE n.nspname='public' AND c.relkind='r' AND c.relname IN

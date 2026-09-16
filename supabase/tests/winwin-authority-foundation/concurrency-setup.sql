@@ -1,0 +1,11 @@
+\set ON_ERROR_STOP on
+
+INSERT INTO public.winwin_identities(identity_id)
+VALUES ('22000000-0000-0000-0000-000000000001');
+INSERT INTO public.winwin_cases(case_id,created_by_identity_id)
+VALUES ('32000000-0000-0000-0000-000000000001','22000000-0000-0000-0000-000000000001');
+INSERT INTO public.winwin_case_memberships(
+  membership_id,identity_id,case_id,source_type,valid_from)
+VALUES
+ ('42000000-0000-0000-0000-000000000001','22000000-0000-0000-0000-000000000001','32000000-0000-0000-0000-000000000001','DIRECT_GRANT',statement_timestamp()-interval '1 minute'),
+ ('42000000-0000-0000-0000-000000000002','22000000-0000-0000-0000-000000000001','32000000-0000-0000-0000-000000000001','DIRECT_GRANT',statement_timestamp()-interval '1 minute');
