@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { DEMO_ROLE_LABELS } from '../data/mockData';
 import { usePrototype } from '../state/PrototypeProvider';
 import type { NewUpdateInput, SharingScope } from '../types/prototype';
@@ -42,6 +42,7 @@ export function PrototypeNewUpdatePage() {
   return (
     <section className="v2-page v2-form-page">
       <header className="v2-page-heading"><p className="eyebrow">{workspaceCase?.displayName ?? '虛構展示個案'}｜虛構展示個案</p><h1>新增照顧變化</h1><p>記錄有來源的觀察、安排或問題，不把觀察寫成醫療診斷</p></header>
+      <div className="v2-card v2-ai-entry"><div><strong>想先把一段照顧描述整理成草稿？</strong><p>AI 整理助手是虛構資料 Prototype，不會直接建立正式照顧紀錄。</p></div><Link className="secondary-button" to={`/v2/prototype/cases/${caseId}/ai-care-draft`}>使用 AI 整理助手</Link></div>
       <form className="v2-card form-stack" onSubmit={submit}>
         {error && <p className="form-message error" role="alert">{error}</p>}
         <label>類型<select value={form.kind} onChange={(event) => update('kind', event.target.value as NewUpdateInput['kind'])}><option value="OBSERVATION">觀察</option><option value="ARRANGEMENT">照顧安排</option><option value="QUESTION">問題</option></select></label>

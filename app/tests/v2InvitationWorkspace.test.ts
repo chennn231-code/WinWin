@@ -201,6 +201,7 @@ describe('v2 invitation and multi-case workspace prototype', () => {
       '',
       'timeline',
       'updates/new',
+      'ai-care-draft',
       'actions',
       'circle',
       'records',

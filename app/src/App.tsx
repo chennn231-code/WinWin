@@ -28,6 +28,7 @@ import { PrototypeProfessionalRecordsPage } from './v2/pages/PrototypeProfession
 import { PrototypeProfessionalRecordNewPage } from './v2/pages/PrototypeProfessionalRecordNewPage';
 import { PrototypeProfessionalRecordDetailPage } from './v2/pages/PrototypeProfessionalRecordDetailPage';
 import { PrototypeProfessionalRecordCorrectionPage } from './v2/pages/PrototypeProfessionalRecordCorrectionPage';
+import { PrototypeAICareDraftPage } from './v2/pages/PrototypeAICareDraftPage';
 
 // Only matched Legacy routes import this module. Its AuthProvider and pages
 // share the existing Supabase singleton; WinWin never loads that import chain.
@@ -53,6 +54,7 @@ const v2CaseRouteElements: Record<V2GuardedCaseRouteSuffix, ReactNode> = {
   '': <PrototypeCaseHomePage />,
   timeline: <PrototypeTimelinePage />,
   'updates/new': <PrototypeNewUpdatePage />,
+  'ai-care-draft': <PrototypeAICareDraftPage />,
   actions: <PrototypeActionsPage />,
   circle: <PrototypeCirclePage />,
   records: <PrototypeProfessionalRecordsPage />,
