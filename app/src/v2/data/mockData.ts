@@ -169,6 +169,14 @@ export const INITIAL_PROTOTYPE_STATE: PrototypeState = {
     {
       id: 'responsibility-cycle-coverage-medication', actionId: 'coverage-medication-reminder', caseId: 'demo-case',
       assignee: { identityId: 'demo-identity-nurse', membershipId: 'demo-membership-nurse' }, assignedBy: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' }, status: 'ACCEPTED', endedAt: null
+    },
+    {
+      id: 'responsibility-cycle-timeline-breakfast', actionId: 'timeline-daily-breakfast', caseId: 'demo-case',
+      assignee: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' }, assignedBy: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' }, status: 'ACCEPTED', endedAt: null
+    },
+    {
+      id: 'responsibility-cycle-timeline-toileting', actionId: 'timeline-daily-toileting', caseId: 'demo-case',
+      assignee: { identityId: 'demo-identity-nurse', membershipId: 'demo-membership-nurse' }, assignedBy: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' }, status: 'ASSIGNED', endedAt: null
     }
   ],
   actionStatusHistory: [],
@@ -315,6 +323,7 @@ export const INITIAL_PROTOTYPE_STATE: PrototypeState = {
       responsibilityKind: 'CARE_EXECUTION',
       activityCategory: 'DAILY_CARE',
       careTime: { daypart: 'AFTERNOON', timeWindow: { start: '15:00', end: '17:00' }, flexibility: 'FIXED' },
+      temporalPattern: { recurrence: 'DAILY' },
       requestedAt: '2026-08-24T11:35:00+08:00',
       responseRequestedBy: '2026-08-24T17:00:00+08:00',
       dueAt: '2026-08-25T17:00:00+08:00',
@@ -330,6 +339,7 @@ export const INITIAL_PROTOTYPE_STATE: PrototypeState = {
       responsibilityKind: 'COORDINATION',
       activityCategory: 'MEALS',
       careTime: { daypart: 'EVENING', flexibility: 'FLEXIBLE' },
+      temporalPattern: { recurrence: 'DAILY' },
       dueAt: '2026-08-28T18:00:00+08:00',
       status: 'IN_PROGRESS',
       linkedQuestionId: 'meal-question'
@@ -343,6 +353,7 @@ export const INITIAL_PROTOTYPE_STATE: PrototypeState = {
       responsibilityKind: 'COORDINATION',
       activityCategory: 'OUTING_TRANSPORT',
       careTime: { daypart: 'MORNING', exactTime: '09:00', flexibility: 'FIXED' },
+      temporalPattern: { recurrence: 'ONE_TIME', date: '2026-09-22' },
       dueAt: '2026-08-29T09:00:00+08:00',
       status: 'DECLINED',
       linkedQuestionId: ''
@@ -356,6 +367,7 @@ export const INITIAL_PROTOTYPE_STATE: PrototypeState = {
       responsibilityKind: 'CARE_EXECUTION',
       activityCategory: 'AD_HOC_SUPPORT',
       careTime: { daypart: 'EVENING', flexibility: 'AS_NEEDED' },
+      temporalPattern: { recurrence: 'ONE_TIME' },
       dueAt: '2026-08-27T20:00:00+08:00',
       status: 'CANCELLED',
       linkedQuestionId: ''
@@ -369,6 +381,7 @@ export const INITIAL_PROTOTYPE_STATE: PrototypeState = {
       responsibilityKind: 'COORDINATION',
       activityCategory: 'COMPANIONSHIP',
       careTime: { daypart: 'EVENING', flexibility: 'FLEXIBLE' },
+      temporalPattern: { recurrence: 'DAILY' },
       dueAt: '2026-08-28T19:00:00+08:00',
       status: 'NEEDS_REASSIGNMENT',
       linkedQuestionId: ''
@@ -382,6 +395,7 @@ export const INITIAL_PROTOTYPE_STATE: PrototypeState = {
       responsibilityKind: 'COORDINATION',
       activityCategory: 'COORDINATION',
       careTime: { daypart: 'AFTERNOON', flexibility: 'FLEXIBLE' },
+      temporalPattern: { recurrence: 'DAILY' },
       dueAt: '2026-08-29T17:00:00+08:00',
       status: 'NEEDS_REASSIGNMENT',
       linkedQuestionId: 'skin-question'
@@ -395,6 +409,7 @@ export const INITIAL_PROTOTYPE_STATE: PrototypeState = {
       responsibilityKind: 'CARE_EXECUTION',
       activityCategory: 'MEDICATION_SUPPORT',
       careTime: { daypart: 'MORNING', exactTime: '08:00', flexibility: 'FIXED' },
+      temporalPattern: { recurrence: 'DAILY' },
       requestedAt: '2026-08-24T09:00:00+08:00',
       responseRequestedBy: '2026-08-24T12:00:00+08:00',
       dueAt: '2026-08-25T08:00:00+08:00',
@@ -411,6 +426,30 @@ export const INITIAL_PROTOTYPE_STATE: PrototypeState = {
       dueAt: '2026-08-26T22:00:00+08:00',
       status: 'PENDING_ACCEPTANCE',
       linkedQuestionId: ''
+    },
+    {
+      id: 'timeline-daily-breakfast', caseId: 'demo-case', title: '早餐協助', detail: '每天早晨準備早餐的虛構照顧需求',
+      creator: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' }, responsibilityKind: 'CARE_EXECUTION',
+      activityCategory: 'MEALS', careTime: { daypart: 'MORNING', exactTime: '08:30', flexibility: 'FIXED' }, temporalPattern: { recurrence: 'DAILY' },
+      dueAt: '2026-09-20T08:30:00+08:00', status: 'ACCEPTED', linkedQuestionId: ''
+    },
+    {
+      id: 'timeline-daily-toileting', caseId: 'demo-case', title: '早晨如廁協助', detail: '每天早晨的虛構生活照顧需求',
+      creator: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' }, responsibilityKind: 'CARE_EXECUTION',
+      activityCategory: 'DAILY_CARE', careTime: { daypart: 'MORNING', exactTime: '07:30', flexibility: 'FIXED' }, temporalPattern: { recurrence: 'DAILY' },
+      dueAt: '2026-09-20T07:30:00+08:00', status: 'PENDING_ACCEPTANCE', linkedQuestionId: ''
+    },
+    {
+      id: 'timeline-medical-appointment', caseId: 'demo-case', title: '回診陪同', detail: '第三天上午的虛構回診安排',
+      creator: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' }, responsibilityKind: 'CARE_EXECUTION',
+      activityCategory: 'MEDICAL_VISIT', careTime: { daypart: 'MORNING', exactTime: '10:00', flexibility: 'FIXED' }, temporalPattern: { recurrence: 'ONE_TIME', date: '2026-09-22' },
+      dueAt: '2026-09-22T10:00:00+08:00', status: 'PENDING_ACCEPTANCE', linkedQuestionId: ''
+    },
+    {
+      id: 'timeline-daily-information-gap', caseId: 'demo-case', title: '午間照顧確認', detail: '時間已知，但目前缺少足以判斷備援的資料',
+      creator: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' }, responsibilityKind: 'CARE_EXECUTION',
+      activityCategory: 'DAILY_CARE', careTime: { daypart: 'NOON', exactTime: '12:00', flexibility: 'FIXED' }, temporalPattern: { recurrence: 'DAILY' },
+      coverageInformationComplete: false, dueAt: '2026-09-20T12:00:00+08:00', status: 'PENDING_ACCEPTANCE', linkedQuestionId: ''
     }
   ],
   questions: [

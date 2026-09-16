@@ -19,3 +19,4 @@ export const COVERAGE_REASON_EXPLANATIONS: Record<CoverageReasonCode, string> = 
 
 export const LONG_TERM_BOUNDARY = '長期照顧中斷可能需要重新檢視整體照顧安排。本 Prototype 目前先協助整理既有照顧需求與備援缺口。';
 export const COVERAGE_PROTOTYPE_BOUNDARY = '這是依目前虛構資料進行的規則式 Prototype 檢查，不是風險分數、臨床判定或服務保證。';
+export const TEMPORAL_UNCERTAINTY_EXPLANATION = '目前缺少足夠的時間資訊，尚無法確認這項照顧需求是否會發生在本次中斷期間。';

@@ -21,6 +21,12 @@ export type SharingScope = 'AUTHOR_ONLY' | 'SHARED_CARE' | 'FAMILY_ONLY' | 'DIRE
 export type PrototypeResponsibilityKind = 'COORDINATION' | 'CARE_EXECUTION';
 export type PrototypeDaypart = 'MORNING' | 'NOON' | 'AFTERNOON' | 'EVENING' | 'NIGHT';
 export type PrototypeTimeFlexibility = 'FIXED' | 'FLEXIBLE' | 'AS_NEEDED';
+export type PrototypeRecurrence = 'ONE_TIME' | 'DAILY';
+export interface PrototypeTemporalPattern {
+  recurrence: PrototypeRecurrence;
+  /** Required for deterministically placed ONE_TIME occurrences. */
+  date?: string;
+}
 export type PrototypeCareActivityCategory =
   | 'DAILY_CARE' | 'MEALS' | 'MEDICATION_SUPPORT' | 'HOUSEWORK' | 'COMPANIONSHIP'
   | 'OUTING_TRANSPORT' | 'MEDICAL_VISIT' | 'COORDINATION' | 'AD_HOC_SUPPORT';
@@ -78,11 +84,15 @@ export interface PrototypeAction {
   activityCategory?: PrototypeCareActivityCategory;
   /** Optional care-time detail. No scheduling or cross-midnight semantics are inferred. */
   careTime?: PrototypeCareTime;
+  /** Prototype recurrence only; no weekly/custom/RRULE semantics. */
+  temporalPattern?: PrototypeTemporalPattern;
   /** Waiting-for-response metadata; distinct from care/action due time. */
   requestedAt?: string;
   responseRequestedBy?: string;
   /** A backup Action reuses the same lifecycle and points to its care need. */
   backupForActionId?: string;
+  /** Explicit Prototype fixture flag for incomplete assignment/coverage information. */
+  coverageInformationComplete?: boolean;
   dueAt: string;
   /** Demo projection derived from responsibilityCycles; never an authoritative pointer. */
   status: ActionStatus;
@@ -130,6 +140,7 @@ export interface NewUpdateInput {
   responsibilityKind?: PrototypeResponsibilityKind;
   activityCategory?: PrototypeCareActivityCategory;
   careTime?: PrototypeCareTime;
+  temporalPattern?: PrototypeTemporalPattern;
   responseRequestedBy?: string;
   assignee?: CaseParticipantRef;
   assigneeDisplayRole?: DemoRole;

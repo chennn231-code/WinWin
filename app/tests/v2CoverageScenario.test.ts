@@ -50,8 +50,9 @@ describe('deterministic care interruption coverage', () => {
     expect(analyzeScenarioCoverage(fixture([need()], []), scenario).results[0]).toMatchObject({ status: 'UNCOVERED', reasonCode: 'NO_BACKUP_ASSIGNMENT' });
   });
 
-  it('keeps missing information unknown rather than uncovered', () => {
-    const result = analyzeScenarioCoverage(fixture([need({ careTime: undefined })], []), scenario).results[0];
+  it('keeps coverage information gaps unknown rather than uncovered', () => {
+    const state = fixture([need({ coverageInformationComplete: false })], []);
+    const result = analyzeScenarioCoverage(state, scenario).results[0];
     expect(result).toMatchObject({ status: 'UNKNOWN', reasonCode: 'INSUFFICIENT_INFORMATION' });
   });
 

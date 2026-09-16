@@ -18,11 +18,12 @@ function result(action: PrototypeAction, status: CoverageStatus, reasonCode: Cov
   };
 }
 
-export function analyzeScenarioCoverage(state: PrototypeState, scenario: CareInterruptionScenario): CoverageAnalysis {
+export function analyzeCoverageForCareNeeds(state: PrototypeState, scenario: CareInterruptionScenario, careNeedIds: string[]): CoverageAnalysis {
   const unavailableMember = state.members.find((member) => member.id === scenario.unavailableMemberId && member.caseId === scenario.caseId);
-  const needs = state.actions.filter((action) => action.caseId === scenario.caseId && !action.backupForActionId);
+  const requested = new Set(careNeedIds);
+  const needs = state.actions.filter((action) => action.caseId === scenario.caseId && !action.backupForActionId && requested.has(action.id));
   const results = needs.map((need): CoverageResult => {
-    if (!unavailableMember || !need.activityCategory || !need.careTime) {
+    if (!unavailableMember || need.coverageInformationComplete === false) {
       return result(need, 'UNKNOWN', 'INSUFFICIENT_INFORMATION');
     }
     const candidates = [need, ...state.actions.filter((action) => action.caseId === scenario.caseId && action.backupForActionId === need.id)];
@@ -32,6 +33,7 @@ export function analyzeScenarioCoverage(state: PrototypeState, scenario: CareInt
       const member = state.members.find((item) => sameParticipant(item.participant, cycle.assignee));
       return [{ action, cycle, member }];
     });
+    if (projected.some(({ member }) => !member)) return result(need, 'UNKNOWN', 'INSUFFICIENT_INFORMATION');
     const available = projected.filter(({ cycle }) => !sameParticipant(cycle.assignee, unavailableMember.participant));
     const suitable = available.filter(({ action }) => action.responsibilityKind === need.responsibilityKind);
     const confirmed = suitable.find(({ cycle }) => cycle.status === 'ACCEPTED' || cycle.status === 'IN_PROGRESS');
@@ -60,4 +62,9 @@ export function analyzeScenarioCoverage(state: PrototypeState, scenario: CareInt
   const counts: CoverageAnalysis['counts'] = { COVERED: 0, UNCONFIRMED: 0, UNCOVERED: 0, UNKNOWN: 0 };
   for (const item of results) counts[item.status] += 1;
   return { scenarioId: scenario.id, results, counts };
+}
+
+export function analyzeScenarioCoverage(state: PrototypeState, scenario: CareInterruptionScenario): CoverageAnalysis {
+  const careNeedIds = state.actions.filter((action) => action.caseId === scenario.caseId && !action.backupForActionId).map((action) => action.id);
+  return analyzeCoverageForCareNeeds(state, scenario, careNeedIds);
 }
