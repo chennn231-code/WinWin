@@ -1,4 +1,5 @@
 import type { CaseParticipantRef } from '../authorization/domainAuthorizationContract';
+import type { CareInterruptionScenario } from '../scenario/model';
 
 export type DemoRole = 'FAMILY' | 'DAY_CARE' | 'NURSE';
 export type PrimaryIdentityType = 'SELF' | 'FAMILY' | 'PROFESSIONAL';
@@ -80,6 +81,8 @@ export interface PrototypeAction {
   /** Waiting-for-response metadata; distinct from care/action due time. */
   requestedAt?: string;
   responseRequestedBy?: string;
+  /** A backup Action reuses the same lifecycle and points to its care need. */
+  backupForActionId?: string;
   dueAt: string;
   /** Demo projection derived from responsibilityCycles; never an authoritative pointer. */
   status: ActionStatus;
@@ -396,6 +399,8 @@ export interface PrototypeState {
   actionStatusHistory: PrototypeActionStatusHistory[];
   professionalRecordVersions: ProfessionalRecordVersion[];
   readCursors: PrototypeReadCursor[];
+  careInterruptionScenarios: CareInterruptionScenario[];
+  activeCareInterruptionScenarioId: string | null;
   invitationSessionIds: string[];
   lastInvitationId: string | null;
   successMessage: string | null;

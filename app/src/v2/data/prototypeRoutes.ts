@@ -4,6 +4,7 @@ export const V2_GUARDED_CASE_ROUTE_SUFFIXES = [
   'updates/new',
   'ai-care-draft',
   'actions',
+  'coverage-scenario',
   'circle',
   'records',
   'records/new',

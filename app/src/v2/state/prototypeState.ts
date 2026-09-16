@@ -16,6 +16,7 @@ import type {
   TimelineEntry
 } from '../types/prototype';
 import type { CaseParticipantRef } from '../authorization/domainAuthorizationContract';
+import type { NewCareInterruptionScenario, ScenarioBackupInput } from '../scenario/model';
 
 const ACTION_TRANSITIONS: Partial<Record<ActionStatus, ActionStatus[]>> = {
   PENDING_ACCEPTANCE: ['ACCEPTED', 'DECLINED'],
@@ -26,6 +27,59 @@ const ACTION_TRANSITIONS: Partial<Record<ActionStatus, ActionStatus[]>> = {
 
 export function createInitialPrototypeState(): PrototypeState {
   return structuredClone(INITIAL_PROTOTYPE_STATE);
+}
+
+export function saveCareInterruptionScenario(state: PrototypeState, input: NewCareInterruptionScenario): PrototypeState {
+  const member = state.members.find((item) => item.id === input.unavailableMemberId && item.caseId === input.caseId);
+  if (!member || !currentActorGrantPaths(state, input.caseId).length) return state;
+  const id = `care-interruption-${state.careInterruptionScenarios.length + 1}`;
+  const scenario = { ...input, id, createdAt: demoRecordedAt(nextDemoActivitySequence(state, input.caseId)) };
+  return {
+    ...state,
+    careInterruptionScenarios: [...state.careInterruptionScenarios, scenario],
+    activeCareInterruptionScenarioId: id,
+    successMessage: '已建立虛構照顧中斷情境'
+  };
+}
+
+export function createScenarioBackupAction(state: PrototypeState, input: ScenarioBackupInput): PrototypeState {
+  const scenario = state.careInterruptionScenarios.find((item) => item.id === input.scenarioId);
+  const need = state.actions.find((item) => item.id === input.careNeedActionId && !item.backupForActionId);
+  const actor = scenario && resolveCurrentDemoActor(state, scenario.caseId);
+  const member = scenario && state.members.find((item) => item.caseId === scenario.caseId && item.status === 'ACTIVE' && sameParticipant(item.participant, input.assignee));
+  const creationAllowed = scenario && actor ? demoActionCreationAvailability(state, scenario.caseId, actor).allowed : false;
+  if (!scenario || !need || need.caseId !== scenario.caseId || !actor || !member || !creationAllowed) return state;
+  const id = `scenario-backup-${state.actions.length + 1}`;
+  const requestedAt = demoRecordedAt(nextDemoActivitySequence(state, scenario.caseId));
+  return {
+    ...state,
+    actions: [...state.actions, {
+      id,
+      caseId: scenario.caseId,
+      title: `替代安排：${need.title}`,
+      detail: '由照顧中斷情境建立的虛構替代安排',
+      creator: actor,
+      responsibilityKind: input.responsibilityKind,
+      activityCategory: need.activityCategory,
+      careTime: need.careTime,
+      requestedAt,
+      responseRequestedBy: input.responseRequestedBy,
+      backupForActionId: need.id,
+      dueAt: need.dueAt,
+      status: 'PENDING_ACCEPTANCE',
+      linkedQuestionId: ''
+    }],
+    responsibilityCycles: [...state.responsibilityCycles, {
+      id: `responsibility-cycle-${id}`,
+      actionId: id,
+      caseId: scenario.caseId,
+      assignee: input.assignee,
+      assignedBy: actor,
+      status: 'ASSIGNED',
+      endedAt: null
+    }],
+    successMessage: '已建立等待對方接受的虛構替代安排'
+  };
 }
 
 function exactlyOneOrNull<T>(items: T[], invariant: string): T | null {

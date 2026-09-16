@@ -110,6 +110,8 @@ export const INITIAL_PROTOTYPE_STATE: PrototypeState = {
   lastInvitationId: null,
   invitationSessionIds: [],
   readCursors: [],
+  careInterruptionScenarios: [],
+  activeCareInterruptionScenarioId: null,
   invitations: [
     {
       id: 'invite-family-ready', previousInvitationId: null, caseId: 'harbor-case', caseDisplayName: '王奶奶', maskedCaseDisplayName: '王○○長輩', inviterName: '王家協作管理者',
@@ -163,6 +165,10 @@ export const INITIAL_PROTOTYPE_STATE: PrototypeState = {
     {
       id: 'responsibility-cycle-meal', actionId: 'action-meal-followup', caseId: 'demo-case',
       assignee: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' }, assignedBy: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' }, status: 'IN_PROGRESS', endedAt: null
+    },
+    {
+      id: 'responsibility-cycle-coverage-medication', actionId: 'coverage-medication-reminder', caseId: 'demo-case',
+      assignee: { identityId: 'demo-identity-nurse', membershipId: 'demo-membership-nurse' }, assignedBy: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' }, status: 'ACCEPTED', endedAt: null
     }
   ],
   actionStatusHistory: [],
@@ -379,6 +385,32 @@ export const INITIAL_PROTOTYPE_STATE: PrototypeState = {
       dueAt: '2026-08-29T17:00:00+08:00',
       status: 'NEEDS_REASSIGNMENT',
       linkedQuestionId: 'skin-question'
+    },
+    {
+      id: 'coverage-medication-reminder',
+      caseId: 'demo-case',
+      title: '早晨用藥提醒',
+      detail: '只記錄提醒需要，不包含藥物管理或醫療判斷',
+      creator: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' },
+      responsibilityKind: 'CARE_EXECUTION',
+      activityCategory: 'MEDICATION_SUPPORT',
+      careTime: { daypart: 'MORNING', exactTime: '08:00', flexibility: 'FIXED' },
+      requestedAt: '2026-08-24T09:00:00+08:00',
+      responseRequestedBy: '2026-08-24T12:00:00+08:00',
+      dueAt: '2026-08-25T08:00:00+08:00',
+      status: 'ACCEPTED',
+      linkedQuestionId: ''
+    },
+    {
+      id: 'coverage-unknown-night-support',
+      caseId: 'demo-case',
+      title: '夜間臨時協助',
+      detail: '目前尚未補齊照顧時間與活動分類',
+      creator: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' },
+      responsibilityKind: 'CARE_EXECUTION',
+      dueAt: '2026-08-26T22:00:00+08:00',
+      status: 'PENDING_ACCEPTANCE',
+      linkedQuestionId: ''
     }
   ],
   questions: [

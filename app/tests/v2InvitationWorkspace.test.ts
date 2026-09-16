@@ -203,6 +203,7 @@ describe('v2 invitation and multi-case workspace prototype', () => {
       'updates/new',
       'ai-care-draft',
       'actions',
+      'coverage-scenario',
       'circle',
       'records',
       'records/new',

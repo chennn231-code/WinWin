@@ -1,0 +1,68 @@
+import { useState, type FormEvent } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { RESPONSIBILITY_KIND_LABELS, NO_AVAILABILITY_GUARANTEE, EMERGENCY_BOUNDARY } from '../data/actionPresentation';
+import { CARE_ACTIVITY_CATEGORY_LABELS, TIME_FLEXIBILITY_LABELS, careTimeDetail, formatPrototypeDateTime } from '../data/careActivityPresentation';
+import { DEMO_ROLE_LABELS } from '../data/mockData';
+import { usePrototype } from '../state/PrototypeProvider';
+import { analyzeScenarioCoverage } from '../scenario/coverageEngine';
+import type { CareInterruptionDuration, CoverageAnalysis } from '../scenario/model';
+import { COVERAGE_PROTOTYPE_BOUNDARY, COVERAGE_STATUS_LABELS, LONG_TERM_BOUNDARY, SCENARIO_DURATION_LABELS } from '../scenario/presentation';
+import type { PrototypeResponsibilityKind } from '../types/prototype';
+import { currentActorGrantPaths } from '../state/prototypeState';
+import { visibleActionsForCurrentActor } from '../state/caseCollaborationSelectors';
+
+const statusOrder = ['COVERED', 'UNCONFIRMED', 'UNCOVERED', 'UNKNOWN'] as const;
+
+export function PrototypeCoverageScenarioPage() {
+  const { state, saveInterruptionScenario, createScenarioBackup } = usePrototype();
+  const { caseId = 'demo-case' } = useParams();
+  const canManageScenario = currentActorGrantPaths(state, caseId).some(({ grant }) => grant.capabilities.includes('ACCESS_INVITE'));
+  const members = state.members.filter((member) => member.caseId === caseId);
+  const [unavailableMemberId, setUnavailableMemberId] = useState(members[0]?.id ?? '');
+  const [startAt, setStartAt] = useState('2026-09-20T08:00');
+  const [duration, setDuration] = useState<CareInterruptionDuration>('HOURS_72');
+  const [analysis, setAnalysis] = useState<CoverageAnalysis | null>(null);
+  const [backupNeedId, setBackupNeedId] = useState<string | null>(null);
+  const [backupMemberId, setBackupMemberId] = useState('');
+  const [backupKind, setBackupKind] = useState<PrototypeResponsibilityKind>('CARE_EXECUTION');
+  const [responseRequestedBy, setResponseRequestedBy] = useState('2026-09-19T17:00');
+  const scenario = state.careInterruptionScenarios.find((item) => item.id === state.activeCareInterruptionScenarioId && item.caseId === caseId) ?? null;
+  const unavailableMember = scenario ? state.members.find((member) => member.id === scenario.unavailableMemberId) : null;
+  const backupMembers = members.filter((member) => member.status === 'ACTIVE' && member.id !== scenario?.unavailableMemberId);
+
+  const createScenario = (event: FormEvent) => {
+    event.preventDefault();
+    saveInterruptionScenario({ caseId, unavailableMemberId, startAt, duration });
+    setAnalysis(null);
+  };
+  const runAnalysis = () => {
+    if (scenario) setAnalysis(analyzeScenarioCoverage({ ...state, actions: visibleActionsForCurrentActor(state, caseId) }, scenario));
+  };
+  const saveBackup = (event: FormEvent) => {
+    event.preventDefault();
+    const member = backupMembers.find((item) => item.id === backupMemberId);
+    if (!scenario || !backupNeedId || !member) return;
+    createScenarioBackup({ scenarioId: scenario.id, careNeedActionId: backupNeedId, assignee: member.participant, responsibilityKind: backupKind, responseRequestedBy });
+    setBackupNeedId(null);
+  };
+
+  if (!canManageScenario) return <section className="v2-page v2-access-denied-page"><h1>目前無法使用照顧中斷情境</h1><p>此 Prototype 只讓具備個案協作管理路徑的成員建立或查看情境，且不會顯示未授權內容。</p><Link className="primary-button" to={`/v2/prototype/cases/${caseId}`}>返回個案首頁</Link></section>;
+
+  return <section className="v2-page">
+    <header className="v2-page-heading"><p className="eyebrow">虛構照顧中斷情境</p><h1>如果明天我不能照顧呢？</h1><p>用目前已有的照顧安排，逐項檢查中斷期間是否有明確備援。</p></header>
+    <p className="v2-scope-note">{COVERAGE_PROTOTYPE_BOUNDARY}</p>
+    <form className="v2-card form-stack" onSubmit={createScenario}>
+      <h2>建立情境</h2>
+      <label>無法提供照顧的成員<select value={unavailableMemberId} onChange={(event) => setUnavailableMemberId(event.target.value)}>{members.map((member) => <option value={member.id} key={member.id}>{member.name}（{DEMO_ROLE_LABELS[member.role]}）</option>)}</select></label>
+      <div className="v2-form-row"><label>中斷開始時間<input type="datetime-local" value={startAt} onChange={(event) => setStartAt(event.target.value)} /></label><label>中斷期間<select value={duration} onChange={(event) => setDuration(event.target.value as CareInterruptionDuration)}>{Object.entries(SCENARIO_DURATION_LABELS).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label></div>
+      <button className="primary-button" type="submit">檢視受影響的照顧需求</button>
+    </form>
+    {scenario && <section className="v2-card"><h2>{unavailableMember?.name}自 {formatPrototypeDateTime(scenario.startAt)} 起，{SCENARIO_DURATION_LABELS[scenario.duration]}無法提供照顧</h2>{scenario.duration === 'LONG_TERM' && <p>{LONG_TERM_BOUNDARY}</p>}<p>原本安排不會被刪除或改寫；此處只進行情境模擬。</p><small>Phase 1 檢查目前列出的照顧需求，不推算行事曆週期、跨午夜日期或實際服務可用性。</small><button className="primary-button" type="button" onClick={runAnalysis}>{analysis ? '重新檢查目前安排' : '執行照顧備援檢查'}</button></section>}
+    {analysis && <>
+      <section className="v2-card"><h2>Coverage Summary｜照顧備援摘要</h2><p>本次檢查 {analysis.results.length} 項照顧需求</p><div className="v2-principles">{statusOrder.map((status) => <span key={status}>{COVERAGE_STATUS_LABELS[status]}：{analysis.counts[status]}</span>)}</div><small>只有「沒有替代安排」代表目前 Prototype 資料支持存在具體缺口；「尚待確認」與「資料不足」保留不同意義。</small></section>
+      <div className="v2-action-list">{analysis.results.map((item) => <article className="v2-card" key={item.careNeedActionId} id={`coverage-${item.careNeedActionId}`}><div className="v2-card-heading"><div><span className="v2-fake-label">{item.activityCategory ? CARE_ACTIVITY_CATEGORY_LABELS[item.activityCategory] : '活動資料待補'}</span><h2>{item.title}</h2></div><strong>{COVERAGE_STATUS_LABELS[item.status]}</strong></div><p>{careTimeDetail(item.careTime) ?? '照顧時間資料不足'}{item.careTime?.flexibility ? `｜${TIME_FLEXIBILITY_LABELS[item.careTime.flexibility]}` : ''}</p><p>{item.explanation}</p>{item.relevantMemberName && <dl className="v2-meta-grid"><div><dt>相關成員</dt><dd>{item.relevantMemberName}</dd></div><div><dt>責任類型</dt><dd>{item.responsibilityKind ? RESPONSIBILITY_KIND_LABELS[item.responsibilityKind] : '未確認'}</dd></div></dl>}{item.status !== 'COVERED' && <div className="v2-form-actions"><button className="secondary-button" type="button" onClick={() => { setBackupNeedId(item.careNeedActionId); setBackupMemberId(backupMembers[0]?.id ?? ''); }}>建立替代安排</button><button className="secondary-button" type="button">補充照顧資訊</button><button className="secondary-button" type="button">查看可考慮的長照／在地資源</button></div>}</article>)}</div>
+    </>}
+    {backupNeedId && scenario && <form className="v2-card form-stack" onSubmit={saveBackup}><h2>建立虛構替代安排</h2><p>{analysis?.results.find((item) => item.careNeedActionId === backupNeedId)?.title}</p><label>詢問成員<select value={backupMemberId} onChange={(event) => setBackupMemberId(event.target.value)}>{backupMembers.map((member) => <option value={member.id} key={member.id}>{member.name}</option>)}</select></label><label>責任類型<select value={backupKind} onChange={(event) => setBackupKind(event.target.value as PrototypeResponsibilityKind)}>{Object.entries(RESPONSIBILITY_KIND_LABELS).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label><label>希望回覆時間<input type="datetime-local" value={responseRequestedBy} onChange={(event) => setResponseRequestedBy(event.target.value)} /></label><p>建立後先是「等待接受」，不會自動視為已有備援。請重新檢查安排以查看最新結果。</p><button className="primary-button" type="submit">建立等待接受的替代安排</button></form>}
+    {scenario && <section className="v2-card"><h2>下一步</h2><p>{NO_AVAILABILITY_GUARANTEE}</p><p>{EMERGENCY_BOUNDARY}</p><div className="v2-form-actions"><button className="secondary-button" type="button">詢問其他家庭成員</button><Link className="secondary-button" to={`/v2/prototype/cases/${caseId}/actions`}>前往接受或處理替代安排</Link></div></section>}
+  </section>;
+}

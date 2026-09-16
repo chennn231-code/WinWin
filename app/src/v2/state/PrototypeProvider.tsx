@@ -1,9 +1,10 @@
 import { createContext, useContext, useMemo, useState, type PropsWithChildren } from 'react';
-import { addCareUpdate, advanceDemoReadCursor, beginIdentityRegistration, completeIdentityRegistration, createInitialPrototypeState, resolveQuestion, selectDemoActor, selectIdentityType, selectProfessionalType, transitionAction } from './prototypeState';
+import { addCareUpdate, advanceDemoReadCursor, beginIdentityRegistration, completeIdentityRegistration, createInitialPrototypeState, createScenarioBackupAction, resolveQuestion, saveCareInterruptionScenario, selectDemoActor, selectIdentityType, selectProfessionalType, transitionAction } from './prototypeState';
 import { acceptPrototypeInvitation, createPrototypeInvitation, declinePrototypeInvitation, removeWorkspaceCaseAccess, resendPrototypeInvitation, revokePrototypeInvitation, setProfessionalVerification, simulateInvitationLogin, togglePrivateTag } from './invitationWorkspaceState';
 import { publishProfessionalRecord } from './professionalRecordState';
 import type { CaseParticipantRef } from '../authorization/domainAuthorizationContract';
 import type { ActionStatus, ActivityBoundary, DemoRole, IdentityRegistrationMode, NewUpdateInput, PrimaryIdentityType, ProfessionalRecordDraft, ProfessionalType, PrototypeInvitationInput, PrototypeState } from '../types/prototype';
+import type { NewCareInterruptionScenario, ScenarioBackupInput } from '../scenario/model';
 
 interface PrototypeContextValue {
   /** Presentation/demo adapter marker. This provider is not security enforcement. */
@@ -28,6 +29,8 @@ interface PrototypeContextValue {
   removeCaseAccess: (caseId: string, reason: 'EXPIRED' | 'REVOKED') => void;
   advanceReadCursor: (caseId: string, requestedBoundary: ActivityBoundary) => void;
   publishRecord: (draft: ProfessionalRecordDraft) => string | null;
+  saveInterruptionScenario: (input: NewCareInterruptionScenario) => void;
+  createScenarioBackup: (input: ScenarioBackupInput) => void;
   clearSuccess: () => void;
 }
 
@@ -63,6 +66,8 @@ export function PrototypeProvider({ children, initialState }: PropsWithChildren<
       setState(next);
       return publishedId;
     },
+    saveInterruptionScenario: (input) => setState((current) => saveCareInterruptionScenario(current, input)),
+    createScenarioBackup: (input) => setState((current) => createScenarioBackupAction(current, input)),
     clearSuccess: () => setState((current) => ({ ...current, successMessage: null }))
   }), [state]);
   return <PrototypeContext.Provider value={value}>{children}</PrototypeContext.Provider>;
