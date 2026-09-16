@@ -17,6 +17,7 @@ export type ProfessionalType =
 export type IdentityRegistrationMode = 'PRIMARY' | 'SECONDARY';
 export type UpdateKind = 'OBSERVATION' | 'ARRANGEMENT' | 'QUESTION' | 'ANSWER' | 'ACTION_EVENT';
 export type SharingScope = 'AUTHOR_ONLY' | 'SHARED_CARE' | 'FAMILY_ONLY' | 'DIRECT_PARTICIPANTS';
+export type PrototypeResponsibilityKind = 'COORDINATION' | 'CARE_EXECUTION';
 export type ActionStatus =
   | 'PENDING_ACCEPTANCE'
   | 'ACCEPTED'
@@ -59,6 +60,8 @@ export interface PrototypeAction {
   title: string;
   detail: string;
   creator: CaseParticipantRef;
+  /** Chosen for this Action; never inferred from the assignee's role or relationship. */
+  responsibilityKind: PrototypeResponsibilityKind;
   dueAt: string;
   /** Demo projection derived from responsibilityCycles; never an authoritative pointer. */
   status: ActionStatus;
@@ -103,6 +106,7 @@ export interface NewUpdateInput {
   purpose: string;
   sharingScope: SharingScope;
   needsAction: boolean;
+  responsibilityKind?: PrototypeResponsibilityKind;
   assignee?: CaseParticipantRef;
   assigneeDisplayRole?: DemoRole;
   dueAt?: string;

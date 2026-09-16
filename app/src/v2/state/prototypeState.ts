@@ -243,6 +243,18 @@ export function currentPrototypeAssigneeProjection(state: PrototypeState, action
   };
 }
 
+/** Display projection may retain the assignee after the Action itself is completed. */
+export function prototypeActionAssigneeProjection(state: PrototypeState, actionId: string) {
+  const current = deriveCurrentPrototypeResponsibilityCycle(state, actionId);
+  const completed = state.responsibilityCycles.filter((cycle) =>
+    cycle.actionId === actionId && cycle.status === 'COMPLETED');
+  if (completed.length > 1) throw new Error('MULTIPLE_COMPLETED_RESPONSIBILITY_CYCLES');
+  const cycle = current ?? completed[0] ?? null;
+  if (!cycle) return null;
+  const member = state.members.find((item) => sameParticipant(item.participant, cycle.assignee));
+  return { participant: cycle.assignee, displayName: member?.name ?? '虛構個案成員', displayRole: member?.role ?? null };
+}
+
 /** Demo CTA projection only. Real authorization remains a server/database concern. */
 export function demoActionOperationAvailability(
   state: PrototypeState,
@@ -303,7 +315,7 @@ export function transitionAction(
       changedAt: demoRecordedAt(nextDemoActivitySequence(state, action.caseId)),
       activitySequence: nextDemoActivitySequence(state, action.caseId)
     }],
-    successMessage: nextStatus === 'COMPLETED' ? '已記錄負責者聲明處理完成，問題仍需另外確認是否解決' : '處理事項狀態已更新'
+    successMessage: nextStatus === 'COMPLETED' ? '處理事項已完成；這不一定代表實際照顧已完成，問題也需另外確認。' : '處理事項狀態已更新'
   };
 }
 
@@ -406,7 +418,7 @@ export function addCareUpdate(state: PrototypeState, input: NewUpdateInput, now?
   const actionAvailability = input.needsAction
     ? demoActionCreationAvailability(state, input.caseId, input.actor, serverLikeNow)
     : { source: 'DEMO_NON_AUTHORITATIVE' as const, allowed: true };
-  const validAssignee = !input.needsAction || (Boolean(input.assignee) && state.members.some((member) =>
+  const validAssignee = !input.needsAction || (Boolean(input.responsibilityKind) && Boolean(input.assignee) && state.members.some((member) =>
     member.caseId === input.caseId && input.assignee && sameParticipant(member.participant, input.assignee) && member.status === 'ACTIVE'));
   if (!allowedPath || !actionAvailability.allowed || !validAssignee) return state;
   const id = `demo-update-${state.timeline.length + 1}`;
@@ -449,6 +461,7 @@ export function addCareUpdate(state: PrototypeState, input: NewUpdateInput, now?
         title: `跟進：${input.content.trim().slice(0, 24)}`,
         detail: '由新增照顧變化時建立的虛構處理事項',
         creator: input.actor,
+        responsibilityKind: input.responsibilityKind!,
         dueAt: input.dueAt,
         status: 'PENDING_ACCEPTANCE' as const,
         linkedQuestionId: questionId ?? ''

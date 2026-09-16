@@ -13,6 +13,8 @@ import type {
 } from '../types/prototype';
 import type { CaseParticipantRef } from '../authorization/domainAuthorizationContract';
 import { currentActorGrantPaths, demoActivityBoundary, deriveCurrentPrototypeResponsibilityCycle, resolveCurrentDemoActor } from './prototypeState';
+import { ACTION_STATUS_LABELS } from '../data/mockData';
+import { RESPONSIBILITY_KIND_LABELS } from '../data/actionPresentation';
 
 const relationshipLabels: Record<DemoRole, string> = {
   FAMILY: '家庭成員',
@@ -260,7 +262,9 @@ export function caseActivityResponseForCurrentActor(state: PrototypeState, caseI
       displayTimestamp: history.changedAt,
       demoSequence: history.activitySequence,
       boundary: demoActivityBoundary(caseId, history.activitySequence),
-      summary: `處理事項狀態：${history.fromStatus} → ${history.toStatus}`,
+      summary: action
+        ? `處理事項（${RESPONSIBILITY_KIND_LABELS[action.responsibilityKind]}）：${ACTION_STATUS_LABELS[history.fromStatus]} → ${ACTION_STATUS_LABELS[history.toStatus]}`
+        : `處理事項狀態：${ACTION_STATUS_LABELS[history.fromStatus]} → ${ACTION_STATUS_LABELS[history.toStatus]}`,
       sharingScope: 'DIRECT_PARTICIPANTS',
       participantRefs: action ? [action.creator, history.actor] : [history.actor],
       participantDisplayRoles: [history.actorDisplayRole],

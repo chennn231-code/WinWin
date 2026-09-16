@@ -28,7 +28,7 @@ export const VERIFICATION_STATUS_LABELS = {
 } as const;
 
 export const ACTION_STATUS_LABELS: Record<ActionStatus, string> = {
-  PENDING_ACCEPTANCE: '等待接受', ACCEPTED: '已接受', IN_PROGRESS: '處理中', COMPLETED: '已完成',
+  PENDING_ACCEPTANCE: '等待接受', ACCEPTED: '已接受', IN_PROGRESS: '處理中', COMPLETED: '處理事項已完成',
   DECLINED: '已拒絕', NEEDS_REASSIGNMENT: '需要重新指派', CANCELLED: '已取消'
 };
 
@@ -306,6 +306,7 @@ export const INITIAL_PROTOTYPE_STATE: PrototypeState = {
       title: '服務時協助觀察手臂泛紅情況',
       detail: '依現場可見狀況回覆家屬，不作診斷或醫囑',
       creator: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' },
+      responsibilityKind: 'CARE_EXECUTION',
       dueAt: '2026-08-25T17:00:00+08:00',
       status: 'PENDING_ACCEPTANCE',
       linkedQuestionId: 'skin-question'
@@ -316,9 +317,43 @@ export const INITIAL_PROTOTYPE_STATE: PrototypeState = {
       title: '整理下週餐點取得方式',
       detail: '與家人確認送餐日後更新共同照顧摘要',
       creator: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' },
+      responsibilityKind: 'COORDINATION',
       dueAt: '2026-08-28T18:00:00+08:00',
       status: 'IN_PROGRESS',
       linkedQuestionId: 'meal-question'
+    },
+    {
+      id: 'action-declined-transport',
+      caseId: 'demo-case',
+      title: '詢問週五回診接送協助',
+      detail: '原詢問對象已婉拒，需要決定下一步聯絡方式',
+      creator: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' },
+      responsibilityKind: 'COORDINATION',
+      dueAt: '2026-08-29T09:00:00+08:00',
+      status: 'DECLINED',
+      linkedQuestionId: ''
+    },
+    {
+      id: 'action-cancelled-checkin',
+      caseId: 'demo-case',
+      title: '原定晚間電話確認',
+      detail: '原安排已取消，可依目前需要重新選擇後續方式',
+      creator: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' },
+      responsibilityKind: 'CARE_EXECUTION',
+      dueAt: '2026-08-27T20:00:00+08:00',
+      status: 'CANCELLED',
+      linkedQuestionId: ''
+    },
+    {
+      id: 'action-needs-reassignment-evening',
+      caseId: 'demo-case',
+      title: '重新確認晚間陪同安排',
+      detail: '原負責安排已中止，目前需要選擇下一步',
+      creator: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' },
+      responsibilityKind: 'COORDINATION',
+      dueAt: '2026-08-28T19:00:00+08:00',
+      status: 'NEEDS_REASSIGNMENT',
+      linkedQuestionId: ''
     },
     {
       id: 'action-river-followup',
@@ -326,6 +361,7 @@ export const INITIAL_PROTOTYPE_STATE: PrototypeState = {
       title: '確認下次護理服務交接窗口',
       detail: '原負責人的服務期間已結束，等待協作管理者重新指派',
       creator: { identityId: 'demo-identity-nurse', membershipId: 'demo-membership-river' },
+      responsibilityKind: 'COORDINATION',
       dueAt: '2026-08-29T17:00:00+08:00',
       status: 'NEEDS_REASSIGNMENT',
       linkedQuestionId: 'skin-question'

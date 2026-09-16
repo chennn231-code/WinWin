@@ -1,10 +1,22 @@
+import { useState } from 'react';
 import { ACTION_STATUS_LABELS, DEMO_ROLE_LABELS, QUESTION_STATUS_LABELS } from '../data/mockData';
+import {
+  ACTION_COMPLETION_EXPLANATION,
+  EMERGENCY_BOUNDARY,
+  NO_AVAILABILITY_GUARANTEE,
+  PROTOTYPE_RECOVERY_CHOICES,
+  RESPONSIBILITY_KIND_LABELS,
+  recoveryGuidance,
+  recoveryHeading,
+  responsibilityStatusMessage,
+  type PrototypeRecoveryChoice
+} from '../data/actionPresentation';
 import { StatusPill } from '../components/PrototypeShell';
 import { usePrototype } from '../state/PrototypeProvider';
 import type { ActionStatus } from '../types/prototype';
 import { useParams } from 'react-router-dom';
 import { currentActorCanViewQuestion, visibleActionsForCurrentActor } from '../state/caseCollaborationSelectors';
-import { currentPrototypeAssigneeProjection, demoActionOperationAvailability, demoQuestionOperationAvailability } from '../state/prototypeState';
+import { demoActionOperationAvailability, demoQuestionOperationAvailability, prototypeActionAssigneeProjection } from '../state/prototypeState';
 
 const nextStep: Partial<Record<ActionStatus, { status: ActionStatus; label: string }>> = {
   PENDING_ACCEPTANCE: { status: 'ACCEPTED', label: '接受這項指派' },
@@ -14,6 +26,7 @@ const nextStep: Partial<Record<ActionStatus, { status: ActionStatus; label: stri
 
 export function PrototypeActionsPage() {
   const { state, moveAction, markQuestionResolved, clearSuccess } = usePrototype();
+  const [recoverySelections, setRecoverySelections] = useState<Record<string, PrototypeRecoveryChoice | undefined>>({});
   const { caseId = 'demo-case' } = useParams();
   const caseActions = visibleActionsForCurrentActor(state, caseId);
   return (
@@ -24,17 +37,21 @@ export function PrototypeActionsPage() {
       <div className="v2-action-list">{caseActions.map((action) => {
         const step = nextStep[action.status];
         const canAct = step && demoActionOperationAvailability(state, action.id, step.status).allowed;
-        const assignee = currentPrototypeAssigneeProjection(state, action.id);
+        const assignee = prototypeActionAssigneeProjection(state, action.id);
         const question = state.questions.find((item) => item.id === action.linkedQuestionId && currentActorCanViewQuestion(state, item));
+        const needsRecovery = action.status === 'DECLINED' || action.status === 'CANCELLED' || action.status === 'NEEDS_REASSIGNMENT';
+        const selectedRecovery = recoverySelections[action.id];
         return <article className="v2-card v2-action-card" id={`action-${action.id}`} key={action.id}>
           <div className="v2-card-heading"><div><StatusPill tone={action.status === 'COMPLETED' ? 'complete' : action.status === 'PENDING_ACCEPTANCE' ? 'pending' : 'active'}>{ACTION_STATUS_LABELS[action.status]}</StatusPill><h2>{action.title}</h2></div>{assignee?.displayRole && <strong>{DEMO_ROLE_LABELS[assignee.displayRole]}</strong>}</div>
-          <p>{action.detail}</p><dl className="v2-meta-grid"><div><dt>目前虛構負責人</dt><dd>{assignee?.displayName ?? '目前沒有負責人'}</dd></div><div><dt>期限</dt><dd>{new Date(action.dueAt).toLocaleString('zh-TW')}</dd></div></dl>
-          {canAct && step ? <button className="primary-button" type="button" onClick={() => moveAction(action.id, step.status)}>{step.label}</button> : <p className="v2-scope-note">目前具體參與者的虛構授權路徑不能執行這一步</p>}
+          <p>{action.detail}</p><dl className="v2-meta-grid"><div><dt>責任類型</dt><dd>{RESPONSIBILITY_KIND_LABELS[action.responsibilityKind]}</dd></div><div><dt>目前虛構負責人</dt><dd>{assignee?.displayName ?? '目前沒有負責人'}</dd></div><div><dt>期限</dt><dd>{new Date(action.dueAt).toLocaleString('zh-TW')}</dd></div></dl>
+          <p className="v2-scope-note">{responsibilityStatusMessage(action, assignee?.displayName ?? null)}</p>
+          {action.status === 'COMPLETED' && <p className="v2-scope-note">{ACTION_COMPLETION_EXPLANATION}</p>}
+          {step && (canAct ? <button className="primary-button" type="button" onClick={() => moveAction(action.id, step.status)}>{step.label}</button> : <p className="v2-scope-note">目前具體參與者的虛構授權路徑不能執行這一步</p>)}
+          {needsRecovery && <section className="v2-linked-question"><h3>{recoveryHeading(action.status)}</h3><p>{NO_AVAILABILITY_GUARANTEE}</p><div className="v2-form-actions">{PROTOTYPE_RECOVERY_CHOICES.map((choice) => <button className="secondary-button" type="button" key={choice.id} onClick={() => setRecoverySelections((current) => ({ ...current, [action.id]: choice.id }))}>{choice.label}</button>)}</div>{selectedRecovery && <p role="status">{recoveryGuidance(selectedRecovery)}</p>}<small>{EMERGENCY_BOUNDARY}</small></section>}
           {question && <section className="v2-linked-question" id={`question-${question.id}`}><h3>相關問題</h3><p>{question.text}</p><p>問題狀態：<strong>{QUESTION_STATUS_LABELS[question.status]}</strong></p>{question.status !== 'RESOLVED' && demoQuestionOperationAvailability(state, question.id).allowed && <button className="secondary-button" type="button" onClick={() => markQuestionResolved(question.id)}>標示問題已解決</button>}</section>}
         </article>;
       })}</div>
       {caseActions.length === 0 && <section className="v2-empty-state"><h2>目前沒有可見的處理事項</h2><p>此頁不顯示未授權事項或其數量。</p></section>}
-      <section className="v2-card v2-status-reference"><h2>其他狀態</h2><div><StatusPill>已拒絕</StatusPill><StatusPill tone="pending">需要重新指派</StatusPill><StatusPill>已取消</StatusPill></div><p>這些狀態在本輪只展示文案，不提供模擬操作</p></section>
     </section>
   );
 }
