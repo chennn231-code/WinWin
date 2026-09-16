@@ -11,6 +11,13 @@ import {
   responsibilityStatusMessage,
   type PrototypeRecoveryChoice
 } from '../data/actionPresentation';
+import {
+  CARE_ACTIVITY_CATEGORY_LABELS,
+  CARE_ACTIVITY_CLASSIFICATION_NOTE,
+  TIME_FLEXIBILITY_LABELS,
+  careTimeDetail,
+  formatPrototypeDateTime
+} from '../data/careActivityPresentation';
 import { StatusPill } from '../components/PrototypeShell';
 import { usePrototype } from '../state/PrototypeProvider';
 import type { ActionStatus } from '../types/prototype';
@@ -32,6 +39,7 @@ export function PrototypeActionsPage() {
   return (
     <section className="v2-page">
       <header className="v2-page-heading"><p className="eyebrow">責任與進度</p><h1>處理事項</h1><p>指派、接受、開始處理與完成是不同階段</p></header>
+      <p className="v2-scope-note">{CARE_ACTIVITY_CLASSIFICATION_NOTE}</p>
       {state.successMessage && <div className="v2-toast" role="status"><span>{state.successMessage}</span><button type="button" onClick={clearSuccess}>關閉提示</button></div>}
       <div className="v2-principles"><span>指派不等於接受</span><span>接受不等於開始處理</span><span>事項完成不會自動解決問題</span></div>
       <div className="v2-action-list">{caseActions.map((action) => {
@@ -43,7 +51,8 @@ export function PrototypeActionsPage() {
         const selectedRecovery = recoverySelections[action.id];
         return <article className="v2-card v2-action-card" id={`action-${action.id}`} key={action.id}>
           <div className="v2-card-heading"><div><StatusPill tone={action.status === 'COMPLETED' ? 'complete' : action.status === 'PENDING_ACCEPTANCE' ? 'pending' : 'active'}>{ACTION_STATUS_LABELS[action.status]}</StatusPill><h2>{action.title}</h2></div>{assignee?.displayRole && <strong>{DEMO_ROLE_LABELS[assignee.displayRole]}</strong>}</div>
-          <p>{action.detail}</p><dl className="v2-meta-grid"><div><dt>責任類型</dt><dd>{RESPONSIBILITY_KIND_LABELS[action.responsibilityKind]}</dd></div><div><dt>目前虛構負責人</dt><dd>{assignee?.displayName ?? '目前沒有負責人'}</dd></div><div><dt>期限</dt><dd>{new Date(action.dueAt).toLocaleString('zh-TW')}</dd></div></dl>
+          <p>{action.detail}</p><dl className="v2-meta-grid"><div><dt>照顧活動</dt><dd>{action.activityCategory ? CARE_ACTIVITY_CATEGORY_LABELS[action.activityCategory] : '既有紀錄未分類'}</dd></div><div><dt>責任類型</dt><dd>{RESPONSIBILITY_KIND_LABELS[action.responsibilityKind]}</dd></div><div><dt>目前虛構負責人</dt><dd>{assignee?.displayName ?? '目前沒有負責人'}</dd></div><div><dt>照顧時間</dt><dd>{careTimeDetail(action.careTime) ?? '尚未設定時段'}{action.careTime?.flexibility ? `｜${TIME_FLEXIBILITY_LABELS[action.careTime.flexibility]}` : ''}</dd></div><div><dt>處理事項期限</dt><dd>{formatPrototypeDateTime(action.dueAt)}</dd></div></dl>
+          {action.status === 'PENDING_ACCEPTANCE' && <section className="v2-linked-question"><h3>等待回覆：{assignee?.displayName ?? '具名負責人'}</h3><dl className="v2-meta-grid"><div><dt>詢問時間</dt><dd>{action.requestedAt ? formatPrototypeDateTime(action.requestedAt) : '既有紀錄未保存'}</dd></div><div><dt>希望回覆時間</dt><dd>{action.responseRequestedBy ? `${formatPrototypeDateTime(action.responseRequestedBy)} 前` : '尚未設定'}</dd></div></dl><small>希望回覆時間不是照顧時間，也不是處理事項期限；等待回覆不代表對方已接受。</small></section>}
           <p className="v2-scope-note">{responsibilityStatusMessage(action, assignee?.displayName ?? null)}</p>
           {action.status === 'COMPLETED' && <p className="v2-scope-note">{ACTION_COMPLETION_EXPLANATION}</p>}
           {step && (canAct ? <button className="primary-button" type="button" onClick={() => moveAction(action.id, step.status)}>{step.label}</button> : <p className="v2-scope-note">目前具體參與者的虛構授權路徑不能執行這一步</p>)}

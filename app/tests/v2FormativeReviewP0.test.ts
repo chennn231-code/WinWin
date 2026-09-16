@@ -39,12 +39,13 @@ describe('first formative review P0 corrections', () => {
       actor: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' },
       actorDisplayRole: 'FAMILY', purpose: '家庭共同照顧', sharingScope: 'DIRECT_PARTICIPANTS',
       needsAction: true, responsibilityKind: 'COORDINATION',
-      assignee: { identityId: 'demo-identity-nurse', membershipId: 'demo-membership-nurse' },
-      assigneeDisplayRole: 'NURSE', dueAt: '2026-08-27T17:00'
-    });
+      activityCategory: 'COORDINATION', careTime: { daypart: 'AFTERNOON', flexibility: 'FLEXIBLE' }, responseRequestedBy: '2026-08-25T17:00',
+      assignee: { identityId: 'demo-identity-day-care', membershipId: 'demo-membership-day-care' },
+      assigneeDisplayRole: 'DAY_CARE', dueAt: '2026-08-27T17:00'
+    }, new Date('2026-08-25T06:30:00Z'));
     expect(next.actions.at(-1)?.responsibilityKind).toBe('COORDINATION');
     expect(RESPONSIBILITY_KIND_LABELS.COORDINATION).not.toBe(RESPONSIBILITY_KIND_LABELS.CARE_EXECUTION);
-    expect(responsibilityStatusMessage({ ...next.actions.at(-1)!, status: 'ACCEPTED' }, '陳護理師')).toContain('不代表實際照顧者已確認');
+    expect(responsibilityStatusMessage({ ...next.actions.at(-1)!, status: 'ACCEPTED' }, '王照服員')).toContain('不代表實際照顧者已確認');
   });
 
   it('requires an explicit responsibility kind when creating a follow-up action', () => {

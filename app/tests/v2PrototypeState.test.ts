@@ -44,6 +44,9 @@ function addLinkedQuestionAndAction(state = acceptedSunCase()) {
     sharingScope: 'DIRECT_PARTICIPANTS',
     needsAction: true,
     responsibilityKind: 'CARE_EXECUTION',
+    activityCategory: 'DAILY_CARE',
+    careTime: { daypart: 'AFTERNOON', flexibility: 'FLEXIBLE' },
+    responseRequestedBy: '2026-08-25T17:00',
     assignee: { identityId: 'demo-identity-invited-nurse', membershipId: 'membership-from-invite-professional-pending' },
     assigneeDisplayRole: 'NURSE',
     dueAt: '2026-08-27T17:00'
@@ -244,6 +247,7 @@ describe('v2 frontend prototype state', () => {
       actor: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' }, actorDisplayRole: 'FAMILY',
       purpose: '家庭共同照顧', sharingScope: 'DIRECT_PARTICIPANTS', needsAction: true,
       responsibilityKind: 'CARE_EXECUTION',
+      activityCategory: 'DAILY_CARE', careTime: { daypart: 'MORNING', flexibility: 'FLEXIBLE' }, responseRequestedBy: '2026-08-25T12:00',
       assignee: { identityId: 'demo-identity-day-care', membershipId: 'demo-membership-day-care' }, assigneeDisplayRole: 'DAY_CARE', dueAt: '2026-08-26T17:00'
     };
     const next = addCareUpdate(state, input, new Date('2026-08-25T01:05:00Z'));

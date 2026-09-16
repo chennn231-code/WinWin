@@ -18,6 +18,17 @@ export type IdentityRegistrationMode = 'PRIMARY' | 'SECONDARY';
 export type UpdateKind = 'OBSERVATION' | 'ARRANGEMENT' | 'QUESTION' | 'ANSWER' | 'ACTION_EVENT';
 export type SharingScope = 'AUTHOR_ONLY' | 'SHARED_CARE' | 'FAMILY_ONLY' | 'DIRECT_PARTICIPANTS';
 export type PrototypeResponsibilityKind = 'COORDINATION' | 'CARE_EXECUTION';
+export type PrototypeDaypart = 'MORNING' | 'NOON' | 'AFTERNOON' | 'EVENING' | 'NIGHT';
+export type PrototypeTimeFlexibility = 'FIXED' | 'FLEXIBLE' | 'AS_NEEDED';
+export type PrototypeCareActivityCategory =
+  | 'DAILY_CARE' | 'MEALS' | 'MEDICATION_SUPPORT' | 'HOUSEWORK' | 'COMPANIONSHIP'
+  | 'OUTING_TRANSPORT' | 'MEDICAL_VISIT' | 'COORDINATION' | 'AD_HOC_SUPPORT';
+export interface PrototypeCareTime {
+  daypart: PrototypeDaypart;
+  flexibility?: PrototypeTimeFlexibility;
+  exactTime?: string;
+  timeWindow?: { start: string; end: string };
+}
 export type ActionStatus =
   | 'PENDING_ACCEPTANCE'
   | 'ACCEPTED'
@@ -62,6 +73,13 @@ export interface PrototypeAction {
   creator: CaseParticipantRef;
   /** Chosen for this Action; never inferred from the assignee's role or relationship. */
   responsibilityKind: PrototypeResponsibilityKind;
+  /** Family-facing presentation category; independent from responsibility and AI Draft categories. */
+  activityCategory?: PrototypeCareActivityCategory;
+  /** Optional care-time detail. No scheduling or cross-midnight semantics are inferred. */
+  careTime?: PrototypeCareTime;
+  /** Waiting-for-response metadata; distinct from care/action due time. */
+  requestedAt?: string;
+  responseRequestedBy?: string;
   dueAt: string;
   /** Demo projection derived from responsibilityCycles; never an authoritative pointer. */
   status: ActionStatus;
@@ -107,6 +125,9 @@ export interface NewUpdateInput {
   sharingScope: SharingScope;
   needsAction: boolean;
   responsibilityKind?: PrototypeResponsibilityKind;
+  activityCategory?: PrototypeCareActivityCategory;
+  careTime?: PrototypeCareTime;
+  responseRequestedBy?: string;
   assignee?: CaseParticipantRef;
   assigneeDisplayRole?: DemoRole;
   dueAt?: string;

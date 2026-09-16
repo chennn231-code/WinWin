@@ -418,7 +418,11 @@ export function addCareUpdate(state: PrototypeState, input: NewUpdateInput, now?
   const actionAvailability = input.needsAction
     ? demoActionCreationAvailability(state, input.caseId, input.actor, serverLikeNow)
     : { source: 'DEMO_NON_AUTHORITATIVE' as const, allowed: true };
-  const validAssignee = !input.needsAction || (Boolean(input.responsibilityKind) && Boolean(input.assignee) && state.members.some((member) =>
+  const validCareTime = !input.needsAction || Boolean(input.careTime
+    && !(input.careTime.exactTime && input.careTime.timeWindow)
+    && (!input.careTime.timeWindow || (input.careTime.timeWindow.start && input.careTime.timeWindow.end)));
+  const validAssignee = !input.needsAction || (Boolean(input.responsibilityKind) && Boolean(input.activityCategory)
+    && Boolean(input.responseRequestedBy) && validCareTime && Boolean(input.assignee) && state.members.some((member) =>
     member.caseId === input.caseId && input.assignee && sameParticipant(member.participant, input.assignee) && member.status === 'ACTIVE'));
   if (!allowedPath || !actionAvailability.allowed || !validAssignee) return state;
   const id = `demo-update-${state.timeline.length + 1}`;
@@ -462,6 +466,10 @@ export function addCareUpdate(state: PrototypeState, input: NewUpdateInput, now?
         detail: '由新增照顧變化時建立的虛構處理事項',
         creator: input.actor,
         responsibilityKind: input.responsibilityKind!,
+        activityCategory: input.activityCategory,
+        careTime: input.careTime,
+        requestedAt: serverLikeNow.toISOString(),
+        responseRequestedBy: input.responseRequestedBy,
         dueAt: input.dueAt,
         status: 'PENDING_ACCEPTANCE' as const,
         linkedQuestionId: questionId ?? ''

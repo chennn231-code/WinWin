@@ -307,6 +307,10 @@ export const INITIAL_PROTOTYPE_STATE: PrototypeState = {
       detail: '依現場可見狀況回覆家屬，不作診斷或醫囑',
       creator: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' },
       responsibilityKind: 'CARE_EXECUTION',
+      activityCategory: 'DAILY_CARE',
+      careTime: { daypart: 'AFTERNOON', timeWindow: { start: '15:00', end: '17:00' }, flexibility: 'FIXED' },
+      requestedAt: '2026-08-24T11:35:00+08:00',
+      responseRequestedBy: '2026-08-24T17:00:00+08:00',
       dueAt: '2026-08-25T17:00:00+08:00',
       status: 'PENDING_ACCEPTANCE',
       linkedQuestionId: 'skin-question'
@@ -318,6 +322,8 @@ export const INITIAL_PROTOTYPE_STATE: PrototypeState = {
       detail: '與家人確認送餐日後更新共同照顧摘要',
       creator: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' },
       responsibilityKind: 'COORDINATION',
+      activityCategory: 'MEALS',
+      careTime: { daypart: 'EVENING', flexibility: 'FLEXIBLE' },
       dueAt: '2026-08-28T18:00:00+08:00',
       status: 'IN_PROGRESS',
       linkedQuestionId: 'meal-question'
@@ -329,6 +335,8 @@ export const INITIAL_PROTOTYPE_STATE: PrototypeState = {
       detail: '原詢問對象已婉拒，需要決定下一步聯絡方式',
       creator: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' },
       responsibilityKind: 'COORDINATION',
+      activityCategory: 'OUTING_TRANSPORT',
+      careTime: { daypart: 'MORNING', exactTime: '09:00', flexibility: 'FIXED' },
       dueAt: '2026-08-29T09:00:00+08:00',
       status: 'DECLINED',
       linkedQuestionId: ''
@@ -340,6 +348,8 @@ export const INITIAL_PROTOTYPE_STATE: PrototypeState = {
       detail: '原安排已取消，可依目前需要重新選擇後續方式',
       creator: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' },
       responsibilityKind: 'CARE_EXECUTION',
+      activityCategory: 'AD_HOC_SUPPORT',
+      careTime: { daypart: 'EVENING', flexibility: 'AS_NEEDED' },
       dueAt: '2026-08-27T20:00:00+08:00',
       status: 'CANCELLED',
       linkedQuestionId: ''
@@ -351,6 +361,8 @@ export const INITIAL_PROTOTYPE_STATE: PrototypeState = {
       detail: '原負責安排已中止，目前需要選擇下一步',
       creator: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' },
       responsibilityKind: 'COORDINATION',
+      activityCategory: 'COMPANIONSHIP',
+      careTime: { daypart: 'EVENING', flexibility: 'FLEXIBLE' },
       dueAt: '2026-08-28T19:00:00+08:00',
       status: 'NEEDS_REASSIGNMENT',
       linkedQuestionId: ''
@@ -362,6 +374,8 @@ export const INITIAL_PROTOTYPE_STATE: PrototypeState = {
       detail: '原負責人的服務期間已結束，等待協作管理者重新指派',
       creator: { identityId: 'demo-identity-nurse', membershipId: 'demo-membership-river' },
       responsibilityKind: 'COORDINATION',
+      activityCategory: 'COORDINATION',
+      careTime: { daypart: 'AFTERNOON', flexibility: 'FLEXIBLE' },
       dueAt: '2026-08-29T17:00:00+08:00',
       status: 'NEEDS_REASSIGNMENT',
       linkedQuestionId: 'skin-question'
