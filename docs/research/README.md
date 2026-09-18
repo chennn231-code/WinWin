@@ -1,18 +1,20 @@
 # Research
 
-本資料夾用來保存專題的研究依據與問題驗證紀錄。
+本目錄保存研究問題、照顧任務與 Coverage 概念的來源整理。這些資料支援 Prototype 設計，不等於臨床證據、正式長照資格判定或已完成的人體研究。
 
-目前優先整理：
+## Current navigation
 
-- 台灣主要照顧者突然無法照顧時的現行支援機制
-- 喘息服務、短期照顧、居家服務與其他替代照顧資源
-- 家庭照顧者高負荷與照顧中斷相關因素
-- 家庭照顧備援與照顧韌性相關研究
-- 現有產品、系統與民間方案比較
-- 必要照顧工作與照顧斷點的分類依據
+- [Problem definition](01-problem-definition.md)
+- [Essential care tasks](02-essential-care-tasks.md)
+- [Care coverage model](03-care-coverage-model.md)
+- [Scenario timeline model](04-scenario-timeline-model.md)
+- [Minimum data set](05-minimum-data-set.md)
+- [Evidence map](evidence-map.md)
+- [Care task evidence](CARE_TASK_EVIDENCE.md)
 
-## 研究原則
+## Evidence boundary
 
-任何風險指標、權重、分數或預警門檻，都必須有文獻、政策資料、專家意見或研究方法支持。
-
-若目前只有原型假設，必須明確標記為「待驗證」，不能視為正式風險評估標準。
+- 未經驗證的風險指標、權重、分數或預警門檻不得寫成產品能力。
+- 虛構家庭案例只能作 Scenario／Functional Validation，不是 Human Usability Evidence。
+- Repository 目前缺少 `虛構家庭照顧案例.docx` 的 canonical copy；在 Human 提供原始檔並完成隱私與 metadata review 前，不得重建、補寫或宣稱已可重現。
+- `existing-solutions/` 是公開資料整理與歷史競品研究，不代表全面市場驗證。

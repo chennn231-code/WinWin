@@ -1,15 +1,17 @@
 # Architecture
 
-本資料夾用來保存後續的資料與技術架構設計。
+本目錄保存 WinWin 架構設計與歷史設計審查。現行產品架構以兩層模型解讀：
 
-預計包含：
+- Layer 1 — Collaboration Core：Case、Membership／Authorization、CareNeed、Care Structure、Care Update、Question、Action、Assignment、Acceptance、Completion 與 Timeline。
+- Layer 2 — Care Continuity Application：Interruption Scenario、Occurrence、Coverage、Care Gap、Derived Care Backup Plan、Backup Action 與 Re-analysis；沿用 Layer 1 authority semantics。
 
-- 資料欄位與資料生命週期
-- 家庭成員與照顧角色關係
-- 照顧工作、時段與替代方案的資料結構
-- 備援有效性與最後確認時間
-- 權限與隱私設計
-- 前端、後端與資料庫架構
-- AI 與規則系統的責任邊界
+## 閱讀順序
 
-目前尚未定案技術棧，會等需求與 MVP 確認後再選擇。
+1. [Product Definition amendment](../winwin/WINWIN_PRODUCT_DEFINITION_BOUNDARY_V1.0_CARE_CONTINUITY_AMENDMENT_2026-09-18.md)
+2. [Logical Data Model](../winwin/WINWIN_LOGICAL_DATA_MODEL_DESIGN_REVIEW_DRAFT.md)
+3. [Physical Data Model](../winwin/WINWIN_PHYSICAL_DATA_MODEL_ERD_DESIGN_REVIEW_DRAFT.md)
+4. [Product Authorization Domain Contract](../winwin/WINWIN_PRODUCT_AUTHORIZATION_DOMAIN_CONTRACT_V1.md)
+
+## Historical technical namespace
+
+`V2_*` 文件與 `app/src/v2/` 是既有技術演進名稱，不是第二個現行產品。相關文件可能記錄當時設計狀態，應與目前 Product Decision Record 及 amendment 一併解讀。Migration 001–010 是不可任意改寫的歷史鏈；Production cutover 尚未完成。

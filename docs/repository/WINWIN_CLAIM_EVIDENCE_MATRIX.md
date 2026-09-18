@@ -1,0 +1,22 @@
+# WinWin Claim Evidence Matrix
+
+日期：2026-09-18
+
+| Claim | Source / evidence | Status | Allowed wording | Prohibited wording |
+|---|---|---|---|---|
+| WinWin product definition | Root Authority; approved decision and amendment | VERIFIED | 跨角色照顧資訊與責任連續性平台 | 備份心改名或單一風險 App |
+| Layer 1 Collaboration Core | Governance docs; Prototype source/tests | PROTOTYPE ONLY | 已定義且有 Frontend Prototype | 已完成正式多人 Production 協作 |
+| Layer 2 Care Continuity | Decision; scenario/coverage source/tests | PROTOTYPE ONLY | 建立於 Layer 1 的 WinWin-native application | 第二套 authority truth或 WinWin 全部身份 |
+| Coverage `COVERED` | Coverage contracts/tests | PROTOTYPE ONLY | matching accepted arrangement | 保證到場、服務成功或不中斷 |
+| Foundation default suite | checkpoint `13cfa1a...` | VERIFIED | 662／662 tests PASS at checkpoint | Production ready或完整安全已驗證 |
+| Production-local Foundation | read-only verifier | BLOCKED | `BLOCKED / INSUFFICIENT_EVIDENCE`; `CONFIG_RESERVATION_CARDINALITY` | PASS、runtime failure或已建立 reservation |
+| Frozen Prototype | commit `145b0c8...` | VERIFIED | moderated usability testing ready | Production ready、clinically validated |
+| Production persistence | current status/code boundary | NOT YET VERIFIED | 尚未完成／未正式證實 | 已完成正式 persistence |
+| Production RLS/RPC | migrations/current status | NOT YET VERIFIED | 有 foundation direction；完整 enforcement 未證實 | 已完整部署並驗證 |
+| Multi-account E2E | current status | NOT YET VERIFIED | 尚未完成 | 已驗證多人安全協作 |
+| AI Care Draft | deterministic mock source/tests | PROTOTYPE ONLY | 規則式 mock、可編輯、需人工確認 | 外部 LLM 已部署、AI 自主判定或診斷 |
+| Human usability research | usability status | NOT YET VERIFIED | Human evidence 尚未完成 | 虛構 participant、成功率或 feedback |
+| Synthetic cases | canonical source missing | BLOCKED | 原始檔補齊後作 fictional functional validation | 真實研究或臨床證據 |
+| Competition narrative | untracked sources/artifacts | BLOCKED | 方向已對齊，待同步與 Human approval | 已核准可提交或 claims 全部 current |
+| LTC/medical effect | no clinical/outcome evidence | NOT YET VERIFIED | 非診斷、非資格判定、非緊急醫療替代 | 臨床有效、降低中斷或服務保證 |
+| Legacy Backup Heart | Git history/migrations/runtime | HISTORICAL | separate historical product/assets | 目前 WinWin authority |

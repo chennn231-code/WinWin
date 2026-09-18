@@ -1,16 +1,13 @@
 # UX
 
-本資料夾用來整理使用者研究與 App 體驗設計。
+本目錄保存 WinWin 使用流程與視覺設計審查。Canonical Prototype 狀態請先閱讀 [Current Status](../project-status/WINWIN_CURRENT_STATUS.md)；Frozen WinWin Usability Prototype v1 的基準 commit 為 `145b0c8b7c2e887e76ab946f313e315728f6eb34`。
 
-後續預計包含：
+## Current documents
 
-- 主要使用者與次要使用者定義
-- Persona
-- User Journey
-- 痛點整理
-- Information Architecture（資訊架構）
-- User Flow（使用流程）
-- 動態更新與備援有效性確認流程
-- 高齡與家庭照顧情境下的可用性考量
+- [Complete user flow](01-complete-user-flow.md)
+- `V2_CONTEXTUAL_UX_VISUAL_SYSTEM_DESIGN_REVIEW_DRAFT.md`：歷史技術命名下的視覺系統設計審查草稿。
+- `V2_PROFESSIONAL_CARE_RECORD_UX_VISUAL_DESIGN_REVIEW_DRAFT.md`：專業照顧紀錄 UX 設計審查草稿。
 
-目前原則：不要求使用者每日打卡或持續高頻輸入，而是以重要變化、定期確認與備援啟動前確認為主。
+## Evidence boundary
+
+Prototype 已達 moderated usability testing ready；正式 Human Usability Evidence 尚未完成。Synthetic pretest 不得列為正式 participant data，工程測試也不代表可用性或照護成效。
