@@ -1,5 +1,5 @@
 {
-  "schema_version": "1",
+  "schema_version": "2",
   "contract_type": "FOUNDATION_RESOURCE_EXPECTATION_MODEL",
   "purpose": "IA-3A_SCHEMA_RUNTIME_VALIDATION",
   "start_input_binding": {
@@ -40,6 +40,56 @@
     "protocol": "tcp",
     "unexpected_binding": "FAIL"
   },
+  "healthcheck_binding_policy": {
+    "binding_version": "1",
+    "engine": {
+      "implementation": "MOBY_DOCKER_ENGINE",
+      "version": "29.6.2",
+      "merge_semantics": "NONZERO_FIELD_MERGE_AT_CONTAINER_CREATE",
+      "minimum_nonzero_duration_ns": 1000000,
+      "defaults": {
+        "interval_ns": 30000000000,
+        "timeout_ns": 30000000000,
+        "start_period_ns": 0,
+        "start_interval_ns": 5000000000,
+        "retries": 3
+      },
+      "evidence_sha256": "6adc11757a248e3179bd1c721cd66ded40d6f5c53581bf0b4d747b6f142ea5aa"
+    },
+    "provenance_values": ["IMAGE", "RUNTIME", "ENGINE_DEFAULT", "DISABLED"],
+    "canonical_serialization": "UTF8_JSON_RECURSIVE_SORTED_OBJECT_KEYS_PRESERVE_ARRAY_ORDER",
+    "candidate_comparison": "EXACT_BEHAVIOR_FIELDS_AND_SHA256",
+    "missing_runtime_override": "FAIL_CLOSED",
+    "health_status_separation": "CONFIGURATION_DISTINCT_FROM_RUNNING_HEALTHY_LIFECYCLE"
+  },
+  "runtime_healthcheck_overrides": [
+    {
+      "role_id": "MAILPIT",
+      "source_binding": {
+        "authority": "FROZEN_SUPABASE_EFFECTIVE_START_DEFINITION",
+        "source_commit": "18ae43a34a2257458197b62f74e2a97e2b5cf7f9",
+        "source_paths": [
+          "apps/cli/src/legacy/commands/start/services/mailpit.service.ts",
+          "apps/cli/src/legacy/shared/db-bootstrap/docker-create-args.ts"
+        ]
+      },
+      "projection": {
+        "state": "EXECUTABLE",
+        "test_form": "CMD-SHELL",
+        "executable": true,
+        "argv_element_count": null,
+        "payload_sha256": "fbcbcb277c0369deaa481679867308f3e88ec37de9b95af4920653f3bc6e9d92",
+        "payload_byte_length": 15,
+        "interval": {"present": true, "value_nanoseconds": 10000000000},
+        "timeout": {"present": true, "value_nanoseconds": 2000000000},
+        "start_period": {"present": true, "value_nanoseconds": 10000000000},
+        "start_interval": {"present": false, "value_nanoseconds": null},
+        "retries": {"present": true, "value": 3},
+        "unknown_keys": [],
+        "projection_sha256": "f9480f7b160406900e24c35dd001eedafebd99bf5ebb1f4386e0e0e8dffb4d9c"
+      }
+    }
+  ],
   "roles": [
     {
       "role_id": "POSTGRES",
