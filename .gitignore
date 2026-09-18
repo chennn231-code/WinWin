@@ -8,3 +8,29 @@ app/*.tsbuildinfo
 
 supabase/.branches/
 supabase/.temp/
+
+# macOS metadata
+.DS_Store
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Repository-local generated output
+/tmp/
+/output/
+
+# Competition render and QA output
+/competition/pdf_qa/
+/competition/pdf_qa_15/
+/competition/pdf_qa_15_final/
+/competition/manual_render/
+/competition/manual_render_songti/
+/competition/tmp_render/
+/competition/tmp_superseded/
+/competition/font-test.pdf
+/competition/font-test.png
+
+# Isolated LibreOffice profiles, caches, and copied fonts
+/competition/lo-home/
+/competition/lo-home-songti/
