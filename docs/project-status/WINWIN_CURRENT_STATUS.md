@@ -147,21 +147,19 @@ Repository Hygiene checkpoint：
 
 該checkpoint只修改`.gitignore`，將generated、cache、temporary、QA render與isolated LibreOffice profile排除於一般Git status。Ignore不等於delete；原始本機檔案沒有因checkpoint被刪除。
 
-目前仍可見的Competition source、tooling與formal artifacts需經後續獨立review，不能因為可見或存在就直接commit。
+後續Competition review已將public-safe source/tooling與本機formal submission assets分離。Formal artifacts與正式封面已用exact `.gitignore`路徑保護，不會因一般`git add .`誤公開。
 
 ## Competition
 
 目前狀態：
 
-- Canonical narrative source方向已對齊Layer 1／Layer 2。
-- Care Continuity應描述為WinWin的重要application，而不是整個產品身份。
-- Prototype／Production boundary已列入source review要求。
-- Formal DOCX／PDF仍需同步canonical root authority。
-- Formal artifacts仍需metadata、privacy、可編輯性與逐頁視覺review。
-- Competition engineering evidence需在生成前重新對照current Repository狀態。
-- 所有formal artifacts仍需Human final approval。
+- Canonical narrative與Layer 1／Layer 2產品邊界已對齊。
+- Formal DOCX／PDF已完成metadata、privacy、cover preservation、16-page與逐頁visual review。
+- Formal artifacts與official cover依Human public-data-minimization決定不進入public repository；這不是QA failure。
+- Canonical narrative、generation tooling、App 32／389、Foundation 662／662與Migration manifest 10／10 evidence已同步。
+- 最終Competition submission與未獨立重驗的official-rule compliance仍需Human final confirmation。
 
-目前Competition文件不能自動視為canonical authority，也尚未授權commit或公開發布。
+Public-safe Competition source/tooling已獲核准納入repository，但不得因此宣稱競賽文件已submitted、released或通過官方審核。
 
 ## AI Status
 
@@ -202,7 +200,7 @@ Prototype test PASS、本機migration verification或Foundation deterministic te
 | Automated frontend tests | Repository contains regression coverage | Human usability or care outcomes |
 | Foundation suite | 662／662 PASS at checkpoint | Production-local evidence or deployment |
 | Production-local verifier | BLOCKED／INSUFFICIENT_EVIDENCE | Production failure |
-| Competition source | Directionally aligned | Formal artifact approval |
+| Competition source | Canonical public source/tooling committed; formal artifacts technical QA PASS and local-only | Submitted／released／officially approved |
 | AI Care Draft | Deterministic mock | External generative AI deployment |
 
 ## Current Repository Work
@@ -212,7 +210,7 @@ Current priority sequence：
 1. Complete root authority rewrite and Human review。
 2. Canonicalize product、architecture、research、usability與verification documentation。
 3. Archive or clearly mark historical product documents。
-4. Synchronize Competition source、generators與formal artifacts。
+4. Obtain Human final Competition submission and official-rule confirmation。
 5. Review legacy routes、package naming與Migrations 001–008 runtime dependencies。
 6. Canonicalize GitHub repository identity and public-facing links。
 7. Implement Production work only through separately authorized slices。

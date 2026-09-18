@@ -210,7 +210,7 @@ Foundation checkpoint的deterministic suite為662／662 PASS。Production-local 
 - Layer 1／Layer 2產品治理決策已核准。
 - Foundation checkpoint與Repository hygiene checkpoint已建立。
 - Prototype已具備moderated usability testing條件，但不得虛構human usability evidence已完成。
-- Competition narrative source方向已對齊，formal DOCX／PDF仍待同步與Human approval。
+- Competition canonical source/tooling與technical release candidate已通過Human technical review。Formal DOCX／PDF與正式封面因公開資料最小化而僅保留於本機；最終競賽提交仍由Human決定。
 - Production persistence、安全enforcement、multi-account E2E與cutover尚未完成。
 
 ## Repository Structure
@@ -228,7 +228,7 @@ docs/
 app/                          # React／TypeScript Prototype與tests
 supabase/                     # Migrations、RLS／RPC foundation與SQL tests
 tools/winwin/foundation/      # Foundation contracts、inspectors與deterministic tests
-competition/                 # Competition source與formal artifacts；尚待獨立審查
+competition/                 # Public-safe Competition source與generation tooling
 ```
 
 Repository documentation仍在進行canonical migration。後續會將current product、architecture、research、usability與verification文件整理到清楚的canonical路徑；本輪不搬動歷史文件。

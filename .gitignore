@@ -34,3 +34,22 @@ __pycache__/
 # Isolated LibreOffice profiles, caches, and copied fonts
 /competition/lo-home/
 /competition/lo-home-songti/
+
+# Local Competition submission assets (private identity-bearing artifacts)
+/competition/source/official-cover.pdf
+/competition/deliverables/B_馬偕醫護管理專科學校_先吃飯再解決問題.docx
+/competition/deliverables/B_馬偕醫護管理專科學校_先吃飯再解決問題.pdf
+/competition/deliverables/WinWin_B組_創業實作營運計畫書_正文15頁.docx
+/competition/deliverables/WinWin_B組_創業實作營運計畫書_正文15頁.pdf
+
+# Superseded local Competition reports and tooling
+/competition/deliverables/WINWIN_COMPETITION_FINAL_PRE_GENERATION_REPORT.md
+/competition/deliverables/WINWIN_FINAL_DOCUMENT_GENERATION_REPORT.md
+/competition/build_competition_plan.py
+/competition/build_final_competition_document.py
+/competition/build_pdf_from_docx.py
+/competition/strip_cover_from_docx.py
+
+# Unreviewed local generation tools
+/tools/generate_winwin_audience_versions.py
+/tools/generate_winwin_formal_kit.py

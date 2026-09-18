@@ -1,9 +1,9 @@
 # Canonical Repository Manifest
 
 日期：2026-09-18
-基準：`086d191abf9027d48c05e7e6b391b6adb35564a7`
+基準：`0e9925735ac08cc2efdfcea6c971e18dbcb87493`
 
-本 manifest 以 dependency 與 publish purpose 分類基準中的 290 個 tracked files、23 個 visible untracked files及相關 ignored artifact 類別。逐檔 machine inventory 可由 `git ls-files` 與 `git ls-files --others --exclude-standard` 重建；下表以同一角色、依賴與處置的 bounded path group 記錄，例外項目另列。
+本 manifest 以 dependency 與 publish purpose 分類 current tracked tree 與 local-only artifact 類別。逐檔 machine inventory 可由 `git ls-files`、`git ls-files --others --exclude-standard` 與 `git ls-files --others -i --exclude-standard` 重建；下表以同一角色、依賴與處置的 bounded path group 記錄。
 
 | Path / bounded group | State | Classification | Canonical role / dependency | Action | Publish decision / evidence |
 |---|---|---|---|---|---|
@@ -20,7 +20,7 @@
 | `docs/architecture/V2_*` | tracked | historical technical design | migration/runtime/design dependency | keep with historical namespace note | publish |
 | `docs/requirements/V2_*` | tracked | design draft | permission/governance review | keep with draft label | publish |
 | `docs/research/*.md` | tracked | research/design evidence | supports Prototype; not clinical proof | keep; use research index | publish |
-| `docs/research/虛構家庭照顧案例.docx` | untracked pending checkpoint | canonical fictional source | Human-confirmed fictional Scenario／Functional Validation material; SHA-256 `2e2a984745438c469f7f04e4331397543c6ded88f3287c2bd2ba21d7166ab072` | preserve byte-identical; Case 3 duplication remains unchanged | publish candidate; not usability, clinical or Production evidence |
+| `docs/research/虛構家庭照顧案例.docx` | tracked | canonical fictional source | Human-confirmed fictional Scenario／Functional Validation material; SHA-256 `2e2a984745438c469f7f04e4331397543c6ded88f3287c2bd2ba21d7166ab072` | preserve byte-identical; Case 3 duplication remains unchanged | publish; not usability, clinical or Production evidence |
 | `docs/research/existing-solutions/**` | tracked | historical research | public-source comparison, not exhaustive validation | keep with boundary | publish |
 | `docs/ux/**` | tracked | current/historical design | user flow and design drafts | keep with UX index | publish |
 | `docs/usability/README.md` | added | current | Freeze and evidence boundary | add | publish |
@@ -32,7 +32,7 @@
 | `app/src/v2/**`, `app/tests/v2*.test.ts` | tracked | current Prototype | WinWin Prototype implementation/tests | keep; do not global rename | publish |
 | Legacy routes/components, early pages and non-v2 contracts/tests | tracked | legacy runtime with dependency | routing, compatibility and tests | keep; runtime migration review required | publish as technical debt |
 | `app/engine/coverageEngine.ts` | tracked | contract dependency | earlier Coverage Engine/tests | keep pending migration review | publish |
-| `app/dist/**`, `app/tsconfig.tsbuildinfo` | tracked | generated | build output/compiler cache | separate generated-artifact decision | Human review required |
+| `app/dist/**`, `app/tsconfig.tsbuildinfo` | local ignored | generated | `npm run build` regenerates `dist`; TypeScript regenerates build metadata; package scripts and `app/vercel.json` do not require committed copies | remain ignored | exclude generated output |
 | `app/.env.example` | tracked | current | public variable names only | keep | publish |
 | `app/.env.local` | ignored | secret-capable local config | local runtime only | remain ignored | exclude |
 | `supabase/migrations/*` (001–010) | tracked | migration history | immutable ordered schema history | keep unchanged | publish |
@@ -43,9 +43,10 @@
 | Canonical Competition Markdown (8) | tracked | current source/reports | narrative/evidence synchronized; technical release-candidate documentation | keep current | publish |
 | Canonical Competition Python (2) | tracked | current tooling | deterministic generation/assembly; generator preserves fixed local cover and uses runtime temp | keep current | publish |
 | `competition/fontconfig-winwin.xml` | tracked | tooling config | render cache config | XDG cache; no bundled font binary | publish |
-| `tools/generate_winwin_*.py` (2) | visible untracked | tooling | audience/formal generation | review input/output contracts | candidate after review |
-| Competition DOCX/PDF (4) | local untracked | formal deliverables | cover+body release candidate passed technical QA; body-only pair superseded | preserve locally; final submission remains Human-controlled | exclude from public repository by data-minimization decision, not QA failure |
-| `competition/source/official-cover.pdf` | local untracked | immutable cover source | extracted from pre-existing formal artifact first page; exact raster match verified | preserve locally for submission generation | exclude from public repository because it contains Competition identity data |
+| `tools/generate_winwin_*.py` (2) | local ignored | unreviewed tooling | audience/formal generation | retain locally; review input/output contracts before any forced add | exclude pending separate review |
+| Competition DOCX/PDF (4) | local ignored | formal deliverables | cover+body release candidate passed technical QA; body-only pair superseded | preserve locally; final submission remains Human-controlled | precisely ignored; excluded from public repository by data-minimization decision, not QA failure |
+| `competition/source/official-cover.pdf` | local ignored | immutable cover source | extracted from pre-existing formal artifact first page; exact raster match verified | preserve locally for submission generation | precisely ignored because it contains Competition identity data |
+| Superseded Competition reports/tooling (6) | local ignored | historical/intermediate | replaced by canonical reports and generation path | preserve until separately approved cleanup | precisely ignored; exclude |
 | Competition QA/render/tmp/LibreOffice/font-test paths | ignored | generated/temp/cache | local QA and copied fonts | remain ignored | exclude |
 | `/tmp/`, `/output/`, `__pycache__/`, `.DS_Store` | ignored | generated/temp/cache | local output | remain ignored | exclude |
 
@@ -53,7 +54,7 @@
 
 - No runtime or migration file is deleted or renamed in this pass.
 - Root legacy authorities are removed only because repository search found no reference and Git history preserves exact content.
-- Tracked generated App outputs need a separate Human decision based on deployment/reproducibility requirements.
+- App build output and TypeScript build metadata are not tracked, are reproducible from package scripts, and are not required by the checked-in Vercel rewrite configuration.
 - Canonical public-safe Competition source/tooling has Human approval for the public repository. The formal cover and DOCX/PDF passed technical QA but are intentionally excluded to minimize public identity data. Final Competition submission approval remains Human-controlled.
 - Official-rule compliance claims that were not independently reverified still require final confirmation against the official Competition material.
 - The canonical fictional source contains three unique cases; duplicated Case 3 is provenance-preserved duplication, not a fourth case or additional evidence.
