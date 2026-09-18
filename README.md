@@ -4,9 +4,13 @@
 
 WinWin 以長者／個案為中心，連結家屬與專業照護團隊，在受控權限下支援照顧更新、交接與行動協作，並保留作者、時間與責任狀態，降低跨人員、跨班次與跨服務的資訊斷裂。
 
+產品治理採兩層結構：**Layer 1 — WinWin Collaboration Core** 保存 CareNeed、Care Structure、Membership／authorization、Care Update、Question／Action、Assignment、Acceptance、Completion 與 Timeline 等共同協作語意；**Layer 2 — Care Continuity Application** 以這些既有語意支援 Interruption Scenario、Occurrence、Coverage、Care Gap、Derived Care Backup Plan、Backup Action 與 Re-analysis。Layer 2 是應用情境，不重新定義 WinWin 的完整產品身份，也不建立第二套 authority truth。正式決策見 [`WINWIN_PRODUCT_DECISION_RECORD_2026-09-18_CARE_CONTINUITY_APPLICATION.md`](docs/winwin/WINWIN_PRODUCT_DECISION_RECORD_2026-09-18_CARE_CONTINUITY_APPLICATION.md)。
+
 目前主要展示入口為 `/v2/prototype`；啟動本機前端後，開啟根路徑 `/` 也會導向此入口。
 
 本 Repository 另行保存「備份心」舊專題／歷史原型及其研究與 regression assets。備份心不是 WinWin 的舊名稱或產品定義來源，也不界定 WinWin 現行產品邊界；其 Coverage、Scenario、Backup 與 Offline Handoff 僅按歷史脈絡保留，相關舊版 routes 不是目前 WinWin 主流程。
+
+WinWin-native Care Continuity Application 不等於把上述 legacy assets 重新命名或納入 authority。舊 schema、Migration 001–006、Backup Assignment、handoff、UI 與資料模型仍維持原分類；未來任何 Production persistence、RLS、RPC 或 migration 都需要獨立審查與授權。
 
 ## Current truth snapshot（2026-08-29）
 
@@ -25,7 +29,8 @@ Foundation Final Closure supersedes earlier helper／Docker blockers only as the
 | 範圍 | 狀態 | 說明 |
 |---|---|---|
 | 備份心 Historical Baseline | 保留舊版 routes 與歷史資產 | 聚焦照顧中斷、備援安排、Coverage、Scenario 與 Task Handoff；不作為現行入口 |
-| WinWin Frontend Prototype | 開發中 | 聚焦跨角色照顧協作、來源、問題、責任狀態與服務期間權限；主要入口為 `/v2/prototype` |
+| WinWin Collaboration Core | Frozen Prototype capability | 聚焦跨角色照顧協作、CareNeed、Care Structure、來源、問題、責任狀態、Action lifecycle、Timeline 與服務期間權限 |
+| WinWin-native Care Continuity Application | Frozen Prototype application use case | 以 Collaboration Core state 進行情境、occurrence、coverage、gap、derived plan、Backup Action 與 re-analysis；不建立第二套 authority |
 | 目前工作分支 | `codex/foundation-spike-design-correction` | Foundation helper已完成Final Closure；產品Batch 0＋1在同一已核對baseline進行，兩條授權線仍分離 |
 | v2 Production | 尚未上線 | Prototype 與本機資料庫驗證不代表遠端或 Production 已具備 v2 能力 |
 | `main` | 尚未包含本分支最新 WinWin 內容 | merge 與 Production deployment 必須經獨立審查；Repository 與 package 技術名稱暫時保留 |
@@ -165,7 +170,9 @@ Repository 可確認的狀態：
 - v1 Coverage Engine、Scenario、Backup、Task Handoff、首頁 freshness reminder 與 Offline Handoff 保留為歷史研究及 regression baseline。
 - v2 採 additive evolution，不改寫 Migration 001–006。
 - v1 與 v2 可以在研究與 Prototype 階段並存。
-- Coverage／Scenario 是否回接 v2 尚未決定，不能視為 v2 第一階段已完成能力。
+- 2026-09-18 Human Product Decision 已接受 WinWin-native Care Continuity Application；此決策不代表 legacy Coverage／Scenario／Backup entities 回接或成為 WinWin authority。
+- Backup Action 必須沿用 WinWin 一般 Action lifecycle；Care Gap 與 Derived Care Backup Plan 只作 derived results。
+- Production authority、persistence、schema、Migration、RLS 與 RPC 均未因此自動完成或獲得授權。
 - 歷史文件中的「備份心」名稱保留其時間與研究脈絡，不進行無差別全文替換。
 
 ## 技術棧

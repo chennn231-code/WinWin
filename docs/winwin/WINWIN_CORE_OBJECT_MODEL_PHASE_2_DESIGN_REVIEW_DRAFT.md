@@ -6,6 +6,8 @@
 >
 > 本文件不是 ERD，不定義資料表、欄位、FK、constraint、正式狀態碼、API、RPC、transaction、token、RLS、Migration 或前端實作。
 
+> **2026-09-18 interpretation note:** 本文件保留當時的歷史設計決策。文中排除 Coverage Engine、Scenario、Backup Assignment、handoff 及其他「備份心」資產，指的是不得讓 legacy assets 決定 WinWin Membership、Relationship、Grant 或 authority model；不排除後續經 Human Product Decision 核准、沿用本文件授權語意建立 WinWin-native Care Continuity Application。詳見 `WINWIN_PRODUCT_DECISION_RECORD_2026-09-18_CARE_CONTINUITY_APPLICATION.md` 與正式 Boundary Amendment。
+
 ## 1. Purpose and scope
 
 本階段要回答：WinWin 如何讓特定對象受邀加入一個 Care Case，如何保存其個案參與生命週期、家庭或專業服務關係，以及如何用最小且可撤銷的 Grant 限制每次存取與操作。

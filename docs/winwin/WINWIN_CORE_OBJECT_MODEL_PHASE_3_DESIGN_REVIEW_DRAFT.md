@@ -6,6 +6,8 @@
 >
 > 本文件不是 ERD，不定義資料表、欄位、FK、constraint、正式狀態碼、API、RPC、transaction、RLS、Migration 或前端實作。
 
+> **2026-09-18 interpretation note:** 本文件保留當時的歷史設計決策。文中拒絕將 v1 Backup Assignment、Coverage Engine、Scenario 或 Handoff 直接解讀為 WinWin Action、Responsibility Cycle 或 Outcome，該拒絕仍有效；它不排除後續經 Human Product Decision 核准，以一般 WinWin Action lifecycle 建立 Backup Action，並以 derived results 表達 Care Gap 與 Care Backup Plan 的 WinWin-native Care Continuity Application。詳見 `WINWIN_PRODUCT_DECISION_RECORD_2026-09-18_CARE_CONTINUITY_APPLICATION.md` 與正式 Boundary Amendment。
+
 ## 1. Purpose and scope
 
 本階段要回答：WinWin 如何保存跨角色協作所需的最低必要資訊，如何由有來源的觀察形成問題及處理事項，如何讓責任被明確指派、接受、處理、完成與重新指派，以及如何在不把「工作完成」誤認為「問題解決」的前提下描述結果。

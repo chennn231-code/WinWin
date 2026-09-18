@@ -1,5 +1,23 @@
 # WinWin Current Project Status
 
+## Product governance decision overlay — 2026-09-18
+
+Human Product Review approved a two-layer product interpretation:
+
+- **Layer 1 — WinWin Collaboration Core:** CareNeed, Care Structure, Membership／authorization, Care Update, Question／Action, Assignment, Acceptance, Completion, responsibility history and Timeline provide the shared collaboration and responsibility-continuity semantics.
+- **Layer 2 — Care Continuity Application:** Interruption Scenario, Occurrence, Coverage, Care Gap, Derived Care Backup Plan, Backup Action, Acceptance and Re-analysis form a WinWin-native application use case built on Layer 1.
+
+Layer 2 does not redefine the complete WinWin product identity and does not create a second membership, authorization, Action, Timeline or authority truth. Backup Action uses the ordinary WinWin Action lifecycle. Care Gap and Derived Care Backup Plan remain derived results.
+
+This decision does not inherit or reclassify legacy 「備份心」schema, migrations, authority, UI, data model or complete functionality. Migrations 001–006 and legacy Coverage／Scenario／Backup Assignment／handoff assets retain their historical classification. Production persistence, content authority, RLS, RPC and remote deployment remain separately gated and are not completed or authorized by this decision.
+
+Governance sources:
+
+- [`WINWIN_PRODUCT_DECISION_RECORD_2026-09-18_CARE_CONTINUITY_APPLICATION.md`](../winwin/WINWIN_PRODUCT_DECISION_RECORD_2026-09-18_CARE_CONTINUITY_APPLICATION.md)
+- [`WINWIN_PRODUCT_DEFINITION_BOUNDARY_V1.0_CARE_CONTINUITY_AMENDMENT_2026-09-18.md`](../winwin/WINWIN_PRODUCT_DEFINITION_BOUNDARY_V1.0_CARE_CONTINUITY_AMENDMENT_2026-09-18.md)
+
+The Frozen WinWin Usability Prototype v1 remains unchanged. This overlay records product governance only and does not claim a new implementation, Production authority or user-research result.
+
 ## Current truth reconciliation overlay — 2026-08-29
 
 This overlay is the current interpretation at branch `codex/foundation-spike-design-correction`, starting baseline `8c361eb8786b1ce78d31d398b7b38e848f939404`. The 2026-08-25 snapshot below remains historical evidence and is not rewritten as if it were rerun.
@@ -35,9 +53,9 @@ This snapshot describes evidence available in the Repository and the latest read
 
 ## Product status
 
-WinWin v2 evolves from the retained 「備份心」v1 continuity and backup-planning baseline. The v2 Prototype centers collaboration on one older adult's case and separates identity, case relationship, permission, content visibility, questions, responsibility, action progress, and resolution.
+WinWin v2 centers collaboration on one older adult's case and separates identity, case relationship, permission, content visibility, questions, responsibility, action progress and resolution. Its product identity is defined by the WinWin Collaboration Core, not by the retained 「備份心」baseline.
 
-The v1 Coverage Engine, Scenario, Backup, and Offline Handoff work remains on `main` as historical research and a regression baseline. WinWin v2 has not replaced `main`.
+The v1 Coverage Engine, Scenario, Backup and Offline Handoff work remains historical research and a regression baseline. Separately, the current Frozen Prototype contains a WinWin-native Care Continuity Application that uses Collaboration Core state and Action lifecycle; it does not turn the legacy assets into WinWin authority. WinWin v2 has not replaced `main`.
 
 ### Implemented Prototype capabilities
 
@@ -48,6 +66,7 @@ The v1 Coverage Engine, Scenario, Backup, and Offline Handoff work remains on `m
 - centralized case/content access selectors and guarded case routes;
 - case home, timeline, care circle, questions, linked actions, reassignment, and traceable activity;
 - professional care record creation, preview, family projection, publication, and append-only correction;
+- WinWin-native Care Continuity scenario, occurrence, coverage, care-gap, derived backup-plan, Backup Action and re-analysis flow using the existing Prototype authority semantics;
 - responsive WinWin v2 shell and browser-validated MVP copy/navigation.
 
 All v2 UI data remains fictional React in-memory state. Refresh resets the demonstration. The Prototype does not use v2 Remote persistence, and its frontend guards are not a Production security boundary.

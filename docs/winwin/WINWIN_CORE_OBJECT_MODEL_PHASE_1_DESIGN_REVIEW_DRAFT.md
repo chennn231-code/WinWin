@@ -5,6 +5,8 @@
 > **範圍：Person／Account Identity／Care Recipient Role／Care Case／Care Circle**
 > 本文件不是 ERD，不定義資料表、欄位、API、RLS、Migration 或正式狀態機。
 
+> **2026-09-18 interpretation note:** 本文件保留當時的歷史設計決策。文中排除 Coverage Engine、Scenario、Backup Assignment 及其他「備份心」資產，指的是不得自動繼承 legacy assets 或將其直接映射為 WinWin Domain／authority；不排除後續經 Human Product Decision 核准、以 WinWin Collaboration Core 為 Layer 1 建立 WinWin-native Care Continuity Application。詳見 `WINWIN_PRODUCT_DECISION_RECORD_2026-09-18_CARE_CONTINUITY_APPLICATION.md` 與正式 Boundary Amendment。
+
 ## 1. Purpose and scope
 
 本階段要回答：WinWin 如何在不建立全平台真人主檔、不把個案綁死於登入帳號，也不把照顧圈誤解為共享全部資料的群組之前提下，描述「現實世界中的人、登入身分、被照顧者角色、協作空間及目前參與者」。

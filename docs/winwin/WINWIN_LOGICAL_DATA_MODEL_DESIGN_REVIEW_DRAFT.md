@@ -4,6 +4,8 @@
 >
 > **不屬於本文件：正式 ERD、table／column 名稱、PK、FK、constraint、SQL、Migration、RLS、RPC、API、transaction、locking、concurrency 或前端實作。**
 
+> **2026-09-18 interpretation note:** 本文件保留當時的歷史 logical-model 決策。legacy Coverage、Scenario、Backup Assignment、handoff 與 Migration 001–006 仍不得 bridge 成 WinWin entities。後續 Human Product Decision 接受的是建立在 Collaboration Core 上的 WinWin-native Care Continuity Application；Care Gap 與 Derived Care Backup Plan 維持 derived results，Backup Action 沿用一般 Action lifecycle。該決策本身不新增 logical persistence entity。詳見 `WINWIN_PRODUCT_DECISION_RECORD_2026-09-18_CARE_CONTINUITY_APPLICATION.md` 與正式 Boundary Amendment。
+
 ## 1. Purpose and authority
 
 本文件回答：「哪些已接受的 WinWin 產品概念值得成為獨立邏輯實體、哪些只應作內嵌語意、投影或延後決定？」它不授權建立 Schema，也不把候選識別方式翻譯成正式 database key。

@@ -4,6 +4,8 @@
 >
 > **本文件中的 table、column、key、constraint、index、schema prefix 與 Mermaid ERD 全部是 PROPOSED。它不是 Migration、不是既定 Supabase Schema，也不授權 SQL、RLS、RPC、API、資料搬移或 Remote Apply。**
 
+> **2026-09-18 interpretation note:** 本文件保留當時的歷史 physical-model 決策。legacy Coverage、Scenario、Backup Assignment、handoff 與 Migration 001–006 仍不是 WinWin physical model 的來源。後續 Human Product Decision 接受 WinWin-native Care Continuity Application，但未授權新的 authority tables、schema bridge、Migration、RLS 或 RPC；Layer 2 必須沿用 Layer 1 authority，derived results 不成為第二套 truth。詳見 `WINWIN_PRODUCT_DECISION_RECORD_2026-09-18_CARE_CONTINUITY_APPLICATION.md` 與正式 Boundary Amendment。
+
 ## 1. Purpose and authority
 
 本文件把已凍結的 WinWin Logical Model 轉成可比較的候選 physical persistence boundaries，並同步已接受的 Physical Model 產品決策，供 Final Read-only Review 檢查正規化、歷史、授權、concurrency、migration 及 rollback 風險。

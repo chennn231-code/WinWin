@@ -6,6 +6,8 @@
 >
 > 本文件不是 ERD，不定義資料表、欄位、PK、FK、constraint、Aggregate、inheritance、Cascade、API、RPC、transaction、RLS、Migration 或前端實作。
 
+> **2026-09-18 interpretation note:** 本文件保留當時的歷史 consolidation。對 Migration 001–006、v1 frontend／tests、Coverage、Scenario、Backup Assignment 與 handoff 的排除，禁止的是 legacy asset inheritance 與直接 Domain mapping；不排除後續經 Human Product Decision 核准、完全沿用已整合的 Membership、Grant、Action、Responsibility Cycle、Outcome 與 Timeline 邊界建立 WinWin-native Care Continuity Application。詳見 `WINWIN_PRODUCT_DECISION_RECORD_2026-09-18_CARE_CONTINUITY_APPLICATION.md` 與正式 Boundary Amendment。
+
 ## 1. Purpose and authority
 
 本文件將既有產品定義與 Phase 1–3 已接受決策串成單一概念模型，檢查跨階段是否存在重複真相、生命週期混淆、責任倒置或授權擴張，並以四個 Golden Scenarios 驗證資訊、責任、權限與歷史是否能連續。
