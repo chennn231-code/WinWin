@@ -20,7 +20,7 @@
 | `docs/architecture/V2_*` | tracked | historical technical design | migration/runtime/design dependency | keep with historical namespace note | publish |
 | `docs/requirements/V2_*` | tracked | design draft | permission/governance review | keep with draft label | publish |
 | `docs/research/*.md` | tracked | research/design evidence | supports Prototype; not clinical proof | keep; use research index | publish |
-| `docs/research/虛構家庭照顧案例.docx` | missing | required source | fictional scenario source previously referenced | Human must provide canonical source and metadata review | blocked; do not invent |
+| `docs/research/虛構家庭照顧案例.docx` | untracked pending checkpoint | canonical fictional source | Human-confirmed fictional Scenario／Functional Validation material; SHA-256 `2e2a984745438c469f7f04e4331397543c6ded88f3287c2bd2ba21d7166ab072` | preserve byte-identical; Case 3 duplication remains unchanged | publish candidate; not usability, clinical or Production evidence |
 | `docs/research/existing-solutions/**` | tracked | historical research | public-source comparison, not exhaustive validation | keep with boundary | publish |
 | `docs/ux/**` | tracked | current/historical design | user flow and design drafts | keep with UX index | publish |
 | `docs/usability/README.md` | added | current | Freeze and evidence boundary | add | publish |
@@ -54,3 +54,4 @@
 - Root legacy authorities are removed only because repository search found no reference and Git history preserves exact content.
 - Tracked generated App outputs need a separate Human decision based on deployment/reproducibility requirements.
 - No Competition file is approved for tracking in its current state.
+- The canonical fictional source contains three unique cases; duplicated Case 3 is provenance-preserved duplication, not a fourth case or additional evidence.
