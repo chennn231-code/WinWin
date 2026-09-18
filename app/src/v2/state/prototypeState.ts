@@ -11,12 +11,18 @@ import type {
   PrototypeGrantPath,
   PrototypeIdentity,
   PrototypeResponsibilityCycle,
+  PrototypeCareContinuityEvent,
   PrototypeState,
   SharingScope,
   TimelineEntry
 } from '../types/prototype';
 import type { CaseParticipantRef } from '../authorization/domainAuthorizationContract';
 import type { NewCareInterruptionScenario, ScenarioBackupInput } from '../scenario/model';
+import { analyzeScenarioTimeline } from '../scenario/occurrenceEngine';
+import type { ScenarioTimelineAnalysis } from '../scenario/temporalModel';
+import { CANONICAL_DEMO_NOW, canonicalDemoActivityTimestamp } from '../data/demoClock';
+
+export const BACKUP_ACCEPTANCE_REANALYSIS_MESSAGE = '對方已接受這項安排，系統已依目前資料重新分析照顧安排。';
 
 const ACTION_TRANSITIONS: Partial<Record<ActionStatus, ActionStatus[]>> = {
   PENDING_ACCEPTANCE: ['ACCEPTED', 'DECLINED'],
@@ -33,22 +39,93 @@ export function saveCareInterruptionScenario(state: PrototypeState, input: NewCa
   const member = state.members.find((item) => item.id === input.unavailableMemberId && item.caseId === input.caseId);
   if (!member || !currentActorGrantPaths(state, input.caseId).length) return state;
   const id = `care-interruption-${state.careInterruptionScenarios.length + 1}`;
-  const scenario = { ...input, id, createdAt: demoRecordedAt(nextDemoActivitySequence(state, input.caseId)) };
+  const sequence = nextDemoActivitySequence(state, input.caseId);
+  const actor = resolveCurrentDemoActor(state, input.caseId) ?? undefined;
+  const scenario = { ...input, id, createdAt: demoRecordedAt(sequence) };
+  const event: PrototypeCareContinuityEvent = {
+    id: `care-continuity-event-${state.careContinuityEvents.length + 1}`,
+    type: 'SCENARIO_CREATED', caseId: input.caseId, scenarioId: id,
+    unavailableMemberId: input.unavailableMemberId, duration: input.duration,
+    occurredAt: scenario.createdAt, activitySequence: sequence, actor,
+    actorDisplayRole: state.demoActorSelections[input.caseId]?.displayRole
+  };
   return {
     ...state,
     careInterruptionScenarios: [...state.careInterruptionScenarios, scenario],
     activeCareInterruptionScenarioId: id,
+    careContinuityEvents: [...state.careContinuityEvents, event],
     successMessage: '已建立虛構照顧中斷情境'
   };
 }
 
+function analysisCounts(analysis: ScenarioTimelineAnalysis) {
+  return { ...analysis.coverage.counts };
+}
+
+function appendAnalysisEvents(
+  state: PrototypeState,
+  scenarioId: string,
+  analysis: ScenarioTimelineAnalysis,
+  triggerActionId?: string
+): PrototypeState {
+  const scenario = state.careInterruptionScenarios.find((item) => item.id === scenarioId);
+  if (!scenario) return state;
+  const previous = [...state.careContinuityEvents].reverse().find((event) =>
+    event.scenarioId === scenarioId && (event.type === 'COVERAGE_ANALYZED' || event.type === 'REANALYSIS_PERFORMED'));
+  const actor = resolveCurrentDemoActor(state, scenario.caseId) ?? undefined;
+  const actorDisplayRole = state.demoActorSelections[scenario.caseId]?.displayRole;
+  const counts = analysisCounts(analysis);
+  const occurrenceCount = analysis.coverage.results.length;
+  const previousCounts = previous?.afterCounts ?? previous?.counts;
+  if (previous && !triggerActionId && previous.occurrenceCount === occurrenceCount
+    && previousCounts && Object.keys(counts).every((key) => previousCounts[key as keyof typeof counts] === counts[key as keyof typeof counts])) {
+    return state;
+  }
+  const gapCount = counts.UNCONFIRMED + counts.UNCOVERED + counts.UNKNOWN;
+  const sequence = nextDemoActivitySequence(state, scenario.caseId);
+  const occurredAt = demoRecordedAt(sequence);
+  const event: PrototypeCareContinuityEvent = previous ? {
+    id: `care-continuity-event-${state.careContinuityEvents.length + 1}`,
+    type: 'REANALYSIS_PERFORMED', caseId: scenario.caseId, scenarioId, occurredAt,
+    activitySequence: sequence, actor, actorDisplayRole, occurrenceCount,
+    beforeCounts: previousCounts,
+    afterCounts: counts, triggerActionId
+  } : {
+    id: `care-continuity-event-${state.careContinuityEvents.length + 1}`,
+    type: 'COVERAGE_ANALYZED', caseId: scenario.caseId, scenarioId, occurredAt,
+    activitySequence: sequence, actor, actorDisplayRole, occurrenceCount, counts
+  };
+  const events = [...state.careContinuityEvents, event];
+  if (!previous) events.push({
+    id: `care-continuity-event-${state.careContinuityEvents.length + 2}`,
+    type: 'BACKUP_PLAN_DERIVED', caseId: scenario.caseId, scenarioId,
+    occurredAt: demoRecordedAt(sequence + 1), activitySequence: sequence + 1,
+    actor, actorDisplayRole, gapCount, backupActionsNeeded: gapCount
+  });
+  return { ...state, careContinuityEvents: events };
+}
+
+export function recordCareContinuityAnalysis(state: PrototypeState, scenarioId: string): PrototypeState {
+  const scenario = state.careInterruptionScenarios.find((item) => item.id === scenarioId);
+  if (!scenario) return state;
+  return appendAnalysisEvents(state, scenarioId, analyzeScenarioTimeline(state, scenario));
+}
+
 export function createScenarioBackupAction(state: PrototypeState, input: ScenarioBackupInput): PrototypeState {
   const scenario = state.careInterruptionScenarios.find((item) => item.id === input.scenarioId);
-  const need = state.actions.find((item) => item.id === input.careNeedActionId && !item.backupForActionId);
+  const explicitNeed = state.careNeeds.find((item) => item.id === input.careNeedActionId);
+  const legacyNeed = state.actions.find((item) => item.id === input.careNeedActionId && !item.backupForActionId && !item.backupForCareNeedId);
+  const need = explicitNeed ?? (legacyNeed ? {
+    id: legacyNeed.id, caseId: legacyNeed.caseId, title: legacyNeed.title,
+    activityCategory: legacyNeed.activityCategory!, careTime: legacyNeed.careTime!, temporalPattern: legacyNeed.temporalPattern!,
+    currentResponsibilityKind: legacyNeed.responsibilityKind, currentResponsibleMemberId: null,
+    coverageInformationComplete: legacyNeed.coverageInformationComplete !== false, sourceLabel: 'Phase 1/2 相容資料',
+    sharingScope: 'SHARED_CARE' as const, legacySourceActionId: legacyNeed.id
+  } : null);
   const actor = scenario && resolveCurrentDemoActor(state, scenario.caseId);
-  const member = scenario && state.members.find((item) => item.caseId === scenario.caseId && item.status === 'ACTIVE' && sameParticipant(item.participant, input.assignee));
+  const member = scenario && state.members.find((item) => item.caseId === scenario.caseId && sameParticipant(item.participant, input.assignee));
   const creationAllowed = scenario && actor ? demoActionCreationAvailability(state, scenario.caseId, actor).allowed : false;
-  if (!scenario || !need || need.caseId !== scenario.caseId || !actor || !member || !creationAllowed) return state;
+  if (!scenario || !need || need.caseId !== scenario.caseId || !actor || !member || !canMemberReceivePrototypeAction(state, scenario.caseId, member.id) || !creationAllowed) return state;
   const id = `scenario-backup-${state.actions.length + 1}`;
   const requestedAt = demoRecordedAt(nextDemoActivitySequence(state, scenario.caseId));
   return {
@@ -65,8 +142,11 @@ export function createScenarioBackupAction(state: PrototypeState, input: Scenari
       temporalPattern: need.temporalPattern,
       requestedAt,
       responseRequestedBy: input.responseRequestedBy,
-      backupForActionId: need.id,
-      dueAt: need.dueAt,
+      backupForCareNeedId: need.id,
+      backupForActionId: need.legacySourceActionId ?? need.id,
+      dueAt: need.temporalPattern?.date
+        ? `${need.temporalPattern.date}T${need.careTime.exactTime ?? '23:59'}:00+08:00`
+        : input.responseRequestedBy,
       status: 'PENDING_ACCEPTANCE',
       linkedQuestionId: ''
     }],
@@ -151,7 +231,7 @@ function dateOnlyEndsAt(value: string) {
 export function currentActorGrantPaths(
   state: PrototypeState,
   caseId: string,
-  now = new Date('2026-08-25T12:00:00+08:00')
+  now = new Date(CANONICAL_DEMO_NOW)
 ): PrototypeGrantPath[] {
   const workspaceCase = exactlyOneOrNull(state.workspaceCases.filter((item) => item.id === caseId), 'MULTIPLE_EXACT_WORKSPACE_CASES');
   if (!workspaceCase || !['ACTIVE', 'EXPIRING'].includes(workspaceCase.accessStatus)) return [];
@@ -172,6 +252,28 @@ export function currentActorGrantPaths(
     if (grant.validUntil && now.getTime() > dateOnlyEndsAt(grant.validUntil)) return [];
     return [{ identity, membership, grant }];
   });
+}
+
+export function demoActorPreviewMembers(state: PrototypeState, caseId: string) {
+  return state.members.filter((member) => {
+    if (member.caseId !== caseId || !['ACTIVE', 'EXPIRING'].includes(member.status)) return false;
+    const previewState = {
+      ...state,
+      demoActorSelections: { ...state.demoActorSelections, [caseId]: { participant: member.participant, displayRole: member.role } }
+    };
+    return currentActorGrantPaths(previewState, caseId).length === 1;
+  });
+}
+
+export function canMemberReceivePrototypeAction(state: PrototypeState, caseId: string, memberId: string) {
+  const member = state.members.find((item) => item.id === memberId && item.caseId === caseId);
+  if (!member || !['ACTIVE', 'EXPIRING'].includes(member.status)) return false;
+  const previewState = {
+    ...state,
+    demoActorSelections: { ...state.demoActorSelections, [caseId]: { participant: member.participant, displayRole: member.role } }
+  };
+  return currentActorGrantPaths(previewState, caseId).some(({ grant }) =>
+    grant.targetScopes.includes('RECORD') && grant.capabilities.includes('ACTION_ACCEPT'));
 }
 
 export function selectDemoActor(
@@ -342,7 +444,8 @@ export function demoActionOperationAvailability(
 export function transitionAction(
   state: PrototypeState,
   actionId: string,
-  nextStatus: ActionStatus
+  nextStatus: ActionStatus,
+  completionNote?: string
 ): PrototypeState {
   const action = exactlyOneOrNull(state.actions.filter((item) => item.id === actionId), 'MULTIPLE_EXACT_ACTIONS');
   const availability = demoActionOperationAvailability(state, actionId, nextStatus);
@@ -353,9 +456,11 @@ export function transitionAction(
   const actorPath = actorPaths.length === 1 ? actorPaths[0] : null;
   const nextResponsibilityStatus = responsibilityStatusForAction(nextStatus);
   if (!action || !current || !actorPath || !nextResponsibilityStatus || !availability.allowed) return state;
-  return {
+  const transitioned: PrototypeState = {
     ...state,
-    actions: state.actions.map((item) => item.id === actionId ? { ...item, status: nextStatus } : item),
+    actions: state.actions.map((item) => item.id === actionId
+      ? { ...item, status: nextStatus, ...(nextStatus === 'COMPLETED' && completionNote?.trim() ? { completionNote: completionNote.trim().slice(0, 300) } : {}) }
+      : item),
     responsibilityCycles: state.responsibilityCycles.map((cycle) => cycle.id === current.id
       ? { ...cycle, status: nextResponsibilityStatus }
       : cycle),
@@ -372,6 +477,11 @@ export function transitionAction(
     }],
     successMessage: nextStatus === 'COMPLETED' ? '處理事項已完成；這不一定代表實際照顧已完成，問題也需另外確認。' : '處理事項狀態已更新'
   };
+  if (nextStatus !== 'ACCEPTED' || !action.backupForCareNeedId) return transitioned;
+  const scenario = [...transitioned.careInterruptionScenarios].reverse().find((item) => item.caseId === action.caseId);
+  if (!scenario) return transitioned;
+  const reanalyzed = appendAnalysisEvents(transitioned, scenario.id, analyzeScenarioTimeline(transitioned, scenario), action.id);
+  return { ...reanalyzed, successMessage: BACKUP_ACCEPTANCE_REANALYSIS_MESSAGE };
 }
 
 export function resolveQuestion(state: PrototypeState, questionId: string): PrototypeState {
@@ -415,12 +525,13 @@ export function nextDemoActivitySequence(state: PrototypeState, caseId: string) 
     ...state.professionalRecordVersions.filter((item) => item.caseId === caseId).map((item) => item.activitySequence),
     ...state.actionStatusHistory.filter((item) => item.caseId === caseId).map((item) => item.activitySequence),
     ...state.responsibilityHistory.filter((item) => item.caseId === caseId).map((item) => item.activitySequence)
+    , ...state.careContinuityEvents.filter((item) => item.caseId === caseId).map((item) => item.activitySequence)
   ];
   return Math.max(0, ...sequences) + 1;
 }
 
 function demoRecordedAt(sequence: number) {
-  return new Date(Date.parse('2026-08-25T04:00:00.000Z') + sequence * 60_000).toISOString();
+  return canonicalDemoActivityTimestamp(sequence);
 }
 
 export function demoActivityBoundary(caseId: string, sequence: number): ActivityBoundary {

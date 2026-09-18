@@ -11,6 +11,7 @@ import {
   type TemporalNeedResult,
   type TemporalPrecision
 } from './temporalModel';
+import { careNeedSourceActions } from './careNeedModel';
 
 const taipeiDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' });
 
@@ -65,7 +66,7 @@ export function generateTemporalResults(actions: PrototypeAction[], scenario: Ca
 }
 
 export function analyzeScenarioTimeline(state: PrototypeState, scenario: CareInterruptionScenario): ScenarioTimelineAnalysis {
-  const needs = state.actions.filter((action) => action.caseId === scenario.caseId && !action.backupForActionId);
+  const needs = careNeedSourceActions(state, scenario.caseId);
   if (scenario.duration === 'LONG_TERM') {
     return { scenarioId: scenario.id, mode: 'LONG_TERM_LIMITED', window: null, affected: [], temporalUncertain: [], outOfWindow: [], coverage: analyzeScenarioCoverage(state, scenario) };
   }

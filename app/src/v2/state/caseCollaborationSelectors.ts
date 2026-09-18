@@ -22,6 +22,10 @@ const relationshipLabels: Record<DemoRole, string> = {
   NURSE: '日照護理服務人員（虛構）'
 };
 
+function coverageSummary(counts: { COVERED: number; UNCONFIRMED: number; UNCOVERED: number; UNKNOWN: number }) {
+  return `已有確認安排 ${counts.COVERED}、尚待確認 ${counts.UNCONFIRMED}、目前沒有替代安排 ${counts.UNCOVERED}、資訊不足 ${counts.UNKNOWN}`;
+}
+
 export function currentCaseActorContext(state: PrototypeState, caseId: string) {
   const paths = currentActorGrantPaths(state, caseId);
   if (paths.length !== 1) return null;
@@ -196,6 +200,32 @@ export function canSubmitCareUpdate(state: PrototypeState, input: {
 }
 
 export function caseActivityResponseForCurrentActor(state: PrototypeState, caseId: string): CaseActivityResponse {
+  const careContinuityActivities: CaseActivityItem[] = state.careContinuityEvents
+    .filter((event) => event.caseId === caseId && event.actor && event.actorDisplayRole)
+    .map((event) => {
+      const scenario = state.careInterruptionScenarios.find((item) => item.id === event.scenarioId);
+      const unavailableMember = scenario && state.members.find((item) => item.id === scenario.unavailableMemberId);
+      const summary = event.type === 'SCENARIO_CREATED'
+        ? `已建立照顧中斷情境：${unavailableMember?.name ?? '所選成員'}暫時無法提供照顧`
+        : event.type === 'COVERAGE_ANALYZED' && event.counts
+          ? `已完成照顧覆蓋分析：共 ${event.occurrenceCount ?? 0} 個照顧事項；${coverageSummary(event.counts)}`
+          : event.type === 'BACKUP_PLAN_DERIVED'
+            ? `已依目前分析產生中斷情境備援整理：${event.gapCount ?? 0} 個項目仍需確認或安排`
+            : event.type === 'REANALYSIS_PERFORMED' && event.afterCounts
+              ? `已重新分析照顧覆蓋狀態：${event.beforeCounts ? `${coverageSummary(event.beforeCounts)} → ` : ''}${coverageSummary(event.afterCounts)}`
+              : '照顧連續性分析紀錄已更新';
+      return {
+        id: `activity-care-continuity-${event.id}`, caseId, sourceType: 'CARE_CONTINUITY_EVENT',
+        sourceId: event.id, actor: event.actor!, actorDisplayRole: event.actorDisplayRole!,
+        actorLabel: event.actorDisplayRole === 'FAMILY' ? '家屬' : event.actorDisplayRole === 'NURSE' ? '護理人員' : '日照人員',
+        displayTimestamp: event.occurredAt, demoSequence: event.activitySequence,
+        boundary: demoActivityBoundary(caseId, event.activitySequence), summary,
+        sharingScope: 'SHARED_CARE', participantRefs: event.actor ? [event.actor] : [],
+        participantDisplayRoles: event.actorDisplayRole ? [event.actorDisplayRole] : [],
+        sourceLabel: 'Prototype 照顧連續性決策支援歷程',
+        linkedActionId: event.triggerActionId
+      };
+    });
   const timelineActivities: CaseActivityItem[] = state.timeline
     .filter((entry) => entry.caseId === caseId)
     .map((entry) => {
@@ -302,7 +332,7 @@ export function caseActivityResponseForCurrentActor(state: PrototypeState, caseI
       linkedActionId: history.actionId,
       linkedActionStatus: action?.status
     }); });
-  const items = [...timelineActivities, ...recordActivities, ...actionActivities, ...reassignmentActivities]
+  const items = [...timelineActivities, ...recordActivities, ...actionActivities, ...reassignmentActivities, ...careContinuityActivities]
     .filter((activity) => currentActorCanViewScope(state, activity.caseId, activity.sharingScope, activity.actor, activity.participantRefs))
     .sort((a, b) => b.demoSequence - a.demoSequence);
   const actor = resolveCurrentDemoActor(state, caseId);

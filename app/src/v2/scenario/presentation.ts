@@ -5,7 +5,7 @@ export const SCENARIO_DURATION_LABELS: Record<CareInterruptionDuration, string> 
 };
 
 export const COVERAGE_STATUS_LABELS: Record<CoverageStatus, string> = {
-  COVERED: '已有備援', UNCONFIRMED: '尚待確認', UNCOVERED: '沒有替代安排', UNKNOWN: '資料不足'
+  COVERED: '已有確認安排', UNCONFIRMED: '尚待確認', UNCOVERED: '目前沒有替代安排', UNKNOWN: '資料不足'
 };
 
 export const COVERAGE_REASON_EXPLANATIONS: Record<CoverageReasonCode, string> = {
@@ -14,7 +14,7 @@ export const COVERAGE_REASON_EXPLANATIONS: Record<CoverageReasonCode, string> = 
   NO_BACKUP_ASSIGNMENT: '目前尚未找到其他可承接這項照顧需求的人員。',
   UNAVAILABLE_MEMBER_ASSIGNED: '原本負責這項照顧的人在本次模擬情境中無法提供照顧。',
   RESPONSIBILITY_MISMATCH: '目前有人協助聯絡／協調，但尚未確認由誰負責實際照顧。',
-  INSUFFICIENT_INFORMATION: '目前資料不足，尚無法確認這項照顧需求是否已有備援。'
+  INSUFFICIENT_INFORMATION: '目前資料不足，尚無法確認這項照顧需求是否已有確認安排。'
 };
 
 export const LONG_TERM_BOUNDARY = '長期照顧中斷可能需要重新檢視整體照顧安排。本 Prototype 目前先協助整理既有照顧需求與備援缺口。';

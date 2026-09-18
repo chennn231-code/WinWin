@@ -5,6 +5,7 @@ import { DEMO_ROLE_LABELS, IDENTITY_TYPE_LABELS, VERIFICATION_STATUS_LABELS } fr
 import { usePrototype } from '../state/PrototypeProvider';
 import { canCurrentActorAccessCase, canViewInvitationPreview } from '../state/invitationWorkspaceState';
 import { currentCaseActorContext } from '../state/caseCollaborationSelectors';
+import { demoActorPreviewMembers } from '../state/prototypeState';
 
 export function shouldShowAccountSummary(pathname: string) {
   return !pathname.startsWith('/v2/prototype/register') || pathname.endsWith('/complete');
@@ -19,7 +20,7 @@ export function PrototypeShell() {
   const invitationId = location.pathname.match(/^\/v2\/prototype\/invitations\/(?!new$|created$)([^/]+)/)?.[1];
   const showAccountSummary = shouldShowAccountSummary(location.pathname) && (!invitationId || canViewInvitationPreview(state, invitationId));
   const primaryIdentity = state.identities.find((identity) => identity.accountId === state.currentAccountId && identity.isPrimary);
-  const demoActors = caseId ? state.members.filter((member) => member.caseId === caseId && member.status === 'ACTIVE') : [];
+  const demoActors = caseId ? demoActorPreviewMembers(state, caseId) : [];
 
   useEffect(() => {
     document.title = V2_DOCUMENT_TITLE;
@@ -36,9 +37,9 @@ export function PrototypeShell() {
         {showAccountSummary && <Link className="v2-account-summary" to="/v2/prototype/profile/identities"><span>主要身分</span><strong>{primaryIdentity ? IDENTITY_TYPE_LABELS[primaryIdentity.identityType] : '尚未登錄'}</strong><small>{primaryIdentity ? VERIFICATION_STATUS_LABELS[primaryIdentity.verificationStatus] : '前往體驗註冊'}</small></Link>}
       </header>
       <div className="v2-prototype-notice" role="note"><strong>{V2_PROTOTYPE_NOTICE}</strong><small>本 Prototype 不代表正式身分、個案關係或權限驗證</small></div>
-      {isCaseRoute && caseActorContext && <><div className="v2-case-context"><span>目前個案關係：{caseActorContext.relationshipLabel}</span><span>身分狀態：已驗證</span><span>可使用權限：依目前身分與個案關係</span></div><details className="v2-permission-preview">
-        <summary>Prototype 權限預覽工具</summary>
-        <p>僅供展示，不代表使用者可任意更換身分，也不是每次登入都要選擇</p>
+      {isCaseRoute && caseActorContext && <><div className="v2-case-context"><span>目前個案關係：{caseActorContext.relationshipLabel}</span><span>身分狀態：已驗證</span><span>可使用權限：依目前身分與個案關係</span></div><section className="v2-permission-preview" aria-labelledby="demo-role-heading">
+        <h2 id="demo-role-heading">切換展示角色</h2>
+        <p>Prototype 展示用：切換不同虛構角色，查看各角色可執行的操作。這不是正式帳號登入或使用者切換。</p>
         <div className="v2-demo-role" role="group" aria-label="Prototype 模擬檢視角色">
           {demoActors.map((member) => {
             const selected = state.demoActorSelections[caseId!]?.participant;
@@ -46,11 +47,12 @@ export function PrototypeShell() {
             return <button type="button" className={active ? 'active' : ''} aria-pressed={active} onClick={() => selectActor(caseId!, member.participant, member.role)} key={`${member.participant.identityId}:${member.participant.membershipId}`}>{member.name}（{DEMO_ROLE_LABELS[member.role]}）</button>;
           })}
         </div>
-      </details><nav className="v2-case-nav" aria-label="展示個案導覽">
+      </section><nav className="v2-case-nav" aria-label="展示個案導覽">
         <NavLink to={`/v2/prototype/cases/${caseId}`} end>個案首頁</NavLink>
-        <NavLink to={`/v2/prototype/cases/${caseId}/timeline`}>照顧變化</NavLink>
+        <NavLink to={`/v2/prototype/cases/${caseId}/timeline`}>照顧動態</NavLink>
         <NavLink to={`/v2/prototype/cases/${caseId}/actions`}>處理事項</NavLink>
         <NavLink to={`/v2/prototype/cases/${caseId}/circle`}>照顧圈</NavLink>
+        <NavLink to={`/v2/prototype/cases/${caseId}/care-structure`}>照顧結構</NavLink>
         <NavLink to={`/v2/prototype/cases/${caseId}/records`}>專業紀錄</NavLink>
       </nav><p className="v2-case-nav-hint" aria-hidden="true">左右滑動查看更多個案功能</p></>}
       <main id="v2-main" className="v2-main"><Outlet /></main>

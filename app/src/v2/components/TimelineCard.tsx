@@ -3,7 +3,7 @@ import { ACTION_STATUS_LABELS, DEMO_ROLE_LABELS, QUESTION_STATUS_LABELS, SHARING
 import type { CaseActivityItem } from '../types/prototype';
 import { StatusPill } from './PrototypeShell';
 
-const sourceLabels = { TIMELINE_ENTRY: '照顧變化', PROFESSIONAL_RECORD: '專業照顧紀錄', ACTION: '處理事項' } as const;
+const sourceLabels = { TIMELINE_ENTRY: '照顧變化', PROFESSIONAL_RECORD: '專業照顧紀錄', ACTION: '處理事項', CARE_CONTINUITY_EVENT: '照顧連續性分析' } as const;
 
 function formatTime(value: string) {
   return new Intl.DateTimeFormat('zh-TW', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Taipei' }).format(new Date(value));

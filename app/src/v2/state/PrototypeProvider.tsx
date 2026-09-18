@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, useState, type PropsWithChildren } from 'react';
-import { addCareUpdate, advanceDemoReadCursor, beginIdentityRegistration, completeIdentityRegistration, createInitialPrototypeState, createScenarioBackupAction, resolveQuestion, saveCareInterruptionScenario, selectDemoActor, selectIdentityType, selectProfessionalType, transitionAction } from './prototypeState';
+import { addCareUpdate, advanceDemoReadCursor, beginIdentityRegistration, completeIdentityRegistration, createInitialPrototypeState, createScenarioBackupAction, recordCareContinuityAnalysis, resolveQuestion, saveCareInterruptionScenario, selectDemoActor, selectIdentityType, selectProfessionalType, transitionAction } from './prototypeState';
 import { acceptPrototypeInvitation, createPrototypeInvitation, declinePrototypeInvitation, removeWorkspaceCaseAccess, resendPrototypeInvitation, revokePrototypeInvitation, setProfessionalVerification, simulateInvitationLogin, togglePrivateTag } from './invitationWorkspaceState';
 import { publishProfessionalRecord } from './professionalRecordState';
 import type { CaseParticipantRef } from '../authorization/domainAuthorizationContract';
@@ -16,7 +16,7 @@ interface PrototypeContextValue {
   chooseProfessionalType: (professionalType: ProfessionalType) => void;
   completeRegistration: () => void;
   addUpdate: (input: NewUpdateInput) => void;
-  moveAction: (actionId: string, status: ActionStatus) => void;
+  moveAction: (actionId: string, status: ActionStatus, completionNote?: string) => void;
   markQuestionResolved: (questionId: string) => void;
   createInvitation: (input: PrototypeInvitationInput) => void;
   acceptInvitation: (invitationId: string) => void;
@@ -31,6 +31,7 @@ interface PrototypeContextValue {
   publishRecord: (draft: ProfessionalRecordDraft) => string | null;
   saveInterruptionScenario: (input: NewCareInterruptionScenario) => void;
   createScenarioBackup: (input: ScenarioBackupInput) => void;
+  analyzeInterruptionScenario: (scenarioId: string) => void;
   clearSuccess: () => void;
 }
 
@@ -47,7 +48,7 @@ export function PrototypeProvider({ children, initialState }: PropsWithChildren<
     chooseProfessionalType: (professionalType) => setState((current) => selectProfessionalType(current, professionalType)),
     completeRegistration: () => setState((current) => completeIdentityRegistration(current)),
     addUpdate: (input) => setState((current) => addCareUpdate(current, input)),
-    moveAction: (actionId, status) => setState((current) => transitionAction(current, actionId, status)),
+    moveAction: (actionId, status, completionNote) => setState((current) => transitionAction(current, actionId, status, completionNote)),
     markQuestionResolved: (questionId) => setState((current) => resolveQuestion(current, questionId)),
     createInvitation: (input) => setState((current) => createPrototypeInvitation(current, input)),
     acceptInvitation: (invitationId) => setState((current) => acceptPrototypeInvitation(current, invitationId)),
@@ -68,6 +69,7 @@ export function PrototypeProvider({ children, initialState }: PropsWithChildren<
     },
     saveInterruptionScenario: (input) => setState((current) => saveCareInterruptionScenario(current, input)),
     createScenarioBackup: (input) => setState((current) => createScenarioBackupAction(current, input)),
+    analyzeInterruptionScenario: (scenarioId) => setState((current) => recordCareContinuityAnalysis(current, scenarioId)),
     clearSuccess: () => setState((current) => ({ ...current, successMessage: null }))
   }), [state]);
   return <PrototypeContext.Provider value={value}>{children}</PrototypeContext.Provider>;

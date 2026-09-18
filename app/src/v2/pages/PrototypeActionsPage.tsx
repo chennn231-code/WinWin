@@ -21,9 +21,9 @@ import {
 import { StatusPill } from '../components/PrototypeShell';
 import { usePrototype } from '../state/PrototypeProvider';
 import type { ActionStatus } from '../types/prototype';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { currentActorCanViewQuestion, visibleActionsForCurrentActor } from '../state/caseCollaborationSelectors';
-import { demoActionOperationAvailability, demoQuestionOperationAvailability, prototypeActionAssigneeProjection } from '../state/prototypeState';
+import { BACKUP_ACCEPTANCE_REANALYSIS_MESSAGE, demoActionOperationAvailability, demoQuestionOperationAvailability, prototypeActionAssigneeProjection } from '../state/prototypeState';
 
 const nextStep: Partial<Record<ActionStatus, { status: ActionStatus; label: string }>> = {
   PENDING_ACCEPTANCE: { status: 'ACCEPTED', label: '接受這項指派' },
@@ -34,6 +34,7 @@ const nextStep: Partial<Record<ActionStatus, { status: ActionStatus; label: stri
 export function PrototypeActionsPage() {
   const { state, moveAction, markQuestionResolved, clearSuccess } = usePrototype();
   const [recoverySelections, setRecoverySelections] = useState<Record<string, PrototypeRecoveryChoice | undefined>>({});
+  const [completionNotes, setCompletionNotes] = useState<Record<string, string>>({});
   const { caseId = 'demo-case' } = useParams();
   const caseActions = visibleActionsForCurrentActor(state, caseId);
   return (
@@ -41,6 +42,7 @@ export function PrototypeActionsPage() {
       <header className="v2-page-heading"><p className="eyebrow">責任與進度</p><h1>處理事項</h1><p>指派、接受、開始處理與完成是不同階段</p></header>
       <p className="v2-scope-note">{CARE_ACTIVITY_CLASSIFICATION_NOTE}</p>
       {state.successMessage && <div className="v2-toast" role="status"><span>{state.successMessage}</span><button type="button" onClick={clearSuccess}>關閉提示</button></div>}
+      {state.successMessage === BACKUP_ACCEPTANCE_REANALYSIS_MESSAGE && <div className="v2-form-actions"><Link className="primary-button" to={`/v2/prototype/cases/${caseId}/coverage-scenario`}>查看更新後分析</Link><Link className="secondary-button" to={`/v2/prototype/cases/${caseId}/timeline`}>查看照顧動態</Link></div>}
       <div className="v2-principles"><span>指派不等於接受</span><span>接受不等於開始處理</span><span>事項完成不會自動解決問題</span></div>
       <div className="v2-action-list">{caseActions.map((action) => {
         const step = nextStep[action.status];
@@ -55,7 +57,9 @@ export function PrototypeActionsPage() {
           {action.status === 'PENDING_ACCEPTANCE' && <section className="v2-linked-question"><h3>等待回覆：{assignee?.displayName ?? '具名負責人'}</h3><dl className="v2-meta-grid"><div><dt>詢問時間</dt><dd>{action.requestedAt ? formatPrototypeDateTime(action.requestedAt) : '既有紀錄未保存'}</dd></div><div><dt>希望回覆時間</dt><dd>{action.responseRequestedBy ? `${formatPrototypeDateTime(action.responseRequestedBy)} 前` : '尚未設定'}</dd></div></dl><small>希望回覆時間不是照顧時間，也不是處理事項期限；等待回覆不代表對方已接受。</small></section>}
           <p className="v2-scope-note">{responsibilityStatusMessage(action, assignee?.displayName ?? null)}</p>
           {action.status === 'COMPLETED' && <p className="v2-scope-note">{ACTION_COMPLETION_EXPLANATION}</p>}
-          {step && (canAct ? <button className="primary-button" type="button" onClick={() => moveAction(action.id, step.status)}>{step.label}</button> : <p className="v2-scope-note">目前具體參與者的虛構授權路徑不能執行這一步</p>)}
+          {step?.status === 'COMPLETED' && canAct && <label>完成補充（選填）<textarea rows={3} maxLength={300} value={completionNotes[action.id] ?? ''} onChange={(event) => setCompletionNotes((current) => ({ ...current, [action.id]: event.target.value }))} placeholder="例如：已和妹妹確認週六可協助" /></label>}
+          {step && (canAct ? <button className="primary-button" type="button" onClick={() => moveAction(action.id, step.status, step.status === 'COMPLETED' ? completionNotes[action.id] : undefined)}>{step.label}</button> : <p className="v2-scope-note">目前具體參與者的虛構授權路徑不能執行這一步</p>)}
+          {action.completionNote && <section className="v2-linked-question"><h3>完成補充</h3><p>{action.completionNote}</p><small>此補充只說明處理結果，不代表實際照顧一定已發生，也不是臨床紀錄。</small></section>}
           {needsRecovery && <section className="v2-linked-question"><h3>{recoveryHeading(action.status)}</h3><p>{NO_AVAILABILITY_GUARANTEE}</p><div className="v2-form-actions">{PROTOTYPE_RECOVERY_CHOICES.map((choice) => <button className="secondary-button" type="button" key={choice.id} onClick={() => setRecoverySelections((current) => ({ ...current, [action.id]: choice.id }))}>{choice.label}</button>)}</div>{selectedRecovery && <p role="status">{recoveryGuidance(selectedRecovery)}</p>}<small>{EMERGENCY_BOUNDARY}</small></section>}
           {question && <section className="v2-linked-question" id={`question-${question.id}`}><h3>相關問題</h3><p>{question.text}</p><p>問題狀態：<strong>{QUESTION_STATUS_LABELS[question.status]}</strong></p>{question.status !== 'RESOLVED' && demoQuestionOperationAvailability(state, question.id).allowed && <button className="secondary-button" type="button" onClick={() => markQuestionResolved(question.id)}>標示問題已解決</button>}</section>}
         </article>;

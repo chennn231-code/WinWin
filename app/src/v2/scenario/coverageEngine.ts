@@ -2,6 +2,7 @@ import { deriveCurrentPrototypeResponsibilityCycle, sameParticipant } from '../s
 import type { PrototypeAction, PrototypeState } from '../types/prototype';
 import type { CareInterruptionScenario, CoverageAnalysis, CoverageReasonCode, CoverageResult, CoverageStatus } from './model';
 import { COVERAGE_REASON_EXPLANATIONS } from './presentation';
+import { careNeedSourceActions } from './careNeedModel';
 
 const priority: Record<CoverageStatus, number> = { UNCOVERED: 0, UNCONFIRMED: 1, UNKNOWN: 2, COVERED: 3 };
 
@@ -21,18 +22,32 @@ function result(action: PrototypeAction, status: CoverageStatus, reasonCode: Cov
 export function analyzeCoverageForCareNeeds(state: PrototypeState, scenario: CareInterruptionScenario, careNeedIds: string[]): CoverageAnalysis {
   const unavailableMember = state.members.find((member) => member.id === scenario.unavailableMemberId && member.caseId === scenario.caseId);
   const requested = new Set(careNeedIds);
-  const needs = state.actions.filter((action) => action.caseId === scenario.caseId && !action.backupForActionId && requested.has(action.id));
+  const needs = careNeedSourceActions(state, scenario.caseId).filter((action) => requested.has(action.id));
   const results = needs.map((need): CoverageResult => {
+    const explicitNeed = state.careNeeds.find((item) => item.id === need.id);
     if (!unavailableMember || need.coverageInformationComplete === false) {
       return result(need, 'UNKNOWN', 'INSUFFICIENT_INFORMATION');
     }
-    const candidates = [need, ...state.actions.filter((action) => action.caseId === scenario.caseId && action.backupForActionId === need.id)];
-    const projected = candidates.flatMap((action) => {
+    const backupActions = state.actions.filter((action) => action.caseId === scenario.caseId
+      && (action.backupForCareNeedId === need.id || action.backupForActionId === need.id));
+    const projected = (explicitNeed ? backupActions : [need, ...backupActions]).flatMap((action) => {
       const cycle = deriveCurrentPrototypeResponsibilityCycle(state, action.id);
       if (!cycle) return [];
       const member = state.members.find((item) => sameParticipant(item.participant, cycle.assignee));
       return [{ action, cycle, member }];
     });
+    if (explicitNeed?.currentResponsibleMemberId) {
+      const member = state.members.find((item) => item.id === explicitNeed.currentResponsibleMemberId && item.caseId === scenario.caseId);
+      if (!member) return result(need, 'UNKNOWN', 'INSUFFICIENT_INFORMATION');
+      projected.unshift({
+        action: need,
+        member,
+        cycle: {
+          id: `normal-arrangement-${need.id}`, actionId: need.id, caseId: scenario.caseId,
+          assignee: member.participant, assignedBy: member.participant, status: 'ACCEPTED' as const, endedAt: null
+        }
+      });
+    }
     if (projected.some(({ member }) => !member)) return result(need, 'UNKNOWN', 'INSUFFICIENT_INFORMATION');
     const available = projected.filter(({ cycle }) => !sameParticipant(cycle.assignee, unavailableMember.participant));
     const suitable = available.filter(({ action }) => action.responsibilityKind === need.responsibilityKind);
@@ -65,6 +80,6 @@ export function analyzeCoverageForCareNeeds(state: PrototypeState, scenario: Car
 }
 
 export function analyzeScenarioCoverage(state: PrototypeState, scenario: CareInterruptionScenario): CoverageAnalysis {
-  const careNeedIds = state.actions.filter((action) => action.caseId === scenario.caseId && !action.backupForActionId).map((action) => action.id);
+  const careNeedIds = careNeedSourceActions(state, scenario.caseId).map((need) => need.id);
   return analyzeCoverageForCareNeeds(state, scenario, careNeedIds);
 }

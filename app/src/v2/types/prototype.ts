@@ -1,5 +1,6 @@
 import type { CaseParticipantRef } from '../authorization/domainAuthorizationContract';
 import type { CareInterruptionScenario } from '../scenario/model';
+import type { CoverageStatus } from '../scenario/model';
 
 export type DemoRole = 'FAMILY' | 'DAY_CARE' | 'NURSE';
 export type PrimaryIdentityType = 'SELF' | 'FAMILY' | 'PROFESSIONAL';
@@ -26,6 +27,22 @@ export interface PrototypeTemporalPattern {
   recurrence: PrototypeRecurrence;
   /** Required for deterministically placed ONE_TIME occurrences. */
   date?: string;
+}
+export interface PrototypeCareNeed {
+  id: string;
+  caseId: string;
+  title: string;
+  activityCategory: PrototypeCareActivityCategory;
+  careTime: PrototypeCareTime;
+  temporalPattern: PrototypeTemporalPattern;
+  currentResponsibilityKind: PrototypeResponsibilityKind;
+  currentResponsibleMemberId: string | null;
+  coverageInformationComplete: boolean;
+  sourceLabel: string;
+  sharingScope: SharingScope;
+  participantRefs?: CaseParticipantRef[];
+  /** Temporary bridge to the Phase 1/2 Action fixture carrying the normal arrangement. */
+  legacySourceActionId?: string;
 }
 export type PrototypeCareActivityCategory =
   | 'DAILY_CARE' | 'MEALS' | 'MEDICATION_SUPPORT' | 'HOUSEWORK' | 'COMPANIONSHIP'
@@ -91,12 +108,15 @@ export interface PrototypeAction {
   responseRequestedBy?: string;
   /** A backup Action reuses the same lifecycle and points to its care need. */
   backupForActionId?: string;
+  /** Canonical Prototype link for backup requests created from a CareNeed. */
+  backupForCareNeedId?: string;
   /** Explicit Prototype fixture flag for incomplete assignment/coverage information. */
   coverageInformationComplete?: boolean;
   dueAt: string;
   /** Demo projection derived from responsibilityCycles; never an authoritative pointer. */
   status: ActionStatus;
   linkedQuestionId: string;
+  completionNote?: string;
 }
 
 export interface PrototypeQuestion {
@@ -123,6 +143,8 @@ export interface CareCircleMember {
   validFrom: string;
   validUntil: string | null;
   status: 'ACTIVE' | 'EXPIRING';
+  careStructureRole?: 'PRIMARY_CAREGIVER' | 'FAMILY_PARTICIPANT' | 'PROFESSIONAL_PARTICIPANT';
+  formalServiceLabel?: string;
 }
 
 export interface NewUpdateInput {
@@ -268,7 +290,31 @@ export interface PrototypeActionStatusHistory {
   activitySequence: number;
 }
 
-export type CaseActivitySourceType = 'TIMELINE_ENTRY' | 'PROFESSIONAL_RECORD' | 'ACTION';
+export type CareContinuityEventType = 'SCENARIO_CREATED' | 'COVERAGE_ANALYZED' | 'BACKUP_PLAN_DERIVED' | 'REANALYSIS_PERFORMED';
+export type CoverageCountSummary = Record<CoverageStatus, number>;
+
+/** Append-only Prototype evidence, not a production audit log or domain authority. */
+export interface PrototypeCareContinuityEvent {
+  id: string;
+  type: CareContinuityEventType;
+  caseId: string;
+  scenarioId: string;
+  occurredAt: string;
+  activitySequence: number;
+  actor?: CaseParticipantRef;
+  actorDisplayRole?: DemoRole;
+  unavailableMemberId?: string;
+  duration?: CareInterruptionScenario['duration'];
+  occurrenceCount?: number;
+  counts?: CoverageCountSummary;
+  gapCount?: number;
+  backupActionsNeeded?: number;
+  beforeCounts?: CoverageCountSummary;
+  afterCounts?: CoverageCountSummary;
+  triggerActionId?: string;
+}
+
+export type CaseActivitySourceType = 'TIMELINE_ENTRY' | 'PROFESSIONAL_RECORD' | 'ACTION' | 'CARE_CONTINUITY_EVENT';
 
 export interface CaseActivityItem {
   id: string;
@@ -399,6 +445,7 @@ export interface PrototypeState {
   roleGrants: MockRoleGrant[];
   timeline: TimelineEntry[];
   actions: PrototypeAction[];
+  careNeeds: PrototypeCareNeed[];
   questions: PrototypeQuestion[];
   members: CareCircleMember[];
   invitations: PrototypeInvitation[];
@@ -411,6 +458,7 @@ export interface PrototypeState {
   professionalRecordVersions: ProfessionalRecordVersion[];
   readCursors: PrototypeReadCursor[];
   careInterruptionScenarios: CareInterruptionScenario[];
+  careContinuityEvents: PrototypeCareContinuityEvent[];
   activeCareInterruptionScenarioId: string | null;
   invitationSessionIds: string[];
   lastInvitationId: string | null;

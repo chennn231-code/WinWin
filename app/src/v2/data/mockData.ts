@@ -111,6 +111,7 @@ export const INITIAL_PROTOTYPE_STATE: PrototypeState = {
   invitationSessionIds: [],
   readCursors: [],
   careInterruptionScenarios: [],
+  careContinuityEvents: [],
   activeCareInterruptionScenarioId: null,
   invitations: [
     {
@@ -176,6 +177,10 @@ export const INITIAL_PROTOTYPE_STATE: PrototypeState = {
     },
     {
       id: 'responsibility-cycle-timeline-toileting', actionId: 'timeline-daily-toileting', caseId: 'demo-case',
+      assignee: { identityId: 'demo-identity-nurse', membershipId: 'demo-membership-nurse' }, assignedBy: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' }, status: 'ASSIGNED', endedAt: null
+    },
+    {
+      id: 'responsibility-cycle-backup-timeline-toileting', actionId: 'backup-timeline-daily-toileting', caseId: 'demo-case',
       assignee: { identityId: 'demo-identity-nurse', membershipId: 'demo-membership-nurse' }, assignedBy: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' }, status: 'ASSIGNED', endedAt: null
     }
   ],
@@ -313,6 +318,50 @@ export const INITIAL_PROTOTYPE_STATE: PrototypeState = {
       isCurrentVersion: true
     }
   ],
+  careNeeds: [
+    {
+      id: 'coverage-medication-reminder', caseId: 'demo-case', title: '早晨用藥提醒', activityCategory: 'MEDICATION_SUPPORT',
+      careTime: { daypart: 'MORNING', exactTime: '08:00', flexibility: 'FIXED' }, temporalPattern: { recurrence: 'DAILY' },
+      currentResponsibilityKind: 'CARE_EXECUTION', currentResponsibleMemberId: 'member-nurse', coverageInformationComplete: true,
+      sourceLabel: '家庭照顧安排', sharingScope: 'SHARED_CARE', legacySourceActionId: 'coverage-medication-reminder'
+    },
+    {
+      id: 'timeline-daily-breakfast', caseId: 'demo-case', title: '早餐協助', activityCategory: 'MEALS',
+      careTime: { daypart: 'MORNING', exactTime: '08:30', flexibility: 'FIXED' }, temporalPattern: { recurrence: 'DAILY' },
+      currentResponsibilityKind: 'CARE_EXECUTION', currentResponsibleMemberId: 'member-family', coverageInformationComplete: true,
+      sourceLabel: '家庭照顧安排', sharingScope: 'SHARED_CARE', legacySourceActionId: 'timeline-daily-breakfast'
+    },
+    {
+      id: 'timeline-daily-toileting', caseId: 'demo-case', title: '早晨如廁協助', activityCategory: 'DAILY_CARE',
+      careTime: { daypart: 'MORNING', exactTime: '07:30', flexibility: 'FIXED' }, temporalPattern: { recurrence: 'DAILY' },
+      currentResponsibilityKind: 'CARE_EXECUTION', currentResponsibleMemberId: 'member-family', coverageInformationComplete: true,
+      sourceLabel: '家庭照顧安排', sharingScope: 'SHARED_CARE', legacySourceActionId: 'timeline-daily-toileting'
+    },
+    {
+      id: 'timeline-medical-appointment', caseId: 'demo-case', title: '回診陪同', activityCategory: 'MEDICAL_VISIT',
+      careTime: { daypart: 'MORNING', exactTime: '10:00', flexibility: 'FIXED' }, temporalPattern: { recurrence: 'ONE_TIME', date: '2026-09-22' },
+      currentResponsibilityKind: 'CARE_EXECUTION', currentResponsibleMemberId: 'member-family', coverageInformationComplete: true,
+      sourceLabel: '家庭照顧安排', sharingScope: 'SHARED_CARE', legacySourceActionId: 'timeline-medical-appointment'
+    },
+    {
+      id: 'timeline-daily-information-gap', caseId: 'demo-case', title: '午間照顧確認', activityCategory: 'DAILY_CARE',
+      careTime: { daypart: 'NOON', exactTime: '12:00', flexibility: 'FIXED' }, temporalPattern: { recurrence: 'DAILY' },
+      currentResponsibilityKind: 'CARE_EXECUTION', currentResponsibleMemberId: null, coverageInformationComplete: false,
+      sourceLabel: '待補充的家庭照顧安排', sharingScope: 'SHARED_CARE', legacySourceActionId: 'timeline-daily-information-gap'
+    },
+    {
+      id: 'action-skin-check', caseId: 'demo-case', title: '服務時協助觀察手臂泛紅情況', activityCategory: 'DAILY_CARE',
+      careTime: { daypart: 'AFTERNOON', timeWindow: { start: '15:00', end: '17:00' }, flexibility: 'FIXED' }, temporalPattern: { recurrence: 'DAILY' },
+      currentResponsibilityKind: 'CARE_EXECUTION', currentResponsibleMemberId: 'member-nurse', coverageInformationComplete: true,
+      sourceLabel: '共同照顧紀錄', sharingScope: 'SHARED_CARE', legacySourceActionId: 'action-skin-check'
+    },
+    {
+      id: 'action-meal-followup', caseId: 'demo-case', title: '晚餐取得方式協調', activityCategory: 'MEALS',
+      careTime: { daypart: 'EVENING', flexibility: 'FLEXIBLE' }, temporalPattern: { recurrence: 'DAILY' },
+      currentResponsibilityKind: 'COORDINATION', currentResponsibleMemberId: 'member-family', coverageInformationComplete: true,
+      sourceLabel: '家庭照顧安排', sharingScope: 'FAMILY_ONLY', participantRefs: [{ identityId: 'demo-identity-family', membershipId: 'demo-membership-family' }], legacySourceActionId: 'action-meal-followup'
+    }
+  ],
   actions: [
     {
       id: 'action-skin-check',
@@ -440,6 +489,13 @@ export const INITIAL_PROTOTYPE_STATE: PrototypeState = {
       dueAt: '2026-09-20T07:30:00+08:00', status: 'PENDING_ACCEPTANCE', linkedQuestionId: ''
     },
     {
+      id: 'backup-timeline-daily-toileting', caseId: 'demo-case', title: '替代安排：早晨如廁協助', detail: '詢問護理人員是否可承接本次中斷期間的虛構安排',
+      creator: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' }, responsibilityKind: 'CARE_EXECUTION',
+      activityCategory: 'DAILY_CARE', careTime: { daypart: 'MORNING', exactTime: '07:30', flexibility: 'FIXED' }, temporalPattern: { recurrence: 'DAILY' },
+      requestedAt: '2026-09-19T12:00:00+08:00', responseRequestedBy: '2026-09-19T17:00:00+08:00', backupForCareNeedId: 'timeline-daily-toileting',
+      dueAt: '2026-09-20T07:30:00+08:00', status: 'PENDING_ACCEPTANCE', linkedQuestionId: ''
+    },
+    {
       id: 'timeline-medical-appointment', caseId: 'demo-case', title: '回診陪同', detail: '第三天上午的虛構回診安排',
       creator: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' }, responsibilityKind: 'CARE_EXECUTION',
       activityCategory: 'MEDICAL_VISIT', careTime: { daypart: 'MORNING', exactTime: '10:00', flexibility: 'FIXED' }, temporalPattern: { recurrence: 'ONE_TIME', date: '2026-09-22' },
@@ -477,17 +533,17 @@ export const INITIAL_PROTOTYPE_STATE: PrototypeState = {
     {
       id: 'member-family', caseId: 'demo-case', name: '林怡君', role: 'FAMILY', participant: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' }, relationship: '女兒',
       purpose: '家庭照顧協作', scopeSummary: '家庭限定與共同照顧內容',
-      validFrom: '2026-08-01', validUntil: null, status: 'ACTIVE'
+      validFrom: '2026-08-01', validUntil: null, status: 'ACTIVE', careStructureRole: 'PRIMARY_CAREGIVER'
     },
     {
       id: 'member-day-care', caseId: 'demo-case', name: '王照服員', role: 'DAY_CARE', participant: { identityId: 'demo-identity-day-care', membershipId: 'demo-membership-day-care' }, relationship: '日照服務人員',
       purpose: '日照服務期間的照顧交接', scopeSummary: '共同照顧與直接參與內容',
-      validFrom: '2026-08-01', validUntil: '2026-11-01', status: 'ACTIVE'
+      validFrom: '2026-08-01', validUntil: '2026-11-01', status: 'ACTIVE', careStructureRole: 'PROFESSIONAL_PARTICIPANT', formalServiceLabel: '日間照顧（虛構已記錄服務）'
     },
     {
       id: 'member-nurse', caseId: 'demo-case', name: '陳護理師', role: 'NURSE', participant: { identityId: 'demo-identity-nurse', membershipId: 'demo-membership-nurse' }, relationship: '居家護理人員',
       purpose: '指定問題與處理事項', scopeSummary: '共同照顧與直接參與內容',
-      validFrom: '2026-08-15', validUntil: '2026-09-05', status: 'EXPIRING'
+      validFrom: '2026-08-15', validUntil: '2026-11-30', status: 'EXPIRING', careStructureRole: 'PROFESSIONAL_PARTICIPANT', formalServiceLabel: '居家護理（虛構已記錄服務）'
     }
   ]
 };
