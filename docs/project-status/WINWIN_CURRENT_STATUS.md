@@ -1,202 +1,228 @@
 # WinWin Current Project Status
 
-## Product governance decision overlay — 2026-09-18
+## Current Snapshot — 2026-09-18
 
-Human Product Review approved a two-layer product interpretation:
+WinWin（高齡支持照顧系統）目前是一套以跨角色照顧資訊與責任連續性為核心的高齡照顧協作Prototype。產品核心是Layer 1 Collaboration Core；Layer 2 Care Continuity Application建立在相同的資料、責任、Action lifecycle、Timeline與authority semantics上，不建立第二套authority truth。
 
-- **Layer 1 — WinWin Collaboration Core:** CareNeed, Care Structure, Membership／authorization, Care Update, Question／Action, Assignment, Acceptance, Completion, responsibility history and Timeline provide the shared collaboration and responsibility-continuity semantics.
-- **Layer 2 — Care Continuity Application:** Interruption Scenario, Occurrence, Coverage, Care Gap, Derived Care Backup Plan, Backup Action, Acceptance and Re-analysis form a WinWin-native application use case built on Layer 1.
+目前狀態必須區分為：已完成的產品治理與Prototype、已驗證的本機Foundation，以及尚未完成的Production整合與human evidence。
 
-Layer 2 does not redefine the complete WinWin product identity and does not create a second membership, authorization, Action, Timeline or authority truth. Backup Action uses the ordinary WinWin Action lifecycle. Care Gap and Derived Care Backup Plan remain derived results.
+## Product Definition
 
-This decision does not inherit or reclassify legacy 「備份心」schema, migrations, authority, UI, data model or complete functionality. Migrations 001–006 and legacy Coverage／Scenario／Backup Assignment／handoff assets retain their historical classification. Production persistence, content authority, RLS, RPC and remote deployment remain separately gated and are not completed or authorized by this decision.
+### Layer 1 — WinWin Collaboration Core
 
-Governance sources:
+產品核心包括：
+
+- Case
+- Membership／Authorization
+- CareNeed
+- Care Structure
+- Care Update
+- Question
+- Action
+- Assignment
+- Acceptance
+- In Progress
+- Completion
+- Timeline／Traceability
+
+固定語意：
+
+- Assignment不等於Acceptance。
+- Action Completion不等於Question Resolution。
+- Membership不代表可以查看所有Case內容。
+- Published content與責任歷程必須保留來源、作者、時間與狀態變化。
+
+### Layer 2 — WinWin Care Continuity Application
+
+Layer 2支援24小時、72小時、7天與長期主要照顧者中斷情境，並處理：
+
+```text
+Interruption Scenario
+→ Occurrence
+→ Coverage Analysis
+→ Care Gap
+→ Derived Care Backup Plan
+→ Backup Action
+→ Acceptance
+→ Re-analysis
+```
+
+Coverage states：
+
+- `COVERED`：目前資料中已有符合條件且已接受的安排。
+- `UNCONFIRMED`：可能安排尚待接手確認。
+- `UNCOVERED`：目前沒有替代安排。
+- `UNKNOWN`：資料不足，必須人工確認。
+
+`COVERED`不保證人員或服務實際到場，也不保證照顧一定成功執行。Care Gap與Derived Care Backup Plan是derived results，不是獨立authority。Backup Action沿用一般Action lifecycle。
+
+## Product Governance
+
+Layer 1／Layer 2 Human Product Decision已完成，正式記錄於：
 
 - [`WINWIN_PRODUCT_DECISION_RECORD_2026-09-18_CARE_CONTINUITY_APPLICATION.md`](../winwin/WINWIN_PRODUCT_DECISION_RECORD_2026-09-18_CARE_CONTINUITY_APPLICATION.md)
 - [`WINWIN_PRODUCT_DEFINITION_BOUNDARY_V1.0_CARE_CONTINUITY_AMENDMENT_2026-09-18.md`](../winwin/WINWIN_PRODUCT_DEFINITION_BOUNDARY_V1.0_CARE_CONTINUITY_AMENDMENT_2026-09-18.md)
 
-The Frozen WinWin Usability Prototype v1 remains unchanged. This overlay records product governance only and does not claim a new implementation, Production authority or user-research result.
+Product Governance checkpoint：
 
-## Current truth reconciliation overlay — 2026-08-29
+```text
+00b89c27ce341b9278531155c548fd8d11fa7239
+```
 
-This overlay is the current interpretation at branch `codex/foundation-spike-design-correction`, starting baseline `8c361eb8786b1ce78d31d398b7b38e848f939404`. The 2026-08-25 snapshot below remains historical evidence and is not rewritten as if it were rerun.
+該決策不繼承歷史產品的schema、migration、UI、authority或完整功能，也不表示Production persistence、RLS或RPC已完成。
 
-| Area | Current truth |
-|---|---|
-| Git baseline | `8c361eb`; clean at Batch 0 start; Migration 001–008 fingerprints unchanged |
-| Foundation helper | Final Closure PASS; 294/294 synthetic tests; legal pre-start collection boundary complete |
-| Gate 5 | `READY FOR PRE-AUTHORIZATION REVIEW`; Gate 5 itself is `NOT PASSED` |
-| Gate 6／Environment Start | `NOT AUTHORIZED` |
-| Earlier Docker diagnostic／helper blockers | Historical evidence; **SUPERSEDED BY FOUNDATION FINAL CLOSURE CHECKPOINT** as current interpretation |
-| Product Audit | Full Workspace Audit and Post-Foundation Reconciliation complete |
-| Product implementation | Batch 0＋1 authority/domain contract authorized; Batch 2 and migration-file creation not authorized |
-| Frontend | Fictional in-memory Prototype; not a Production authorization boundary |
-| Production content model | Care Update、Question、Action、Responsibility Cycle、Read Cursor、Audit Event persistence and record-level RLS are not implemented |
-| Migration authority | 007／008 remain existing v2 candidate references; new `winwin_*` Foundation is the future direction; formal cutover has not occurred |
+## Usability Prototype
 
-The Foundation Final Closure does not validate Product authorization, content persistence or Production RLS. Product design may proceed in parallel with Gate 5 review, while Supabase-dependent runtime verification remains gated.
+WinWin Usability Prototype v1已Freeze。
 
-## Snapshot identity
+Freeze commit：
 
-- Snapshot date: 2026-08-25 (Asia/Taipei)
-- Product: WinWin v2 — cross-role care collaboration Prototype
-- Branch: `codex/v2-frontend-prototype`
-- HEAD before this documentation checkpoint: `f87f21dc14d7ae2d4909d5474cf7829870464e33`
-- Upstream at review time: `origin/codex/v2-frontend-prototype`, ahead 0 / behind 0
-- Working tree at review start: clean
-- v1 `main` baseline: `de522762bf272599b12b822ec096a0d0768f624a`
-- Frontend MVP status: **Frozen for the currently approved Prototype scope**
-- Production status: **NOT DEPLOYED as WinWin v2**
+```text
+145b0c8b7c2e887e76ab946f313e315728f6eb34
+```
 
-This snapshot describes evidence available in the Repository and the latest read-only Remote audit. It does not claim that previously recorded tests were rerun during this documentation session.
+Frozen Prototype目前使用虛構React in-memory資料，具備以下可展示能力：
 
-## Product status
+- 身分、Case、Invitation與多Case Workspace。
+- CareNeed與Care Structure。
+- Care Update、Question與Action的分離語意。
+- Assignment、Acceptance、In Progress與Completion流程。
+- Timeline與責任／活動追蹤。
+- 專業照顧紀錄、分享預覽與追加式更正。
+- 主要照顧者中斷、Occurrence、Coverage與Care Gap。
+- Derived Care Backup Plan、Backup Action、Acceptance與Re-analysis。
+- Resource Direction資訊方向。
+- AI Care Draft deterministic mock。
 
-WinWin v2 centers collaboration on one older adult's case and separates identity, case relationship, permission, content visibility, questions, responsibility, action progress and resolution. Its product identity is defined by the WinWin Collaboration Core, not by the retained 「備份心」baseline.
+Prototype重新整理後會重置資料。其前端access guard、角色切換與權限展示不是Production安全邊界。
 
-The v1 Coverage Engine, Scenario, Backup and Offline Handoff work remains historical research and a regression baseline. Separately, the current Frozen Prototype contains a WinWin-native Care Continuity Application that uses Collaboration Core state and Action lifecycle; it does not turn the legacy assets into WinWin authority. WinWin v2 has not replaced `main`.
+## Usability Research
 
-### Implemented Prototype capabilities
+Prototype已具備moderated usability testing條件，包括可執行的核心任務、虛構案例、狀態語意與可觀察的責任流程。
 
-- primary and secondary identity registration concepts;
-- identity-verification state display;
-- invitation creation, privacy-preserving preview, acceptance, rejection, revocation, expiry, and resend simulation;
-- multi-case workspace, safe search, and private in-memory tags;
-- centralized case/content access selectors and guarded case routes;
-- case home, timeline, care circle, questions, linked actions, reassignment, and traceable activity;
-- professional care record creation, preview, family projection, publication, and append-only correction;
-- WinWin-native Care Continuity scenario, occurrence, coverage, care-gap, derived backup-plan, Backup Action and re-analysis flow using the existing Prototype authority semantics;
-- responsive WinWin v2 shell and browser-validated MVP copy/navigation.
+目前不得宣稱已完成的項目：
 
-All v2 UI data remains fictional React in-memory state. Refresh resets the demonstration. The Prototype does not use v2 Remote persistence, and its frontend guards are not a Production security boundary.
+- 正式human usability evidence。
+- 真實長者、家屬或專業人員研究結果。
+- 已證實的照護、理解度、效率或安全改善。
+- 臨床、法規或長照實務效度。
 
-## Frontend evidence matrix
+工程tests、虛構scenario validation與Human Usability Evidence必須分開記錄。
 
-Status vocabulary in this table is limited to `VERIFIED`, `IMPLEMENTED BUT NOT VERIFIED`, `PARTIAL`, and `NOT IMPLEMENTED`.
+## Foundation
 
-| Area | Status | Evidence |
+Foundation checkpoint：
+
+```text
+13cfa1ac23c68a9312014790731517087fe4bbb2
+```
+
+Checkpoint驗證結果：
+
+- Deterministic Foundation suite：**662／662 PASS**
+- Fail：0
+- Skipped：0
+- `git diff --check`：PASS
+- Production-local read-only verification：`BLOCKED / INSUFFICIENT_EVIDENCE`
+- Mutation：NONE
+
+`BLOCKED / INSUFFICIENT_EVIDENCE`表示目前本機缺少符合exact-cardinality contract的Production reservation evidence。它不是Production runtime failure，也不能解讀為Production readiness已通過。
+
+Foundation tests維持：
+
+- exact one active reservation requirement。
+- zero／duplicate reservation fail-closed behavior。
+- exact session-root binding。
+- immutable image approval requirements。
+- healthcheck binding requirements。
+- materialization gates。
+
+## Repository Hygiene
+
+Repository Hygiene checkpoint：
+
+```text
+1ca870932fec2903384a27a912a22f1359b18390
+```
+
+該checkpoint只修改`.gitignore`，將generated、cache、temporary、QA render與isolated LibreOffice profile排除於一般Git status。Ignore不等於delete；原始本機檔案沒有因checkpoint被刪除。
+
+目前仍可見的Competition source、tooling與formal artifacts需經後續獨立review，不能因為可見或存在就直接commit。
+
+## Competition
+
+目前狀態：
+
+- Canonical narrative source方向已對齊Layer 1／Layer 2。
+- Care Continuity應描述為WinWin的重要application，而不是整個產品身份。
+- Prototype／Production boundary已列入source review要求。
+- Formal DOCX／PDF仍需同步canonical root authority。
+- Formal artifacts仍需metadata、privacy、可編輯性與逐頁視覺review。
+- Competition engineering evidence需在生成前重新對照current Repository狀態。
+- 所有formal artifacts仍需Human final approval。
+
+目前Competition文件不能自動視為canonical authority，也尚未授權commit或公開發布。
+
+## AI Status
+
+AI Care Draft目前是deterministic mock，用於展示：
+
+```text
+照顧敘述
+→ 結構化草稿
+→ 使用者檢視與修改
+→ 使用者確認
+```
+
+目前沒有已部署的外部生成式AI Production inference。AI Draft不會自動建立正式CareNeed、Care Update、Question、Action、Coverage或Backup Plan。
+
+## Production Status
+
+**Production status：NOT COMPLETE／NOT FORMALLY VERIFIED**
+
+尚未完成或尚未正式證實：
+
+- Full Production content persistence。
+- Complete Production RLS／RPC enforcement。
+- 真實multi-account Production E2E。
+- 正式Production cutover。
+- WinWin Prototype與Production authority backend的完整整合。
+- Production backup／restore與operational readiness。
+- 外部AI inference Production deployment。
+- 正式privacy、legal、clinical或institutional approval。
+
+Prototype test PASS、本機migration verification或Foundation deterministic tests都不能被描述為Production完成。
+
+## Current Evidence Boundaries
+
+| Area | Current status | What it does not prove |
 |---|---|---|
-| Identity and current-account semantics | `VERIFIED` | `8be4475`; identity/access integration regression tests in `app/tests/` |
-| Invitation flow | `VERIFIED` | `e64cb31`, `8be4475`, `4ec30e4`; `v2InvitationWorkspace.test.ts` |
-| Membership and Grant authorization simulation | `VERIFIED` | `8be4475`, `6b08df4`; centralized state/selectors and guard tests |
-| Case access | `VERIFIED` | `PrototypeCaseAccessGuard.tsx`, `caseCollaborationSelectors.ts`, route/component tests |
-| Content and record-level visibility | `VERIFIED` | `6b08df4`, `4ec30e4`; professional record and collaboration tests |
-| Multi-case Workspace | `VERIFIED` | `e64cb31`; invitation/workspace tests and later correction commits |
-| Case Home and orientation | `VERIFIED` | `6b08df4`, `4ec30e4`; Browser UX MVP Gate |
-| Timeline and activity linkage | `VERIFIED` | `6b08df4`, `4ec30e4`; Question/Action linkage tests |
-| Question | `VERIFIED` | Question remains independent from Action completion; collaboration tests |
-| Action lifecycle | `VERIFIED` | pending → accepted → in progress → completed tests; linked Question remains independently resolved |
-| Care Circle visibility | `VERIFIED` | centralized actor-aware projection in `caseCollaborationSelectors.ts` |
-| Professional Records | `VERIFIED` | `951e9d2`, later authorization corrections; `v2ProfessionalRecord.test.ts` |
-| Reassignment | `VERIFIED` | `8be4475`, `6b08df4`; only the losing assignee is affected and history remains |
-| Browser UX | `VERIFIED` | commit `4ec30e4`; recorded Gate result `PASS — UX SUFFICIENT FOR MVP` |
-| Responsive behavior | `VERIFIED` | latest recorded browser checks included desktop and mobile 390×844; not rerun in this session |
-| Real Supabase Auth and v2 persistence | `NOT IMPLEMENTED` | Prototype state remains in memory; Remote has only Migration 001–006 |
-| Production v2 authorization | `NOT IMPLEMENTED` | Migration 007 and 008 are not applied remotely |
+| Product governance | Layer 1／Layer 2 approved | Production implementation complete |
+| Frozen Prototype | Implemented with fictional in-memory data | Real-user or Production performance |
+| Automated frontend tests | Repository contains regression coverage | Human usability or care outcomes |
+| Foundation suite | 662／662 PASS at checkpoint | Production-local evidence or deployment |
+| Production-local verifier | BLOCKED／INSUFFICIENT_EVIDENCE | Production failure |
+| Competition source | Directionally aligned | Formal artifact approval |
+| AI Care Draft | Deterministic mock | External generative AI deployment |
 
-## Latest known verification status
+## Current Repository Work
 
-| Verification | Latest evidence | Result | Rerun this session |
-|---|---|---:|---:|
-| Full frontend Vitest | Browser UX Correction Gate at `4ec30e4` | 236/236 PASS | No |
-| Relevant Browser UX tests | Browser UX Correction Gate at `4ec30e4` | 57/57 PASS | No |
-| TypeScript check | Browser UX Correction Gate at `4ec30e4` | PASS | No |
-| Production build | Browser UX Correction Gate at `4ec30e4` | PASS | No |
-| Browser UX validation | Browser UX Correction Gate at `4ec30e4` | PASS | No |
-| Migration 007 fresh isolated apply/harness | Repository reports and harness | 71/71 PASS | No |
-| Migration 008 empty/legacy/rollback harness | commit `f87f21d`; current harness contract | 35/35 PASS | No |
+Current priority sequence：
 
-At the time of this historical snapshot, `README.md` stated an older result. A later read-only Product Workspace Audit recorded 275/275 frontend tests, typecheck PASS and a temp-output build PASS; those checks were not rerun by this 2026-08-25 document and remain separately scoped evidence.
+1. Complete root authority rewrite and Human review。
+2. Canonicalize product、architecture、research、usability與verification documentation。
+3. Archive or clearly mark historical product documents。
+4. Synchronize Competition source、generators與formal artifacts。
+5. Review legacy routes、package naming與Migrations 001–008 runtime dependencies。
+6. Canonicalize GitHub repository identity and public-facing links。
+7. Implement Production work only through separately authorized slices。
 
-## Migration status summary
+Detailed roadmap：[`PLAN.md`](../../PLAN.md)
 
-| Migration | Git | Pushed on current branch | Local verification | Remote |
-|---|---:|---:|---|---|
-| 001–006 | Committed | Yes | Included in fresh-chain verification | Applied |
-| 007 Access Foundation | Committed | Yes | 71/71 PASS | **Not applied** |
-| 008 Identity and Grant Alignment | Committed | Yes | 35/35 PASS; empty, legacy, rollback scenarios | **Not applied** |
+## Legacy Boundary
 
-Migration 007 fingerprint:
+Repository仍保留歷史「備份心」documents、routes、migrations與research assets，供migration history、regression與研究稽核使用。它們不是目前WinWin的產品定義或Project Plan。
 
-- `supabase/migrations/20260824220000_v2_access_foundation.sql`
-- 2,043 lines; 77,811 bytes
-- SHA-256 `84007ccc2e5c16246435a1186e6123951f805bc383725504612d67e3dfbf1389`
+Care Continuity本身不是legacy。Current WinWin Layer 2中的Occurrence、Coverage、Care Gap、Derived Care Backup Plan與Backup Action應保留；需要遷移的是把Care Continuity當成完整產品身份、或建立第二套authority truth的舊敘事與實作。
 
-Migration 008 verified fingerprint:
-
-- `supabase/migrations/20260825090000_v2_identity_grant_alignment.sql`
-- 563 lines; 22,954 bytes
-- SHA-256 `e54ee8d571672243454b60e70cac86a6c909a2f19c05bf498492736072521e8d`
-
-## Remote Supabase status
-
-Latest read-only evidence in this session:
-
-- project ref: `nisrzmtzdacpapqhgosi`;
-- project name: `care-continuity-mvp`;
-- region: `ap-southeast-1`;
-- project health observed as active/healthy;
-- migration history contains exactly Migration 001–006;
-- ten v1 public tables are present;
-- Migration 007 and Migration 008 are absent;
-- no v2 Access Foundation tables are present;
-- no Remote mutation or migration apply occurred.
-
-Existing documentation identifies this target as Production, but the project name itself does not distinguish staging from Production. Action-time target confirmation remains required.
-
-## Backup and recovery status
-
-| Item | Status |
-|---|---|
-| Backup/restore design | `DESIGN APPROVED` |
-| age installation and fictional self-test | `VERIFIED` |
-| Recipient-key custody model | `DESIGN APPROVED` |
-| Production recovery private key | `NOT CREATED` |
-| Primary recovery copy | `NOT CREATED` |
-| Secondary recovery copy | `NOT CREATED` |
-| Encrypted Production backup | `NOT CREATED` |
-| Backup manifest | `NOT CREATED` |
-| Auth backup coverage | `NOT VERIFIED` |
-| Storage bucket/object coverage | `NOT VERIFIED` |
-| Fresh isolated restore rehearsal | `NOT STARTED` |
-| Scheduled downloadable backup | `NOT AVAILABLE on the observed Free plan` |
-| PITR | `NOT AVAILABLE / NOT ENABLED` |
-
-The prior result `READY FOR ENCRYPTED MANUAL BACKUP CREATION` is a design gate, not evidence that a backup exists. The attempted creation gate stopped correctly with `RECOVERY KEY PREREQUISITE NOT MET`.
-
-## Current blockers
-
-1. Production recovery key and two separated recovery copies have not been created.
-2. No encrypted Production logical backup or manifest exists.
-3. Auth backup coverage has not been demonstrated.
-4. Storage bucket and object aggregate coverage has not been demonstrated.
-5. No fresh isolated restore rehearsal has passed.
-6. Migration 007 Remote Apply has not been authorized.
-7. Migration 008 depends on a successfully applied and verified Remote Migration 007 baseline.
-8. Staging/Production naming ambiguity requires action-time target confirmation.
-
-## Recommended next sequence
-
-No step below is authorized by this document:
-
-1. Create the approved age recipient recovery key outside Git and conversation history.
-2. Preserve and verify primary and secondary recovery copies.
-3. Separately authorize encrypted Production logical backup creation.
-4. Verify Auth coverage and Storage aggregate/object coverage.
-5. Complete a fresh isolated restore rehearsal.
-6. Re-run Migration 007 Remote readiness and target checks.
-7. Separately authorize and apply Migration 007.
-8. Verify Remote Migration 007 schema, RLS, ACL, RPC, and v1 non-regression.
-9. Re-audit Migration 008 against actual Remote v2 data.
-10. Separately authorize Migration 008 Remote Apply.
-
-## Known unknowns
-
-- Exact current Production Auth user count: `NOT VERIFIED`.
-- Exact Storage bucket/object counts: `NOT VERIFIED`.
-- Exact v1 table `COUNT(*)` baseline: `NOT VERIFIED`; only metadata estimates were recorded.
-- Production recovery RTO/RPO: `UNKNOWN`.
-- Whether a legally and operationally appropriate hosted staging environment will be created: `UNKNOWN`.
-- Whether v1 Coverage/Scenario will be integrated into v2: `PENDING`.
-- Formal legal, privacy, professional identity, and institutional review: `NOT VERIFIED`.
+Legacy內容將在後續canonical migration中另行archive或進行runtime dependency review。本snapshot不刪除、搬動或重新定義歷史migration與runtime assets。
