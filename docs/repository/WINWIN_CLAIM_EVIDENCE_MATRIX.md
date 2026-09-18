@@ -17,6 +17,6 @@
 | AI Care Draft | deterministic mock source/tests | PROTOTYPE ONLY | 規則式 mock、可編輯、需人工確認 | 外部 LLM 已部署、AI 自主判定或診斷 |
 | Human usability research | usability status | NOT YET VERIFIED | Human evidence 尚未完成 | 虛構 participant、成功率或 feedback |
 | Synthetic cases | Human-confirmed canonical source `docs/research/虛構家庭照顧案例.docx`; byte-identical SHA-256 `2e2a984745438c469f7f04e4331397543c6ded88f3287c2bd2ba21d7166ab072` | VERIFIED | 三個唯一 fictional cases，可作 Scenario／Functional Validation；Case 3 duplication 不是第四個案例 | Human usability evidence、真實個案、臨床或 Production validation、validated risk model |
-| Competition narrative | untracked sources/artifacts | BLOCKED | 方向已對齊，待同步與 Human approval | 已核准可提交或 claims 全部 current |
+| Competition release candidate | canonical public-safe source/tooling; locally retained formal artifacts; 2026-09-18 technical QA | TECHNICAL QA VERIFIED / SUBMISSION HUMAN-CONTROLLED | Layer 1／Layer 2、App 32／389、Foundation 662／662、fictional research 與 Production／AI／usability boundaries 已同步；封面1＋正文15頁已完成技術 QA；formal artifacts 因公開資料最小化而不納入 public repository | 已提交、已 release、已經官方審核，或將 public exclusion 誤述為 QA failure |
 | LTC/medical effect | no clinical/outcome evidence | NOT YET VERIFIED | 非診斷、非資格判定、非緊急醫療替代 | 臨床有效、降低中斷或服務保證 |
 | Legacy Backup Heart | Git history/migrations/runtime | HISTORICAL | separate historical product/assets | 目前 WinWin authority |

@@ -40,11 +40,12 @@
 | `supabase/.temp/**`, `.branches/**` | ignored/local | cache/local metadata | Supabase CLI state | remain ignored | exclude |
 | `supabase/seed.sql` | tracked | frozen legacy fixture | historical fixture, not current authority | keep with warning | publish |
 | `tools/winwin/foundation/**` | tracked | current Foundation | contracts, schemas, tests, read-only verifier | keep | publish |
-| Competition Markdown (11) | visible untracked | source/reports | narrative mostly aligned; stale totals/status remain | update/review before tracking | blocked in current form |
-| Competition Python (7) | visible untracked | tooling | document generation/assembly | portability/absolute-path review | candidate after review |
-| `competition/fontconfig-winwin.xml` | visible untracked | tooling config | render cache config | fixed temp path is environment-specific | candidate after review |
+| Canonical Competition Markdown (8) | tracked | current source/reports | narrative/evidence synchronized; technical release-candidate documentation | keep current | publish |
+| Canonical Competition Python (2) | tracked | current tooling | deterministic generation/assembly; generator preserves fixed local cover and uses runtime temp | keep current | publish |
+| `competition/fontconfig-winwin.xml` | tracked | tooling config | render cache config | XDG cache; no bundled font binary | publish |
 | `tools/generate_winwin_*.py` (2) | visible untracked | tooling | audience/formal generation | review input/output contracts | candidate after review |
-| Competition DOCX/PDF (4) | visible untracked | formal deliverables | body and cover+body outputs | metadata/content/visual Human review | blocked in current form |
+| Competition DOCX/PDF (4) | local untracked | formal deliverables | cover+body release candidate passed technical QA; body-only pair superseded | preserve locally; final submission remains Human-controlled | exclude from public repository by data-minimization decision, not QA failure |
+| `competition/source/official-cover.pdf` | local untracked | immutable cover source | extracted from pre-existing formal artifact first page; exact raster match verified | preserve locally for submission generation | exclude from public repository because it contains Competition identity data |
 | Competition QA/render/tmp/LibreOffice/font-test paths | ignored | generated/temp/cache | local QA and copied fonts | remain ignored | exclude |
 | `/tmp/`, `/output/`, `__pycache__/`, `.DS_Store` | ignored | generated/temp/cache | local output | remain ignored | exclude |
 
@@ -53,5 +54,6 @@
 - No runtime or migration file is deleted or renamed in this pass.
 - Root legacy authorities are removed only because repository search found no reference and Git history preserves exact content.
 - Tracked generated App outputs need a separate Human decision based on deployment/reproducibility requirements.
-- No Competition file is approved for tracking in its current state.
+- Canonical public-safe Competition source/tooling has Human approval for the public repository. The formal cover and DOCX/PDF passed technical QA but are intentionally excluded to minimize public identity data. Final Competition submission approval remains Human-controlled.
+- Official-rule compliance claims that were not independently reverified still require final confirmation against the official Competition material.
 - The canonical fictional source contains three unique cases; duplicated Case 3 is provenance-preserved duplication, not a fourth case or additional evidence.
