@@ -81,6 +81,8 @@ async function choose(page,select,value,label){
 }
 async function login(page,who){
  await page.goto(site+'/winwin/core');
+ await tabTo(page,page.getByRole('link',{name:'跳至主要內容',exact:true}),'登入頁跳至主要內容');await page.keyboard.press('Enter');
+ assert.equal(await page.evaluate(()=>document.activeElement?.id),'core-workspace','Skip link moves focus to the permanent content target');
  await tabTo(page,page.getByLabel('電子郵件',{exact:true}),'登入電子郵件');await page.keyboard.type(who.email);
  await page.keyboard.press('Tab');await page.keyboard.type(password);
  await pressButton(page,'登入');
@@ -143,6 +145,10 @@ try{
  await login(pa,a);await login(pb,b);await login(pc,c);
  const casePath=site+'/winwin/core/cases/'+caseId;
  for(const page of [pa,pb,pc])await page.goto(casePath);
+ await pressButton(pb,'更多');assert.equal(await pb.getByRole('button',{name:'更多',exact:true}).getAttribute('aria-expanded'),'true');
+ await tabTo(pb,pb.getByRole('link',{name:'時間軸',exact:true}),'協作者更多選單時間軸');await pb.keyboard.press('Enter');
+ await pb.waitForFunction(()=>location.hash==='#core-timeline'&&document.querySelector('#core-more-links')?.hidden===true);
+ assert(await pb.locator('#core-timeline').evaluate(element=>{const r=element.getBoundingClientRect();return r.top>=-1&&r.top<innerHeight;}),'Selected section scrolls into view after 更多 closes');
  await pressButton(pb,'接受工作');await pb.getByText('承接者：B｜虛構驗收 · 已接受',{exact:true}).waitFor();await savedFocus(pb,'B 接受');
  await pressButton(pb,'開始工作');await pb.getByText('承接者：B｜虛構驗收 · 處理中',{exact:true}).waitFor();await savedFocus(pb,'B 開始');
  const before=findAction(await details(a));assert.equal(before.state,'IN_PROGRESS');assert.equal(before.history.length,1);
@@ -228,7 +234,10 @@ try{
   await pa.setViewportSize({width,height:900});await reflow(pa,'owner-reflow-'+width);
  }
  await pa.setViewportSize({width:390,height:844});
+ const coreFontSize=()=>pa.locator('.winwin-core').evaluate(element=>parseFloat(getComputedStyle(element).fontSize));
+ const normalFontSize=await coreFontSize();
  await pa.addStyleTag({content:'html { font-size:200% !important; }'});
+ assert.equal(await coreFontSize(),normalFontSize*2,'200% text must really double the Core text size');
  await reflow(pa,'mobile-owner-text-200-percent');
  await tabTo(pa,pa.getByRole('button',{name:'更新資料',exact:true}),'200% 文字更新資料');
  assert.equal(pageErrors.length,0,'Unexpected page errors');

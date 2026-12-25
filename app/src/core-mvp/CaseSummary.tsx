@@ -11,8 +11,15 @@ export function CaseSummary({ questions, actions }: {
   ] as const;
   return <nav aria-label="個案待辦摘要" className="case-summary">
     {counts.map(([label, count, target]) =>
-      <a key={label} href={'#' + target}><span>{label}</span><strong>{count}</strong></a>)}
+      <a key={label} href={'#' + target} data-active={count > 0}><span>{label}</span><strong>{count}</strong></a>)}
   </nav>;
+}
+
+/** Newest first for display; entries whose time cannot be read stay last. */
+export function newestFirst<T extends {at:string}>(events: T[]): T[] {
+  const sorted = [...events].sort(compareEventTime);
+  const readable = sorted.filter(event => !Number.isNaN(Date.parse(event.at)));
+  return [...readable.reverse(), ...sorted.filter(event => Number.isNaN(Date.parse(event.at)))];
 }
 
 export function compareEventTime(a: {at:string}, b: {at:string}) {

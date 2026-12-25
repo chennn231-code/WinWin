@@ -17,7 +17,10 @@ async function settled(){
  expect(button('處理中…')).toBeUndefined();
 }
 async function publish(text="重複內容的虛構觀察"){
- const content=host.querySelector<HTMLTextAreaElement>('[name=content]')!;content.value=text;
+ const content=host.querySelector<HTMLTextAreaElement>('[name=content]')!;
+ const disclosure=content.closest('details');
+ if(disclosure&&!disclosure.open)await act(async()=>disclosure.querySelector('summary')!.click());
+ expect(disclosure?.open).toBe(true);content.value=text;
  host.querySelector<HTMLInputElement>('[name=source]')!.value='虛構本人觀察';
  await act(async()=>content.form!.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));await settled();
 }
@@ -59,6 +62,7 @@ it('retains the draft on a known conflict and blocks blind resubmission until th
  await render();await publish();
  const content=host.querySelector<HTMLTextAreaElement>('[name=content]');
  expect(content).not.toBeNull();expect(content!.value).toBe('重複內容的虛構觀察');
+ expect(content!.closest('details')?.open).toBe(true);
  expect(button('重試剛才操作')).toBeUndefined();
  await publish();expect(mocks.rpc.mock.calls.filter(([name])=>name==='winwin_care_facts_command')).toHaveLength(1);
  expect(sessionStorage.length).toBe(0);
@@ -104,6 +108,7 @@ it('keeps an invalid-input draft and gives corrective feedback instead of a none
  mocks.rpc.mockImplementation(async name=>{if(name==='winwin_core_case_details')return detail;throw new Error('WINWIN_INVALID_INPUT');});
  await render();await publish();
  expect(host.querySelector<HTMLTextAreaElement>('[name=content]')?.value).toBe('重複內容的虛構觀察');
+ expect(host.querySelector<HTMLTextAreaElement>('[name=content]')?.closest('details')?.open).toBe(true);
  expect(host.textContent).toContain('修正');expect(host.textContent).not.toContain('重試會使用');
  expect(button('重試剛才操作')).toBeUndefined();expect(sessionStorage.length).toBe(0);
 });

@@ -3,6 +3,7 @@ import { Link, matchPath, useLocation } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { CoreSession } from './session';
 import { SupabaseCoreRepository } from './repository';
+import winwinWordmark from '../v2/assets/winwin-wordmark.png';
 import './core-mvp.css';
 import { CollaborationWorkspace } from './CollaborationWorkspace';
 
@@ -78,11 +79,16 @@ export function CoreApp({ controller }: { controller: CoreSession }) {
   const caseId = matchPath('/winwin/core/cases/:caseId', location.pathname)?.params.caseId;
   useEffect(() => { if (caseId) controller.refresh(); }, [caseId, controller]);
   const loading = ['CALLBACK_LOADING','AUTH_LOADING','IDENTITY_LOADING','WORKSPACE_LOADING'].includes(state.phase);
-  return <main className="winwin-core" id="core-main">
+  return <main className="winwin-core">
     <a className="core-skip" href="#core-workspace">跳至主要內容</a>
-    <header className="core-header"><div className="core-brand"><span className="core-brand-mark" aria-hidden="true">W</span><div><p className="core-eyebrow">一起照顧・安心協作</p><h1>WinWin <span>照顧協作</span></h1></div></div><p className="core-intro">把照顧的每一件事，好好接在一起。</p><details className="core-test-notice"><summary>測試環境，請使用虛構資料</summary><p>目前僅供隔離測試，尚未開放公開註冊。正式寄信及實體手機驗收尚未完成。</p></details></header>
-    <div className="core-account-bar">{state.email && <p>目前帳號：{state.email}</p>}
-    {state.accountId && <><button type="button" onClick={() => void controller.signOut()}>登出</button><details><summary>帳號安全</summary><p>在遺失裝置或懷疑帳號遭使用時，可登出所有裝置。</p><button disabled={state.busy} onClick={()=>void controller.signOutEverywhere()}>登出所有裝置</button></details></>}</div>
+    <header className="core-header">
+      <h1 className="core-brand"><img src={winwinWordmark} alt="WinWin" width={1916} height={386} /><span>照顧協作</span></h1>
+      {state.accountId && <button className="core-logout" type="button" onClick={() => void controller.signOut()}>登出</button>}
+      {state.email && <p className="core-account">目前帳號：{state.email}</p>}
+      {state.accountId && <details className="core-security"><summary>帳號安全</summary><p>在遺失裝置或懷疑帳號遭使用時，可登出所有裝置。</p><button className="core-danger" disabled={state.busy} onClick={()=>void controller.signOutEverywhere()}>登出所有裝置</button></details>}
+      {!state.accountId && <p className="core-tagline">把照顧的每一件事，好好接在一起。</p>}
+    </header>
+    <details className="core-test-notice"><summary>測試環境，請使用虛構資料</summary><p>目前僅供隔離測試，尚未開放公開註冊。正式寄信及實體手機驗收尚未完成。</p></details>
     <div id="core-workspace" tabIndex={-1}>
     {loading && <section className="core-card" role="status"><h2>載入中</h2><p>正在確認登入、身分與目前授權…</p></section>}
     {['SIGNED_OUT','CONFIRMATION'].includes(state.phase) && <AuthForm controller={controller} />}
