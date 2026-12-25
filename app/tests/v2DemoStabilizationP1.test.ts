@@ -8,16 +8,8 @@ import { PrototypeCoverageScenarioPage } from '../src/v2/pages/PrototypeCoverage
 import { deriveCareBackupPlan } from '../src/v2/scenario/backupPlan';
 import { COVERAGE_STATUS_LABELS } from '../src/v2/scenario/presentation';
 import { PrototypeProvider } from '../src/v2/state/PrototypeProvider';
-import {
-  BACKUP_ACCEPTANCE_REANALYSIS_MESSAGE,
-  createInitialPrototypeState,
-  createScenarioBackupAction,
-  demoActorPreviewMembers,
-  recordCareContinuityAnalysis,
-  saveCareInterruptionScenario,
-  selectDemoActor,
-  transitionAction
-} from '../src/v2/state/prototypeState';
+import { createInitialPrototypeState, demoActorPreviewMembers, selectDemoActor } from '../src/v2/state/prototypeState';
+import { BACKUP_ACCEPTANCE_REANALYSIS_MESSAGE, createScenarioBackupAction, recordCareContinuityAnalysis, saveCareInterruptionScenario, transitionCompetitionAction as transitionAction } from '../src/v2/scenario/applicationState';
 
 const family = { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' };
 const dayCare = { identityId: 'demo-identity-day-care', membershipId: 'demo-membership-day-care' };
@@ -80,12 +72,12 @@ describe('WinWin canonical demo P1 stabilization', () => {
     const accepted = transitionAction(selectDemoActor(pending, 'demo-case', dayCare, 'DAY_CARE'), pending.actions.at(-1)!.id, 'ACCEPTED');
     const backupHtml = renderActions(accepted);
     expect(accepted.successMessage).toBe(BACKUP_ACCEPTANCE_REANALYSIS_MESSAGE);
-    expect(backupHtml).toContain('查看更新後分析');
+    expect(backupHtml).toContain('重新分析照顧安排');
     expect(backupHtml).toContain('查看照顧動態');
 
     const ordinary = transitionAction(selectDemoActor(createInitialPrototypeState(), 'demo-case', nurse, 'NURSE'), 'action-skin-check', 'ACCEPTED');
     expect(ordinary.successMessage).toBe('處理事項狀態已更新');
-    expect(renderActions(ordinary)).not.toContain('查看更新後分析');
+    expect(renderActions(ordinary)).not.toContain('重新分析照顧安排');
   });
 
   it('removes the dead family-contact control without adding messaging scope', () => {

@@ -1,241 +1,141 @@
 # WinWin（高齡支持照顧系統）
 
-WinWin 是一套以跨角色照顧資訊與責任連續性為核心的高齡照顧協作系統。它協助長者、家屬與專業照顧人員在同一個 Case 中理解重要照顧需求、留下有來源的照顧變化、提出問題、建立行動，並追蹤責任從指派、接受、進行到完成的過程。
+WinWin 是以高齡者／個案為中心的照顧資訊與責任協作平台。它讓照顧資訊有來源、責任有狀態、協作過程可追蹤，並能確認問題的後續處理結果。
 
-目前成果是使用虛構資料的學生專題 Prototype。它不是正式醫療系統、臨床風險工具、長照資格判定工具或緊急服務，也尚未完成 Production 上線所需的持久化、安全 enforcement 與多人實際環境驗證。
+現行產品邊界依 [2026-10-09 Product Boundary Decision Record](docs/winwin/WINWIN_PRODUCT_BOUNDARY_DECISION_RECORD_2026-10-09.md) 為準。最新實作與驗收以本頁「目前可操作版本」及接續報告為準。
 
-## 專題簡介
+目前保留兩個入口：`/winwin/core` 為真實 Auth／資料庫的隔離驗收版，`/v2/prototype` 為虛構 in-memory 展示，根路徑目前仍導向展示入口。兩者的驗證證據分開，不能以展示測試推論正式上線完成。
 
-家庭照顧經常由不同家屬、居家服務人員、日照或其他專業角色共同完成。資訊可能分散在訊息、口頭交接與個別紀錄中，使下一位照顧者難以確認發生了什麼、誰正在處理，以及某項責任是否真的被接受。
+## 目前可操作版本 — 2026-12-25
 
-WinWin 將這些協作資訊整理成可以追溯的 Case、照顧需求、更新、問題與行動，使照顧資訊與責任狀態不因人員、班次或服務期間改變而失去脈絡。
+Core 已整合帳號／信箱確認、個案與照顧需求、更新、問題後續、邀請及 Action 責任生命週期，使用同一套 Membership／Grant／RPC。12/25 已重跑既有 16 組本機帳號／瀏覽器驗收及 5 組照顧事實／自然到期驗收。重新指派的真實 UI、手機尺寸與鍵盤，以及失敗／重試安全的接續狀態見 [本輪報告](docs/reports/resumed-20261225/README.md)。
 
-## 問題背景
+Claude 已複核本輪修正通過；正式補測後為 69 檔／974 項與 TypeScript 通過。最近一版 runtime 的 build、5 組真實重派與16 組帳號回歸通過，詳見[複核與補測報告](docs/reports/claude-review-20261225/README.md)。[婉拒／收回提案](docs/winwin/WINWIN_ACTION_DECLINE_WITHDRAW_PROPOSAL_2026-12-25.md)尚待決定，未變更授權或 migration。
 
-WinWin 聚焦三類相互關聯的問題：
+開發工作區為 Downloads 副本；沒有同步桌面或 USB 原件。隔離前端由 `node app/integration/release.serve.mjs` 啟動在 `http://127.0.0.1:5192/winwin/core`，須先有既有本機驗收後端。外部寄信、實體手機與正式部署仍有獨立條件；不能把本機結果寫成全專案正式發布完成。
 
-- 照顧資訊缺少共同脈絡，後續人員可能無法理解來源、時間與重要變化。
-- 指派、接受、執行與完成容易被混為同一件事，造成責任狀態不清楚。
-- 主要照顧者暫時無法照顧時，家庭難以具體辨識哪一項照顧需求、在哪個時間形成缺口。
+## 專題簡介與目標使用者
 
-WinWin 不以未經驗證的高、中、低風險分數取代具體資訊，而是保留需求、時間、責任、確認狀態與資料不足之處。
+家庭與專業照顧常由不同角色共同完成。資訊分散在訊息、口頭交接與個別紀錄中，使下一位照顧者難以確認資訊來源、尚未解決的問題、誰已接受工作及後續結果。
 
-## WinWin 解決什麼問題
+WinWin 協助長者／個案本人、家屬、家庭照顧者及專業人員在同一個 Case 中整理照顧需求、留下照顧更新、提出問題、建立行動並追蹤責任。協作管理者可管理參與關係，但管理能力不代表可以查看所有敏感內容。
 
-WinWin 提供兩個相互依賴的產品層次：
+## 產品邊界說明（2026-10-09 快照）
 
-1. 以 Collaboration Core 建立跨角色協作、權限、資訊來源與責任生命週期。
-2. 在相同資料與責任語意上，提供 Care Continuity 中斷情境分析。
+以下保留邊界凍結時的描述與後續規劃；其中「尚未實作／本輪不執行」代表原時點。新實作狀態與本輪授權範圍以頁首及最新報告為準，歷史 migration 與正式競賽文件仍保留。
 
-Care Continuity 是 WinWin 的重要應用，不是 WinWin 的全部產品身份，也不建立第二套 membership、authorization、Action、Timeline 或 authority truth。
+### A. WinWin Core
 
-## 目標使用者
+核心能力：
 
-- 長者或被照顧者本人，在適當權限與協助下參與自己的照顧 Case。
-- 家屬與家庭照顧者，記錄重要變化、確認照顧安排並協調行動。
-- 居家服務、日間照顧、護理或其他專業照顧人員，在服務目的、範圍與期間內參與協作。
-- 協作管理者，管理 Case 參與關係與協作流程；管理能力不代表可查看所有敏感內容。
+- Care Update：照顧資訊更新。
+- Question：問題建立與後續確認。
+- Action：工作建立與責任指派。
+- Responsibility Lifecycle：指派、接受、開始、完成與責任歷程。
+- Case Membership：個案協作成員。
+- Invitation：協作者邀請。
+- Authorization：資料與操作授權。
+- Record Visibility：最低必要資訊共享。
+- Traceability：協作歷程追蹤。
 
-## 系統核心架構
+Case 及 CareNeed／Care Structure 中照顧需求、成員與責任結構的事實資料保留於 Core。情境分析、Coverage Engine、Care Gap 與衍生計畫不屬於 Core。
 
-### Layer 1 — WinWin Collaboration Core
+核心語意：
 
-Layer 1 是 WinWin 的產品核心，包含：
+- Assignment 不等於 Acceptance；Acceptance 不等於已開始或已完成。
+- Action Completion 不等於 Question Resolution，必須保留 Question Follow-up。
+- 已發布資訊與責任歷程保留作者、時間、來源及狀態變化。
+- Membership 表示 Case 關係，不代表完整資料權限；正式操作須由完整且有效的 authorization path 通過。
+- 撤權、到期或成員變更的責任處理仍屬 Core，不能隨情境分析一併移除。
 
-- Case
-- Membership／Authorization
-- CareNeed
-- Care Structure
-- Care Update
-- Question
-- Action
-- Assignment
-- Acceptance
-- In Progress
-- Completion
-- Timeline／Traceability
+### B. Competition Demonstration Application
 
-核心語意固定為：
-
-- **Assignment 不等於 Acceptance。** 被指派不代表對方已同意承擔。
-- **Action Completion 不等於 Question Resolution。** 行動完成不會自動把相關問題標記為已解決。
-- 已發布資訊與責任歷程應保留作者、時間、來源與狀態變化。
-- Membership 表示 Case 關係，不代表可以查看所有內容；正式權限必須由完整且有效的 authorization path 判定。
-
-### Layer 2 — WinWin Care Continuity Application
-
-Layer 2 使用 Layer 1 已建立的 CareNeed、Care Structure、Membership、Authorization、Action lifecycle、Timeline 與 authority semantics，回答：
-
-> 如果明天主要照顧者不能照顧，哪些具體照顧事項會在什麼時間失去承接？
-
-支援的情境方向包括24小時、72小時、7天與長期無法照顧，並依序處理：
+已繳交計畫書明確承諾的 72 小時展示能力暫時保留為獨立且可辨識的競賽展示應用：
 
 ```text
-Interruption Scenario
-→ Occurrence
-→ Coverage Analysis
-→ Care Gap
-→ Derived Care Backup Plan
-→ Backup Action
-→ Acceptance
-→ Re-analysis
+CareNeed／Care Structure 事實
+→ 指定照顧者 72 小時無法照顧
+→ Occurrences → Coverage Analysis → Care Gap／衍生計畫
+→ 一般 Action → 明確 Acceptance → Re-analysis
 ```
 
-Coverage使用以下狀態：
+展示沿用 Core 的有效授權、一般 Action lifecycle 與可追溯語意，不建立第二套 Membership、Grant 或責任模型。競賽展示應用不得成為 Core 的必要依賴；目前程式仍有共享 state、型別及分析副作用，技術隔離需另行核准。
 
-- `COVERED`：目前資料中已有符合條件且已接受的安排。
-- `UNCONFIRMED`：存在可能安排，但尚未完成接手確認。
-- `UNCOVERED`：目前資料中沒有替代安排。
-- `UNKNOWN`：現有資料不足，必須人工確認。
+Coverage 的 `COVERED`、`UNCONFIRMED`、`UNCOVERED`、`UNKNOWN` 是分析狀態；`COVERED` 不保證實際到場或執行成功。Care Gap 與衍生計畫不形成新的 authority。現有其他時長情境本輪保留，不新增 Core 要求或擴充授權。
 
-`COVERED`不代表實際服務一定會到場或一定成功執行。Care Gap與Derived Care Backup Plan都是由目前Scenario、Occurrence、Coverage與Action資料推導的結果，不是獨立authority。
+正式競賽 PDF／DOCX 及其 source／generator 本輪原樣保留。Care Continuity 的競賽承諾與一般資訊／責任延續能力須依用途區分，不只依名稱分類。
+
+### C. Historical Runtime
+
+Repository 仍有歷史獨立產品的舊路由、頁面、模型與情境流程，列為非核心歷史模組。它們尚未退役，也不能只因名稱或路徑直接刪除。未來先確認 Auth、Supabase Client、授權、帳號對應、歷史資料及稽核依賴，再逐步提出退役切片。
+
+### D. Shared Infrastructure
+
+Auth、登入回呼、共用 Supabase Client、必要帳號／Identity 對應、Core 授權 enforcement、責任歷程及 Timeline／Audit 基礎應保留。所有既有 Migration 保留原始內容與順序；歷史決策紀錄不改寫。
+
+共用基礎設施的保留以實際呼叫與安全責任為依據，不代表沿用非核心歷史模組的產品定位。
+
+### E. Future Development
+
+先維持 Core 的完整協作流程與權限，再隔離 Core 對情境分析引擎的直接依賴、保留 72 小時競賽展示，最後分階段退役非核心歷史模組。持久化、Production enforcement、多帳號 E2E 及營運驗證另依核准切片推進。
+
+本輪只更新產品治理文件，不開始 Phase 2、不修改 runtime、schema 或正式競賽文件。
 
 ## 核心流程
 
-Layer 1主流程：
-
 ```text
-Case
-→ Care Structure／CareNeed
-→ Care Update／Question／Action
-→ Assignment
-→ Acceptance
-→ In Progress
-→ Completion
-→ Timeline／Traceability
+Care Update → Question → Action → Assignment → Acceptance
+→ Start → Completion → Question Follow-up
 ```
 
-Layer 2延伸流程：
+Case、CareNeed／Care Structure 事實、Membership、Invitation、Authorization、Record Visibility 與 Traceability 支持這個流程。Core 必須能在不啟用競賽展示應用或分析引擎時完整運作；目前尚未完成此技術驗收。
 
-```text
-Primary Caregiver Interruption
-→ Occurrences
-→ Coverage Analysis
-→ Care Gaps
-→ Backup Actions
-→ Acceptance
-→ Re-analysis
-```
+## Prototype 與 Production Boundary
 
-## 主要功能
+現有 WinWin Usability Prototype v1 提供 Case、照顧協作、責任生命週期、Timeline、Care Structure、Invitation、多 Case 工作區、專業照顧紀錄與情境展示。它使用虛構資料與 React in-memory state，重新整理會重置；角色切換與 access guard 用於展示，不是 Production 安全邊界。
 
-- 虛構Case與多角色身分展示。
-- CareNeed與Care Structure整理。
-- Care Update、Question與Action的獨立語意。
-- Action指派、接受、進行與完成生命週期。
-- Timeline與責任歷程追蹤。
-- Invitation與多Case工作區Prototype。
-- 專業照顧紀錄、分享預覽與追加式更正Prototype。
-- 主要照顧者中斷情境、Occurrence與Coverage分析。
-- Derived Care Backup Plan、Backup Action與接受後重新分析。
-- AI Care Draft的deterministic mock整理流程。
+主要入口為 `/v2/prototype`，根路徑 `/` 也導向此入口。本輪不修改頁面、路由或展示流程。
 
-## Prototype目前完成內容
-
-目前主要展示為WinWin Usability Prototype v1，使用完整虛構資料與React in-memory state。它已提供可點擊的Case、照顧協作、責任生命週期、Timeline、Care Structure與Care Continuity展示流程。
-
-Prototype重新整理後會重置資料，不連接正式Production內容持久化。畫面中的角色、權限與access guard用於展示產品流程，不是Production安全邊界。
-
-目前Prototype入口：
-
-```text
-/v2/prototype
-```
-
-根路徑`/`也會導向此入口。
+Supabase migrations、RLS、RPC 及 Foundation tooling 提供後端設計與本機驗證基礎，尚不能據此宣稱 Prototype 與 Production 已完成整合。完整內容持久化、Production 授權、多帳號 Production E2E、cutover、部署／復原與正式使用者成效仍需各自的驗證證據。
 
 ## 系統與開發環境
 
-- React 19
-- TypeScript
-- Vite
-- Vitest
-- React Router
-- Supabase／PostgreSQL authority foundation
-- Vercel SPA deployment baseline
+- React 19、TypeScript、Vite、Vitest、React Router。
+- Supabase／PostgreSQL authority foundation。
+- Vercel SPA deployment baseline。
 
-Prototype與Production foundation必須分開理解：前端Prototype展示產品語意；Supabase migrations、RLS、RPC及Foundation tooling則提供後端authority設計與本機驗證基礎。目前兩者尚未完成正式Production整合。
+## AI、隱私與安全
 
-## AI使用方式
+目前 AI Care Draft 是 deterministic mock，展示「照顧敘述 → 結構化草稿 → 使用者檢視／修改 → 使用者確認」。它不會自動建立正式照顧紀錄、需求、問題、Action 或分析計畫，也沒有已部署的外部生成式 AI Production inference。
 
-目前AI Care Draft是deterministic mock，只用來示範：
+- 開發、測試及展示只使用虛構資料。
+- 不以角色、職稱或 Case 關係直接推論資料權限。
+- 專業服務存取受目的、範圍及有效期間限制。
+- 摘要、列印及 AI 草稿不得突破來源資料權限。
+- 不提供醫療診斷、處方、長照資格判定或緊急應變保證。
+- 不以未驗證的風險或韌性分數取代具體照顧事實。
 
-```text
-照顧敘述
-→ 結構化草稿
-→ 使用者檢視與修改
-→ 使用者確認
-```
+## 測試與目前狀態
 
-它不會自動建立正式Care Update、CareNeed、Question、Action、Coverage或Backup Plan，也沒有已部署的外部生成式AI Production inference。任何未來AI輸出都必須保留來源、可修改性與Human confirmation。
+Repository 保留 Frontend unit／scenario／authorization regression tests、Migration／RLS／RPC SQL tests，以及 Foundation contract／schema／safety verification。既有 662／662 PASS 等數字屬歷史 checkpoint，不是本輪重新執行的結果。
 
-## 隱私與安全邊界
-
-- Prototype照顧案例與測試資料均為虛構資料，不應加入真實個案資料。
-- 使用者角色、職稱或Case關係本身不等於完整資料權限。
-- 專業服務存取必須受目的、範圍與有效期間限制。
-- 衍生摘要、列印與AI草稿不得突破原始資料權限。
-- WinWin不提供醫療診斷、處方、緊急應變保證或長照資格判定。
-- 不建立未經研究驗證的醫療風險或照顧韌性分數。
-
-## Prototype／Production Boundary
-
-已完成的是產品設計、可點擊Prototype、deterministic scenario logic、測試與本機Foundation驗證。尚未正式證實或完成的範圍包括：
-
-- 完整Production內容持久化。
-- 完整Production RLS／RPC enforcement。
-- 真實multi-account Production E2E。
-- 正式Production cutover。
-- 外部AI inference的Production部署。
-- 正式使用者、照護、臨床、法規或市場成效驗證。
-
-Prototype測試PASS不能解讀為Production已完成。
-
-## 測試與驗證
-
-目前Repository包含：
-
-- Frontend unit／scenario／authorization regression tests。
-- CareNeed、Occurrence、Coverage與Backup Plan tests。
-- Migration與authority foundation verification SQL／scripts。
-- Foundation deterministic contract、schema與safety tests。
-
-Foundation checkpoint的deterministic suite為662／662 PASS。Production-local verifier目前回報`BLOCKED / INSUFFICIENT_EVIDENCE`，表示缺少本機Production reservation evidence；這不是Production failure，也不是Production readiness證明。
-
-最新狀態與證據邊界請見[WinWin Current Project Status](docs/project-status/WINWIN_CURRENT_STATUS.md)。
-
-## 專案目前狀態
-
-- WinWin Usability Prototype v1已Freeze。
-- Layer 1／Layer 2產品治理決策已核准。
-- Foundation checkpoint與Repository hygiene checkpoint已建立。
-- Prototype已具備moderated usability testing條件，但不得虛構human usability evidence已完成。
-- Competition canonical source/tooling與technical release candidate已通過Human technical review。Formal DOCX／PDF與正式封面因公開資料最小化而僅保留於本機；最終競賽提交仍由Human決定。
-- Production persistence、安全enforcement、multi-account E2E與cutover尚未完成。
+本輪完成 Product Boundary Freeze 文件更新，不宣稱程式分離、021C 驗收或 Production 完成。本輪未寫入既有未提交成果；保全比對發現至少三個 021C SQL 檔案與執行前內容不同，來源未知，詳見 [Current Status](docs/project-status/WINWIN_CURRENT_STATUS.md)。後續實作等待人工確認。
 
 ## Repository Structure
 
 ```text
-README.md                     # WinWin專案入口
-PLAN.md                       # Current WinWin Project Plan
-docs/
-├── architecture/            # Domain、data model與migration設計
-├── project-status/          # Current status與歷史checkpoint
-├── requirements/            # Product governance與authorization需求
-├── research/                # Research與scenario evidence
-├── verification/            # Migration與Foundation驗證
-└── winwin/                  # Current decisions及待canonicalize的WinWin設計文件
-app/                          # React／TypeScript Prototype與tests
-supabase/                     # Migrations、RLS／RPC foundation與SQL tests
-tools/winwin/foundation/      # Foundation contracts、inspectors與deterministic tests
-competition/                 # Public-safe Competition source與generation tooling
+README.md                     # 現行專案入口
+PLAN.md                       # 現行範圍、優先順序及完成標準
+docs/                         # 現行索引、治理決策與歷史證據
+app/                          # Prototype、既有 runtime 及 tests
+supabase/                     # 既有 Migration、RLS／RPC 與 SQL tests
+tools/winwin/foundation/       # Foundation contracts 與驗證工具
+competition/                  # 競賽 source／tooling 及受保護本機 artifacts
 ```
 
-Repository documentation仍在進行canonical migration。後續會將current product、architecture、research、usability與verification文件整理到清楚的canonical路徑；本輪不搬動歷史文件。
+## 如何啟動 Prototype
 
-## 如何啟動Prototype
-
-從Repository根目錄執行：
+從 Repository 根目錄執行：
 
 ```bash
 cd app
@@ -243,13 +143,7 @@ npm install
 npm run dev
 ```
 
-依Vite顯示的本機網址開啟：
-
-```text
-/v2/prototype
-```
-
-執行Frontend驗證：
+依 Vite 顯示的本機網址開啟 `/v2/prototype`。Frontend 驗證指令：
 
 ```bash
 cd app
@@ -258,14 +152,10 @@ npm run typecheck
 npm run build
 ```
 
-以上指令不需要真實照顧資料。
+上述指令僅供既有開發流程參考，本輪文件更新未執行。工程 PASS 不等於 Production 或照護成效完成。
 
-## Project Plan
+## 文件權威與歷史保留
 
-最新開發範圍、Roadmap與Definition of Done請見[WinWin Project Plan](PLAN.md)。
+現行產品範圍以 [Product Boundary Decision Record](docs/winwin/WINWIN_PRODUCT_BOUNDARY_DECISION_RECORD_2026-10-09.md) 為準；開發優先順序見 [PLAN](PLAN.md)，文件入口見 [Documentation](docs/README.md)。
 
-## Legacy Boundary
-
-Repository仍保留歷史「備份心」研究、Prototype、routes、migrations與verification assets，供migration history、regression與研究稽核使用。它們不是目前WinWin產品定義，也不會因包含Coverage、Scenario或Backup概念而自動成為WinWin authority。
-
-反之，不能只因內容涉及Care Continuity就判定為legacy：目前`app/src/v2/scenario/`中的Occurrence、Coverage、Care Gap與Backup Plan是WinWin Layer 2的一部分。Legacy內容將在後續canonical migration中另行archive或完成runtime dependency review，本階段不刪除或改寫其歷史證據。
+2026-09-18 的兩層產品範圍解讀已由新決策取代。原決策、Frozen 文件、Migration、正式競賽文件及歷史驗證原文保留；仍適用的 Core 授權與責任語意繼續有效。目錄或技術命名不能單獨決定可移除範圍。

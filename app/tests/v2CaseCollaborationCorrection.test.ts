@@ -125,9 +125,11 @@ describe('v2 case collaboration correction gate', () => {
 
   it('derives action lifecycle activity with the original action source id', () => {
     let state: PrototypeState = selectDemoActor(createInitialPrototypeState(), 'demo-case', { identityId: 'demo-identity-nurse', membershipId: 'demo-membership-nurse' }, 'NURSE');
+    const questionsBefore = structuredClone(state.questions);
     state = transitionAction(state, 'action-skin-check', 'ACCEPTED');
     state = transitionAction(state, 'action-skin-check', 'IN_PROGRESS');
     state = transitionAction(state, 'action-skin-check', 'COMPLETED');
+    expect(state.questions).toEqual(questionsBefore);
     const activities = caseActivityForCurrentActor(state, 'demo-case').filter((item) => item.sourceType === 'ACTION');
     expect(activities).toHaveLength(3);
     expect(activities.every((item) => item.sourceId === 'action-skin-check')).toBe(true);
@@ -192,7 +194,7 @@ describe('v2 case collaboration correction gate', () => {
       )
     ));
     expect(html.match(/目前個案關係：日照服務人員（虛構）/g)).toHaveLength(2);
-    expect(html).toContain('授權依據：日照服務期間的照顧交接');
+    expect(html).toContain('資料用途：日照服務期間的照顧交接');
     expect(html).not.toContain('有效 grant path：家庭共同照顧');
   });
 });

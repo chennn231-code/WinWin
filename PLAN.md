@@ -1,405 +1,225 @@
 # WinWin（高齡支持照顧系統）｜Project Plan
 
+## 2026-12-25 接續計畫
+
+本輪依使用者授權啟動本機 Docker、完成真實多帳號重派／手機尺寸／純鍵盤驗收，並處理可在本機重現的剩餘缺口。進度與限制見 [接續報告](docs/reports/resumed-20261225/README.md)。維持 2026-10-09 產品邊界；不自建第二套權限或責任模型。
+
+1. 保留原隔離資料、migration 及舊證據，重跑既有 Auth／Core／CareNeed／授權自然到期驗收。
+2. 實際以 A/B/C 獨立工作階段操作：B 接受並開始、A 撤權、明選 C 重新指派、C 接受／開始／完成；驗證舊責任事實與問題後續分離。
+3. 補上失敗與重試安全：過時重試不得復活；不確定操作重送仍去重且明確告知；版本衝突保留記憶體草稿，失權仍清空受保護內容。
+4. 修正錯誤追蹤分類與保存後焦點，更新現行文件與可審閱成果；執行對應測試、TypeScript、build，並交 Claude 唯讀複核。
+5. 實體手機、外部 SMTP、正式發布與跨副本整合各自記錄依賴。婉拒／收回工作、協作者擴權、同名識別與已解決問題再指派等產品決策，先具體化方案，不自行擴充 authority。
+
+以上本機驗收與修正已完成，Claude 複核通過；補測後 974 項及 TypeScript 通過。[最新複核報告](docs/reports/claude-review-20261225/README.md)記錄本輪證據；[婉拒／收回提案](docs/winwin/WINWIN_ACTION_DECLINE_WITHDRAW_PROPOSAL_2026-12-25.md)僅供決定，尚未實作。
+
+## 2026-10-09 原始計畫（歷史 checkpoint）
+
+下方原始計畫保留。其「本輪」是 10/09 的文件凍結，不表示 12/25 已授權的本機驗收與修正仍未獲准；也不將新的本機成果推論為正式發布完成。
+
+> **Current scope:** 2026-10-09 Product Boundary Freeze
+>
+> **Authority:** [Product Boundary Decision Record](docs/winwin/WINWIN_PRODUCT_BOUNDARY_DECISION_RECORD_2026-10-09.md)
+>
+> **本輪範圍:** 產品治理文件；不授權 Phase 2、runtime、schema、競賽文件或 GitHub 同步。
+
 ## 1. Project Goal
 
-WinWin 的目標是建立一套以跨角色照顧資訊與責任連續性為核心的高齡照顧協作系統，使長者、家屬與專業照顧人員能在適當權限下理解照顧需求、留下有來源的照顧變化、提出問題、建立行動，並追蹤責任從指派到完成的完整歷程。
+WinWin 是以高齡者／個案為中心的照顧資訊與責任協作平台，讓資訊有來源、責任有狀態、協作可追蹤，並能確認問題的後續結果。
 
-本專題以可解釋、可追溯與最低必要資訊為優先，不以未經驗證的風險分數取代具體照顧事實，也不把Prototype工程測試宣稱為真實照護、臨床或Production成效。
+產品邊界已由人工確認；程式分離尚未完成。本計畫不以 Prototype 或本機測試 PASS 宣稱 Production、安全 enforcement 或真實照護成效。
 
 ## 2. Problem Definition
 
-家庭與專業照顧常由不同角色在不同時間、場域與服務期間共同完成。現有資訊可能分散在口頭交接、訊息與個別紀錄中，造成：
+跨角色照顧資訊分散，造成需求與變化缺少脈絡、未解決問題難以追蹤、指派與接受混淆、完成後缺少結果確認，或參與關係結束後權限與責任未正確收束。
 
-- 照顧需求、變化與來源缺少共同脈絡。
-- 後續人員不知道哪些問題仍未解決。
-- 指派、接受、進行與完成被混成單一狀態。
-- 專業服務結束後，權限與責任可能沒有同步收束。
-- 主要照顧者中斷時，家庭只能感覺「有風險」，卻無法指出哪項需求、哪個時間缺少承接。
+核心驗證問題是：能否在有效授權下，讓個案的照顧資訊有來源、工作有人明確承擔、責任歷程可查，並確認問題的後續處理結果？
 
-WinWin要驗證的核心問題是：
-
-> 能否以同一套Case、Membership、照顧需求、責任與Timeline語意，讓照顧資訊可理解、責任可確認，並在照顧中斷情境中指出具體Care Gap？
+主要照顧者中斷的分析屬獨立的競賽展示應用，不是 Core 定義或必要功能。
 
 ## 3. Target Users
 
-### Primary users
+- 長者／個案本人、主要照顧者及其他家庭協作者。
+- 在明確服務目的、範圍與期間內參與的專業照顧人員。
+- 管理 Case 參與關係與協作流程的協作管理者。
+- 執行 moderated usability research 的主持人與觀察者。
 
-- 長者或被照顧者本人。
-- 主要家庭照顧者。
-- 其他家屬與實際協助者。
-- 居家服務、日間照顧、護理或其他專業照顧人員。
-
-### Supporting roles
-
-- 負責管理Case參與關係與協作流程的協作管理者。
-- 在明確服務目的、範圍與期間內查看或更新資料的專業人員。
-- 進行moderated usability testing的主持人與觀察者。
-
-角色名稱不直接等於authority。正式操作必須由有效Membership、Authorization、資料可見性與Action責任狀態共同判定。
+角色名稱不等於 authority；操作由有效 Membership、Authorization、Record Visibility 與責任狀態共同判定。
 
 ## 4. Product Scope
 
-WinWin由兩層構成：
+| 分類 | 現行範圍 | 開發邊界 |
+| --- | --- | --- |
+| A. WinWin Core | 九項核心能力與 Case、CareNeed／Care Structure 事實 | 必須能獨立完成核心協作，不要求分析引擎可用 |
+| B. Competition Demonstration Application | 受保護的 72 小時情境、Coverage／Care Gap／衍生計畫與接受後重新分析 | 不是 Core；可使用 Core 的受控介面，不建立第二套授權或責任模型 |
+| C. Historical Runtime | 歷史獨立產品的非核心歷史模組 | 先查依賴、Auth、資料與稽核，再分階段退役 |
+| D. Shared Infrastructure | Auth、共用 Supabase Client、帳號對應、授權、責任／稽核及 Migration 基礎 | 依實際安全用途保留，不隨舊頁面一併移除 |
+| E. Future Development | Core 完整性、分析依賴隔離、競賽保留、runtime 退役與 Production 驗證 | 各切片另經人工核准；本輪不執行 |
 
-- **Layer 1 — WinWin Collaboration Core：** 產品核心，處理跨角色照顧資訊、責任與可追溯性。
-- **Layer 2 — WinWin Care Continuity Application：** 建立在Layer 1上的照顧中斷情境應用。
+這是產品與治理分類，不代表現有程式已依分類拆開。Care Continuity 依用途判讀：一般資訊／責任延續留在 Core；72 小時分析承諾保留於競賽展示應用。
 
-Layer 2不重新定義WinWin，也不建立第二套membership、authorization、Action lifecycle、Timeline或authority truth。
+## 5. A — WinWin Core
 
-## 5. Layer 1 — Collaboration Core
+核心能力：
 
-Layer 1包括：
+1. Care Update。
+2. Question 與 Question Follow-up。
+3. Action。
+4. Responsibility Lifecycle。
+5. Case Membership。
+6. Invitation。
+7. Authorization。
+8. Record Visibility。
+9. Traceability。
 
-- Case
-- Membership／Authorization
-- CareNeed
-- Care Structure
-- Care Update
-- Question
-- Action
-- Assignment
-- Acceptance
-- In Progress
-- Completion
-- Timeline／Traceability
+保留 CareNeed／Care Structure 中照顧需求、成員及責任結構的事實資料。Occurrence 展開、Coverage Engine、Care Gap 與衍生計畫不是 Core 事實模型。
 
-核心規則：
+核心不變規則：
 
-- Assignment不等於Acceptance。
-- Acceptance不等於工作已開始或已完成。
-- Action Completion不等於Question Resolution。
-- CareNeed是持續照顧需求；Action是需要被承擔與追蹤的協作工作。
-- Published content與責任歷程應保留作者、來源、時間與版本關係。
-- Membership只表示Case關係，不代表可以查看所有資料。
-- 任何正式操作都必須由一條完整且有效的authorization path獨立通過。
+- Assignment ≠ Acceptance；Acceptance ≠ Start／Completion。
+- Action Completion ≠ Question Resolution。
+- CareNeed 表示照顧需求；Action 表示需要明確承擔及追蹤的工作。
+- 來源、作者、時間、版本及責任歷史不能被後續分析覆寫。
+- Membership 不直接等於資料權限；必須獨立通過完整且有效的 authorization path。
+- 撤權／到期／成員變更的責任處理及稽核保留，不自動替補。
 
-## 6. Layer 2 — Care Continuity Application
+## 6. B — Competition Demonstration Application
 
-Layer 2使用Layer 1的CareNeed、Care Structure、Membership、Authorization、Action lifecycle、Timeline與authority semantics，支援「如果明天我不能照顧呢？」情境。
-
-Scenario方向包括：
-
-- 主要照顧者無法照顧24小時。
-- 主要照顧者無法照顧72小時。
-- 主要照顧者無法照顧7天。
-- 長期無法照顧。
-
-分析流程：
+已繳交計畫書中的 72 小時能力暫時保留，必須可被辨識為競賽展示應用：
 
 ```text
-Interruption Scenario
-→ Occurrence
-→ Coverage Analysis
-→ Care Gap
-→ Derived Care Backup Plan
-→ Backup Action
-→ Acceptance
-→ Re-analysis
+CareNeed／Care Structure 事實
+→ 指定照顧者 72 小時無法照顧
+→ Occurrences → Coverage Analysis → Care Gap／衍生計畫
+→ 一般 Action → Assignment → Acceptance → Re-analysis
 ```
 
-Coverage states：
-
-- `COVERED`：目前資料中已有符合條件且已接受的安排。
-- `UNCONFIRMED`：存在可能安排，但尚待接手確認。
-- `UNCOVERED`：目前資料中沒有替代安排。
-- `UNKNOWN`：資訊不足，需要人工確認。
-
-`COVERED`只表示目前資料中存在符合條件且已接受的安排，不保證人員或服務實際到場，也不保證照顧一定成功完成。
-
-Care Gap與Derived Care Backup Plan是derived results。Backup Action必須沿用Layer 1的一般Action lifecycle。
+- 保留 `COVERED`、`UNCONFIRMED`、`UNCOVERED`、`UNKNOWN`，不得把未確認或資料不足轉為已承接。
+- `COVERED` 不保證實際到場、服務可得或成功執行。
+- 分析結果不是權限來源或新的責任真相。
+- 建立及操作普通 Action 必須通過 Core 授權與責任語意。
+- 競賽展示應用不得成為 Core 的必要依賴。
+- 現有 24 小時、7 天或更長情境本輪不變；不新增 Core 要求或擴充授權。
+- 正式已繳交 PDF／DOCX、source／generator 原樣保留，不為配合新敘事重新生成。
+- 會破壞受保護展示鏈的切片為 BLOCKED，須先提出保留方案並取得人工確認。
 
 ## 7. Core User Flow
 
-### Collaboration Core
-
 ```text
-Case
-→ Care Structure／CareNeed
-→ Care Update／Question／Action
-→ Assignment
-→ Acceptance
-→ In Progress
-→ Completion
-→ Timeline／Traceability
+Care Update → Question → Action → Assignment → Acceptance
+→ Start → Completion → Question Follow-up
 ```
 
-### Care Continuity Application
+以 Case、事實需求／結構、有效參與關係、授權、資料可見性及可追溯歷程支持流程。未來必須驗證關閉競賽展示應用及分析引擎後，此流程仍可完整運作。
 
-```text
-Primary Caregiver Interruption
-→ Occurrences
-→ Coverage Analysis
-→ Care Gaps
-→ Backup Actions
-→ Acceptance
-→ Re-analysis
-```
+## 8. MVP Scope and Priority
 
-Re-analysis只能依據已存在的Case、CareNeed、Occurrence、Coverage與Action狀態重新推導結果，不能建立平行authority。
+### Core MUST HAVE
 
-## 8. MVP Scope
+- 有來源的 Care Update、可追蹤的 Question 與明確的後續確認。
+- Action 指派、接受、開始、完成及不可覆寫的責任歷程。
+- Case、CareNeed／Care Structure 事實與協作成員。
+- Invitation 的受控提案、接受與關係形成；能力列入 Core 不代表所有階段已完成。
+- Authorization、Record Visibility、Traceability 及拒絕／待確認狀態。
+- 成員、授權及責任變更時的資料一致性。
 
-### MUST HAVE
+### Protected competition capability
 
-- 使用虛構資料建立可理解的Case。
-- 建立CareNeed與Care Structure。
-- 顯示Care Update、Question與Action的不同目的。
-- 顯示Assignment、Acceptance、In Progress與Completion的不同狀態。
-- 保留Timeline與責任歷程。
-- 支援主要照顧者中斷情境。
-- 將CareNeed展開為具體Occurrence。
-- 以`COVERED`、`UNCONFIRMED`、`UNCOVERED`、`UNKNOWN`呈現Coverage。
-- 指出具體Care Gap，而不是只給風險分數。
-- 從Care Gap建立Backup Action並等待明確Acceptance。
-- 接受後重新分析Coverage與Derived Care Backup Plan。
+依 §6 保留 72 小時展示。分析能力不列入 Core MUST HAVE，也不成為 Core 驗收前置條件。
 
-### SHOULD HAVE
+### Subsequent Core improvements
 
-- Invitation與多Case工作區。
-- 專業服務期間與最低必要資訊展示。
-- 專業照顧紀錄與追加式更正。
-- Resource Direction資訊方向，但不推論資格、名額、額度或核准。
-- 跨角色可理解的錯誤、拒絕與待確認狀態。
+專業服務期間、最低必要資訊、專業照顧紀錄、追加式更正、多 Case 工作區與研究驗證，依核准切片安排。若保留 Resource Direction，只作資訊方向，不推論資格、名額、額度或核准。
 
-### OUT OF SCOPE
+### Out of Core scope
 
-- GPS監控。
-- 跌倒偵測。
-- 情緒聊天或一般陪聊產品。
-- 一般健康日誌平台。
-- 單純吃藥提醒App。
-- 未授權的醫療診斷、疾病預測或臨床風險評估。
-- 長照資格、補助、服務名額或核准判定。
-- 緊急醫療或即時救援替代方案。
+情境分析、Coverage Engine、Care Gap、衍生計畫、獨立風險／韌性評分。GPS 監控、跌倒偵測、醫療診斷／疾病預測、長照資格判定與緊急服務替代方案也不納入本計畫。
 
-## 9. Prototype Scope
+## 9. C／D — Historical Runtime and Shared Infrastructure
 
-目前Prototype使用React in-memory state與完整虛構資料，目的是驗證：
+先盤點舊 routes、Auth redirect／callback、session、共用 Supabase Client、帳號／Identity、auth.users 相關 trigger、RLS／RPC 及歷史資料與稽核。證明其存續方式後，才可分階段隔離或停用非核心歷史入口。
 
-- 使用者能否理解Case、照顧需求、來源與責任狀態。
-- Assignment與Acceptance是否能被正確區分。
-- Action Completion與Question Resolution是否不會被混淆。
-- 24／72小時等中斷情境是否能指出具體Occurrence與Care Gap。
-- Backup Action接受後，使用者是否能理解Coverage重新分析結果。
-
-Prototype重新整理後會重置資料。前端access guard與角色切換只用於產品流程展示，不是Production安全邊界。
+Shared Infrastructure 保留依實際呼叫與安全責任判定。所有已存在 Migration 原樣保留，不刪除、改寫或重新編號。若需 schema 調整，另行提出 additive Migration、資料保留／遷移及權限方案。
 
 ## 10. Data／Authorization Direction
 
-Canonical authority方向為：
-
 ```text
-Authenticated account
-→ Logical Identity
-→ Case Membership
-→ Relationship
-→ one complete Grant path
-→ record visibility or responsibility decision
-→ controlled mutation
-→ Timeline／Audit evidence
+Authenticated account → Logical Identity → Case Membership → Relationship
+→ one complete Grant path → record visibility or responsibility decision
+→ controlled mutation → Timeline／Audit evidence
 ```
 
-設計原則：
+- 不以顯示角色直接授權，不跨多個 Grant 拼接不完整條件。
+- Case、Membership、Relationship、Grant 與 Record Visibility 分離。
+- Responsibility Cycle 歷史不得被覆寫。
+- 展示應用只使用允許的事實及受控操作，不建立平行 authority。
+- Migration／RLS／RPC／Production apply 需各自 review 與授權。
 
-- 不以顯示角色名稱直接授權。
-- 不跨多個Grant拼接不完整的權限條件。
-- Case、Membership、Relationship、Grant與Record Visibility必須分離。
-- Action目前責任由Responsibility Cycle語意表示，歷史不得被覆寫。
-- Care Gap與Backup Plan不成為第二套authority。
-- Migration、RLS、RPC與Production apply必須另經review及authorization。
+## 11. Prototype、AI and Evidence Boundary
 
-## 11. AI Scope
+現有 Prototype 使用虛構資料與 React in-memory state，重新整理會重置。前端角色切換與 access guard 是流程展示，不是 Production enforcement。現有 Core 與情境展示仍共用部分 state、型別、事件及分析副作用。
 
-目前合理AI範圍：
-
-- 將自然語言照顧敘述整理成結構化草稿。
-- 將來源、時間、需求與待確認欄位整理供使用者檢查。
-- 協助使用者辨識尚缺哪些資訊。
-
-固定流程：
-
-```text
-照顧敘述
-→ 結構化草稿
-→ 使用者檢視與修改
-→ 使用者確認後使用
-```
-
-目前AI Care Draft仍是deterministic mock。它不會自動建立正式CareNeed、Care Update、Question、Action、Coverage或Backup Plan；也沒有已部署的外部生成式AI Production inference。
+AI Care Draft 維持 deterministic mock 與人工檢視／修改／確認；不自動產生正式紀錄、責任或分析計畫，不宣稱 Production 外部 AI。測試、案例與展示不得改寫成真實研究、臨床或照護成效。
 
 ## 12. Privacy／Safety Boundary
 
-- 開發、測試與展示只使用虛構資料。
-- 不將虛構案例描述成真實使用者研究、臨床資料或正式風險評估。
-- 不收集超出協作目的的個人、醫療或家庭資訊。
-- 專業存取受服務目的、範圍與有效期間限制。
-- 衍生摘要、列印與AI草稿不得突破原始資料權限。
-- WinWin不提供醫療診斷、處方、緊急服務或長照資格判定。
-- 不使用未經研究驗證的醫療風險或照顧韌性分數。
-- 顯示`COVERED`不構成服務可取得、到場或成功執行保證。
+使用最低必要資訊與虛構開發／展示資料。專業存取受目的、範圍與期間限制；衍生摘要、列印或草稿不得超出原始資料權限。不以未驗證風險或韌性分數替代具體照顧事實。
 
-## 13. Validation Plan
+## 13. Validation Plan — 後續實作切片
 
-### Functional validation
+### Core regression
 
-- CareNeed能產生符合時間範圍的Occurrences。
-- 主要照顧者unavailable後，不得把依賴他的Occurrence繼續視為covered。
-- 正式服務只能覆蓋實際適用時段。
-- 遠距協調不能自動等同實際照顧。
-- 未接受的candidate不得自動成為confirmed coverage。
-- `UNKNOWN`不得被轉成`COVERED`。
-- 24小時與72小時可以產生不同結果。
-- Derived Plan能隨Action Acceptance重新分析。
+- 不啟用情境展示／分析引擎時，§7 核心流程完整成立。
+- Question Follow-up 不因 Action Completion 自動結案。
+- Invitation、Membership、Authorization、Record Visibility 與責任歷程維持既有契約。
+- 撤權、到期、並發及歷史事件完整性依受影響範圍驗證。
 
-### Usability validation
+### Competition preservation
 
-- 驗證參與者是否理解照顧資訊來源與責任狀態。
-- 驗證Assignment與Acceptance的差異。
-- 驗證Care Gap與Coverage狀態是否可理解。
-- 驗證使用者能否在不閱讀內部技術文件下完成核心任務。
+- 72 小時 Occurrence／Coverage／Care Gap／衍生計畫與普通 Action Acceptance 後重新分析維持可展示。
+- 未確認及資料不足不誤報 `COVERED`。
+- 受控介面保留授權、來源及一般責任語意。
 
-Prototype目前具備moderated usability testing條件；正式human usability evidence只有在真實研究完成、資料經審查後才能宣稱。
+### Runtime／infrastructure regression
 
-### Engineering validation
+- 登入、Auth 回呼、session、Supabase Client、帳號對應與 Core 授權不因舊入口退役而失效。
+- Migration 及既有資料／稽核原樣保存；必要新 Migration 另有 upgrade／security 證據。
+- 依切片執行適當 unit／integration／SQL／race／E2E、typecheck 與 build。
+- Human usability、Production 多帳號、部署與復原能力需各自實際證據。
 
-- Frontend unit、scenario、authorization與regression tests。
-- TypeScript typecheck與Production build。
-- Migration／RLS／RPC structural及security tests。
-- Foundation contract、schema、digest與fail-closed tests。
+本輪為文件修改，只檢查文件差異、連結及受保護內容保存，不執行或宣稱上述 runtime 回歸。
 
-工程測試PASS不等於Production、使用者、臨床或照護成效驗證。
+## 14. Current Status
 
-## 14. Current Completed Work
+- Product Boundary Freeze 已落實於本輪現行文件及新決策。
+- 程式分離尚未完成；既有 import、混合 state／event 與分析副作用仍待隔離。
+- 既有 Prototype、Migration／Foundation 及 invitation 切片的驗證保留為原 checkpoint 證據。
+- 本輪未寫入 021C 未提交成果；保全比對發現至少三個 SQL 檔案與執行前內容不同，來源未知，詳見 Current Status。本輪不覆蓋、不回復、不驗收或宣告 021C 完成。
+- 正式競賽提交狀態依人工確認；72 小時承諾與正式檔案受保護。
+- 既有 Prototype／本機 PASS 不代表 Production 完成。
 
-- WinWin Usability Prototype v1已Freeze。
-- Layer 1／Layer 2 Product Governance決策已核准。
-- CareNeed、Care Structure、Occurrence、Coverage、Care Gap、Derived Backup Plan、Backup Action、Acceptance與Re-analysis已有Prototype展示與tests。
-- Invitation、多Case Workspace與Professional Care Record已有in-memory Prototype展示。
-- AI Care Draft deterministic mock及其boundary已有Prototype與tests。
-- Foundation deterministic suite在checkpoint時為662／662 PASS。
-- Repository hygiene已將generated／cache／temporary artifacts排除於一般Git status。
+最新狀態見 [Current Status](docs/project-status/WINWIN_CURRENT_STATUS.md)。
 
-## 15. Remaining Work
+## 15. E — Future Development Roadmap
 
-### Product and research
+以下為計畫，不是本輪執行授權。
 
-- 完成canonical product、architecture、research、usability與verification documentation structure。
-- 正式納入可追溯的虛構家庭案例source。
-- 執行並審查moderated human usability research。
-- 將Competition source與formal artifacts同步至canonical產品敘事。
+| 階段 | 工作與完成標準 | 風險／驗證 | 回復策略 |
+| --- | --- | --- | --- |
+| Phase 1 — Product Boundary Freeze | 新決策、README、PLAN、Current Status、必要索引一致；本輪至此停止 | 歷史、021C、Migration、正式競賽檔案原樣保存；文件檢查 | 單獨回復本輪文件差異，保留原有未提交成果 |
+| Phase 2 — Dependency Isolation | 將 CareNeed／Care Structure 事實留在 Core，分離 scenario 型別、state、event、分析副作用與 adapter；Core 無 engine 依賴 | 關閉展示應用的 Core 回歸及 72 小時展示雙向驗收；授權／歷程不可受損 | 每切片保留可回復的介面與路由方案；不改歷史 Migration |
+| Phase 3 — Safe Removal／Retirement | 僅處理已證明無 Core／競賽／安全依賴的非核心歷史入口 | Auth、Supabase Client、資料／稽核存續及相關安全回歸；未證明者 BLOCKED | 先隔離／停用再移除；保留歷史與資料復原方式 |
+| Phase 4 — Documentation Alignment | 依實際完成切片更新現行文件；歷史以新紀錄宣告取代 | 文件與程式／驗證狀態一致；正式競賽檔案不改寫 | 回復當次現行文件，不覆寫歷史 |
+| Phase 5 — Regression Verification | Core、權限、責任、Auth、資料完整性及 72 小時展示均有相應證據 | Prototype、本機、Production 與 human evidence 分開報告 | 失敗切片回復或修復後重驗，未通過不進下一 gate |
+| Phase 6 — GitHub Synchronization | 人工確認具體 diff、保護清單及證據後，另行提出提交／同步方案 | 比對最新遠端及本機，避免混入 021C 或其他成果 | 保留獨立文件／實作提交與可回復 checkpoint；本輪不提交或同步 |
 
-### Prototype
+Production 實作及營運 readiness 依另外核准切片推進，不由上述產品分類或 Prototype PASS 自動推論。
 
-- 在不破壞Frozen Prototype的前提下，另行設計後續implementation slices。
-- 補足recurrence、applicability與部分Coverage語意時，先以source-faithful test cases證明必要性。
-- 保持Care Continuity reuse Collaboration Core的Action與authority語意。
+## 16. Documentation Authority and Definition of Done
 
-### Production
+- [Product Boundary Decision Record](docs/winwin/WINWIN_PRODUCT_BOUNDARY_DECISION_RECORD_2026-10-09.md)：現行產品邊界。
+- README：產品入口；PLAN：範圍與優先順序；Current Status：本輪狀態與歷史 checkpoint。
+- [Documentation index](docs/README.md)：現行及歷史入口。
 
-- 完成內容持久化設計與實作。
-- 完成Production RLS／RPC enforcement。
-- 完成真實multi-account E2E。
-- 完成正式migration／cutover review。
-- 建立可稽核的deployment、backup、recovery與operational verification。
-- 若導入外部AI，完成資料治理、供應商與安全review。
+2026-09-18 兩層產品範圍解讀已取代；原紀錄與 Frozen 文件原文保留，不搬動、不改寫。未衝突的 Core 授權及責任語意繼續有效。
 
-## 16. Competition Preparation
-
-- 使用canonical README、Plan與Current Status作為唯一產品敘事基準。
-- 明確呈現Layer 1產品核心與Layer 2 Care Continuity應用。
-- 不把虛構案例、工程tests或Prototype展示改寫成真實成效。
-- 更新Competition engineering evidence與current limitations。
-- 審查DOCX／PDF author metadata、個資與文件可編輯性。
-- 重新生成後逐頁QA並取得Human final approval。
-
-## 17. Repository Canonicalization
-
-### Root authority
-
-- `README.md`：對外專案入口。
-- `PLAN.md`：current WinWin Project Plan。
-- `docs/project-status/WINWIN_CURRENT_STATUS.md`：單一current snapshot。
-
-### Documentation migration
-
-- 建立`docs/product/`、`docs/usability/`與清楚的verification分類。
-- 將current product decisions與architecture移到canonical位置。
-- 將歷史資料標示為superseded或移至archive。
-- 保留migration與治理audit evidence，但不讓它們冒充current Plan。
-
-### Legacy review
-
-- 歷史「備份心」文件之後另行archive。
-- Legacy routes與Migrations 001–008必須先完成runtime dependency review，不能只因名稱較舊而刪除。
-- Repository與package名稱只在內容canonicalization完成後變更。
-
-## 18. Roadmap
-
-### Phase A — Root authority
-
-- 完成README、PLAN與Current Status。
-- Human review後建立獨立checkpoint。
-
-### Phase B — Canonical documentation
-
-- Product、Architecture、Research、Usability、Verification分類與索引。
-- 建立fictional scenario與human research evidence boundary。
-
-### Phase C — Legacy cleanup
-
-- Archive過時root documents與legacy research／specs。
-- Review並移除誤導性directory README。
-
-### Phase D — Competition synchronization
-
-- 更新source、generators、DOCX、PDF與metadata。
-- Human approval後決定正式artifact tracking方式。
-
-### Phase E — Code／schema legacy review
-
-- 建立legacy routes與migration dependency map。
-- 決定保留、隔離、遷移或移除策略。
-- 維持migration history與authority safety。
-
-### Phase F — Repository identity
-
-- 內容canonicalization完成後，評估將GitHub repository改名為`winwin-care-collaboration`。
-- 更新package、Supabase local project、deployment與external links。
-
-### Phase G — Production implementation
-
-- 依Human review逐slice實作persistence、authorization、RLS／RPC與E2E。
-- 通過security、backup／restore、deployment及operational gates後才可宣稱Production readiness。
-
-## 19. Definition of Done
-
-### Canonical repository
-
-- 老師或新協作者只讀README、PLAN與Current Status即可理解WinWin。
-- Root documents不再把歷史產品當成current authority。
-- Current product、research、usability與verification都有明確canonical入口。
-- Legacy內容有清楚archive／supersession標示。
-
-### Prototype
-
-- 使用虛構資料完成Layer 1核心流程與Layer 2中斷情境展示。
-- Assignment、Acceptance、Completion與Question Resolution語意不混淆。
-- Coverage結果能追溯到Occurrence與來源資料。
-- `UNKNOWN`、`UNCONFIRMED`與`UNCOVERED`不被誤報為`COVERED`。
-- Prototype限制與Production gaps清楚可見。
-
-### Validation
-
-- Automated tests、typecheck與build通過當次核准gate。
-- Human usability evidence只來自實際執行且經審查的研究。
-- Competition claims與Repository evidence一致。
-
-### Production
-
-- Persistence、authorization、RLS／RPC、multi-account E2E、deployment、backup與recovery均有可重跑證據。
-- 沒有第二套membership、Action lifecycle、Timeline或authority truth。
-- Production readiness必須經Human review明確核准，不能由Prototype或本機tests自動推論。
-
-## Legacy Boundary
-
-Repository仍含歷史「備份心」文件、routes、migrations與research assets。它們只保留歷史、regression或migration價值，不是current WinWin Plan。Care Continuity本身不是legacy；只有把它當成整個產品身份或建立平行authority的舊敘事與實作需要被archive、rewrite或遷移。
+Phase 1 完成標準：A–E 清楚、Core 不依賴分析引擎的目標明確、競賽承諾保留、未宣稱程式分離、原有未提交成果及禁止修改範圍均原樣保存。完成後停止，等待人工確認。

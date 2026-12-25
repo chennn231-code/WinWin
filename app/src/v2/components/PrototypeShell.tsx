@@ -23,6 +23,10 @@ export function PrototypeShell() {
   const demoActors = caseId ? demoActorPreviewMembers(state, caseId) : [];
 
   useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
     document.title = V2_DOCUMENT_TITLE;
     return () => {
       document.title = BASE_DOCUMENT_TITLE;
@@ -33,7 +37,8 @@ export function PrototypeShell() {
     <div className="v2-prototype">
       <a className="v2-skip-link" href="#v2-main">跳到主要內容</a>
       <header className="v2-topbar">
-        <Link className="v2-brand" to="/v2/prototype" aria-label="返回 WinWin v2 流程展示首頁"><img src={V2_PRODUCT_LOGO} alt={V2_PRODUCT_LOGO_ALT} width={V2_PRODUCT_LOGO_WIDTH} height={V2_PRODUCT_LOGO_HEIGHT} /></Link>
+        <Link className="v2-brand" to="/v2/prototype" aria-label="返回 WinWin 首頁"><img src={V2_PRODUCT_LOGO} alt={V2_PRODUCT_LOGO_ALT} width={V2_PRODUCT_LOGO_WIDTH} height={V2_PRODUCT_LOGO_HEIGHT} /></Link>
+        <Link className="text-button" to="/v2/prototype/workspace">我的個案</Link>
         {showAccountSummary && <Link className="v2-account-summary" to="/v2/prototype/profile/identities"><span>主要身分</span><strong>{primaryIdentity ? IDENTITY_TYPE_LABELS[primaryIdentity.identityType] : '尚未登錄'}</strong><small>{primaryIdentity ? VERIFICATION_STATUS_LABELS[primaryIdentity.verificationStatus] : '前往體驗註冊'}</small></Link>}
       </header>
       <div className="v2-prototype-notice" role="note"><strong>{V2_PROTOTYPE_NOTICE}</strong><small>本 Prototype 不代表正式身分、個案關係或權限驗證</small></div>
@@ -50,9 +55,9 @@ export function PrototypeShell() {
       </section><nav className="v2-case-nav" aria-label="展示個案導覽">
         <NavLink to={`/v2/prototype/cases/${caseId}`} end>個案首頁</NavLink>
         <NavLink to={`/v2/prototype/cases/${caseId}/timeline`}>照顧動態</NavLink>
-        <NavLink to={`/v2/prototype/cases/${caseId}/actions`}>處理事項</NavLink>
+        <NavLink to={`/v2/prototype/cases/${caseId}/actions`}>協助進度</NavLink>
         <NavLink to={`/v2/prototype/cases/${caseId}/circle`}>照顧圈</NavLink>
-        <NavLink to={`/v2/prototype/cases/${caseId}/care-structure`}>照顧結構</NavLink>
+        <NavLink to={`/v2/prototype/cases/${caseId}/care-structure`}>平常照顧安排</NavLink>
         <NavLink to={`/v2/prototype/cases/${caseId}/records`}>專業紀錄</NavLink>
       </nav><p className="v2-case-nav-hint" aria-hidden="true">左右滑動查看更多個案功能</p></>}
       <main id="v2-main" className="v2-main"><Outlet /></main>

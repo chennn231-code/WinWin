@@ -2,14 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { deriveCareBackupPlan } from '../src/v2/scenario/backupPlan';
 import { analyzeScenarioTimeline } from '../src/v2/scenario/occurrenceEngine';
 import { caseActivityForCurrentActor } from '../src/v2/state/caseCollaborationSelectors';
-import {
-  createInitialPrototypeState,
-  createScenarioBackupAction,
-  recordCareContinuityAnalysis,
-  saveCareInterruptionScenario,
-  selectDemoActor,
-  transitionAction
-} from '../src/v2/state/prototypeState';
+import { createInitialPrototypeState, selectDemoActor } from '../src/v2/state/prototypeState';
+import { createScenarioBackupAction, recordCareContinuityAnalysis, saveCareInterruptionScenario, transitionCompetitionAction as transitionAction } from '../src/v2/scenario/applicationState';
 
 function createScenario() {
   return saveCareInterruptionScenario(createInitialPrototypeState(), {
@@ -84,7 +78,7 @@ describe('Prototype Care Continuity event traceability', () => {
     expect(accepted.actionStatusHistory.at(-1)?.toStatus).toBe('ACCEPTED');
   });
 
-  it('projects scenario, analysis, existing action lifecycle, and re-analysis chronologically', () => {
+  it('projects authorized Action lifecycle chronologically but retains unverifiable analysis only in state', () => {
     const analyzed = recordCareContinuityAnalysis(createScenario(), 'care-interruption-1');
     const actionId = 'backup-timeline-daily-toileting';
     const asAssignee = selectDemoActor(analyzed, 'demo-case', {
@@ -96,13 +90,9 @@ describe('Prototype Care Continuity event traceability', () => {
     for (let index = 1; index < items.length; index += 1) {
       expect(items[index - 1].demoSequence).toBeGreaterThan(items[index].demoSequence);
     }
-    expect(items.filter((item) => item.sourceType === 'CARE_CONTINUITY_EVENT').map((item) => item.summary)).toEqual(
-      expect.arrayContaining([
-        expect.stringContaining('已建立照顧中斷情境'),
-        expect.stringContaining('已完成照顧覆蓋分析'),
-        expect.stringContaining('已重新分析照顧覆蓋狀態')
-      ])
-    );
+    expect(items.filter(item => item.sourceType === 'CARE_CONTINUITY_EVENT')).toEqual([]);
+    expect(accepted.careContinuityEvents.some(event => event.type === 'COVERAGE_ANALYZED')).toBe(true);
+    expect(accepted.careContinuityEvents.some(event => event.type === 'REANALYSIS_PERFORMED')).toBe(true);
   });
 
   it('does not use event history as the current Care Gap or backup-plan authority', () => {

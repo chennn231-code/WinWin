@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { createInitialPrototypeState, createScenarioBackupAction, saveCareInterruptionScenario, selectDemoActor, transitionAction } from '../src/v2/state/prototypeState';
+import { createInitialPrototypeState, selectDemoActor } from '../src/v2/state/prototypeState';
+import { createScenarioBackupAction, saveCareInterruptionScenario, transitionCompetitionAction as transitionAction } from '../src/v2/scenario/applicationState';
 import { addPrototypeCareNeed, careNeedSourceActions } from '../src/v2/scenario/careNeedModel';
 import { deriveCareStructure } from '../src/v2/scenario/careStructure';
 import { deriveCareBackupPlan } from '../src/v2/scenario/backupPlan';

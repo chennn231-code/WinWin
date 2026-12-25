@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -31,6 +31,13 @@ import { canCreateProfessionalRecord } from '../src/v2/state/professionalRecordS
 import { PrototypeProvider } from '../src/v2/state/PrototypeProvider';
 import { PrototypeCaseAccessGuard } from '../src/v2/components/PrototypeCaseAccessGuard';
 import { PrototypeInvitationVerificationPage } from '../src/v2/pages/PrototypeInvitationVerificationPage';
+
+// Historical invitation workflow regression: all authorization uses the same
+// explicit pre-expiry clock. Production fixtures and expiry dates stay untouched.
+vi.mock('../src/v2/data/demoClock', async (importOriginal) => ({
+  ...await importOriginal<typeof import('../src/v2/data/demoClock')>(),
+  demoAuthorizationNow: () => new Date('2026-08-25T12:00:00+08:00')
+}));
 
 function acceptVerifiedProfessionalInvitation() {
   let state = createInitialPrototypeState();
@@ -125,7 +132,8 @@ describe('v2 invitation and multi-case workspace prototype', () => {
     const next = acceptPrototypeInvitation(future, 'invite-family-ready');
     expect(next.memberships.find((item) => item.caseId === 'harbor-case')?.status).toBe('WAITING_START');
     expect(visibleWorkspaceCases(next).map((item) => item.id)).not.toContain('harbor-case');
-    expect(waitingStartWorkspaceCases(next).map((item) => item.id)).toContain('harbor-case');
+    expect(waitingStartWorkspaceCases(next)).toEqual([]);
+    expect(next.workspaceCases.find((item) => item.id === 'harbor-case')?.accessStatus).toBe('WAITING_START');
   });
 
   it('does not grant a professional recipient a family or manager path', () => {

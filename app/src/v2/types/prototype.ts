@@ -1,8 +1,9 @@
+import type { DemoRole, SharingScope, PrototypeResponsibilityKind, PrototypeDaypart, PrototypeTimeFlexibility, PrototypeRecurrence, PrototypeTemporalPattern, PrototypeCareNeed, PrototypeCareActivityCategory, PrototypeCareTime, CareCircleMember } from '../core/facts';
+export type { DemoRole, SharingScope, PrototypeResponsibilityKind, PrototypeDaypart, PrototypeTimeFlexibility, PrototypeRecurrence, PrototypeTemporalPattern, PrototypeCareNeed, PrototypeCareActivityCategory, PrototypeCareTime, CareCircleMember } from '../core/facts';
 import type { CaseParticipantRef } from '../authorization/domainAuthorizationContract';
 import type { CareInterruptionScenario } from '../scenario/model';
 import type { CoverageStatus } from '../scenario/model';
 
-export type DemoRole = 'FAMILY' | 'DAY_CARE' | 'NURSE';
 export type PrimaryIdentityType = 'SELF' | 'FAMILY' | 'PROFESSIONAL';
 export type VerificationStatus = 'DECLARED' | 'PENDING_VERIFICATION' | 'VERIFIED' | 'REJECTED' | 'EXPIRED';
 export type ProfessionalType =
@@ -18,41 +19,6 @@ export type ProfessionalType =
   | 'SOCIAL_WORKER';
 export type IdentityRegistrationMode = 'PRIMARY' | 'SECONDARY';
 export type UpdateKind = 'OBSERVATION' | 'ARRANGEMENT' | 'QUESTION' | 'ANSWER' | 'ACTION_EVENT';
-export type SharingScope = 'AUTHOR_ONLY' | 'SHARED_CARE' | 'FAMILY_ONLY' | 'DIRECT_PARTICIPANTS';
-export type PrototypeResponsibilityKind = 'COORDINATION' | 'CARE_EXECUTION';
-export type PrototypeDaypart = 'MORNING' | 'NOON' | 'AFTERNOON' | 'EVENING' | 'NIGHT';
-export type PrototypeTimeFlexibility = 'FIXED' | 'FLEXIBLE' | 'AS_NEEDED';
-export type PrototypeRecurrence = 'ONE_TIME' | 'DAILY';
-export interface PrototypeTemporalPattern {
-  recurrence: PrototypeRecurrence;
-  /** Required for deterministically placed ONE_TIME occurrences. */
-  date?: string;
-}
-export interface PrototypeCareNeed {
-  id: string;
-  caseId: string;
-  title: string;
-  activityCategory: PrototypeCareActivityCategory;
-  careTime: PrototypeCareTime;
-  temporalPattern: PrototypeTemporalPattern;
-  currentResponsibilityKind: PrototypeResponsibilityKind;
-  currentResponsibleMemberId: string | null;
-  coverageInformationComplete: boolean;
-  sourceLabel: string;
-  sharingScope: SharingScope;
-  participantRefs?: CaseParticipantRef[];
-  /** Temporary bridge to the Phase 1/2 Action fixture carrying the normal arrangement. */
-  legacySourceActionId?: string;
-}
-export type PrototypeCareActivityCategory =
-  | 'DAILY_CARE' | 'MEALS' | 'MEDICATION_SUPPORT' | 'HOUSEWORK' | 'COMPANIONSHIP'
-  | 'OUTING_TRANSPORT' | 'MEDICAL_VISIT' | 'COORDINATION' | 'AD_HOC_SUPPORT';
-export interface PrototypeCareTime {
-  daypart: PrototypeDaypart;
-  flexibility?: PrototypeTimeFlexibility;
-  exactTime?: string;
-  timeWindow?: { start: string; end: string };
-}
 export type ActionStatus =
   | 'PENDING_ACCEPTANCE'
   | 'ACCEPTED'
@@ -116,6 +82,8 @@ export interface PrototypeAction {
   /** Demo projection derived from responsibilityCycles; never an authoritative pointer. */
   status: ActionStatus;
   linkedQuestionId: string;
+  /** Explicit source for newly recorded Prototype Actions; never inferred or backfilled. */
+  sourceTimelineEntryId?: string;
   completionNote?: string;
 }
 
@@ -129,22 +97,6 @@ export interface PrototypeQuestion {
   /** Display-only author label. */
   askedBy: string;
   answer?: string;
-}
-
-export interface CareCircleMember {
-  id: string;
-  caseId: string;
-  name: string;
-  role: DemoRole;
-  participant: CaseParticipantRef;
-  relationship: string;
-  purpose: string;
-  scopeSummary: string;
-  validFrom: string;
-  validUntil: string | null;
-  status: 'ACTIVE' | 'EXPIRING';
-  careStructureRole?: 'PRIMARY_CAREGIVER' | 'FAMILY_PARTICIPANT' | 'PROFESSIONAL_PARTICIPANT';
-  formalServiceLabel?: string;
 }
 
 export interface NewUpdateInput {

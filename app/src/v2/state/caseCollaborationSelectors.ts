@@ -12,7 +12,7 @@ import type {
   TimelineEntry
 } from '../types/prototype';
 import type { CaseParticipantRef } from '../authorization/domainAuthorizationContract';
-import { currentActorGrantPaths, demoActivityBoundary, deriveCurrentPrototypeResponsibilityCycle, resolveCurrentDemoActor } from './prototypeState';
+import { currentActorGrantPaths, demoActivityBoundary, deriveCurrentPrototypeResponsibilityCycle, resolveCurrentDemoActor, prototypePathCanViewScope, prototypeActorCanViewAction, prototypeActorCanViewActionHistory, prototypeActorCanViewQuestion, prototypeUpdateInvitationAllowed, prototypeBackupInvitationAllowed } from './prototypeState';
 import { ACTION_STATUS_LABELS } from '../data/mockData';
 import { RESPONSIBILITY_KIND_LABELS } from '../data/actionPresentation';
 
@@ -21,10 +21,6 @@ const relationshipLabels: Record<DemoRole, string> = {
   DAY_CARE: '日照服務人員（虛構）',
   NURSE: '日照護理服務人員（虛構）'
 };
-
-function coverageSummary(counts: { COVERED: number; UNCONFIRMED: number; UNCOVERED: number; UNKNOWN: number }) {
-  return `已有確認安排 ${counts.COVERED}、尚待確認 ${counts.UNCONFIRMED}、目前沒有替代安排 ${counts.UNCOVERED}、資訊不足 ${counts.UNKNOWN}`;
-}
 
 export function currentCaseActorContext(state: PrototypeState, caseId: string) {
   const paths = currentActorGrantPaths(state, caseId);
@@ -60,17 +56,7 @@ export function currentActorCanViewScope(
   author?: CaseParticipantRef,
   participants: CaseParticipantRef[] = []
 ) {
-  return pathsForScope(state, caseId, scope).some(({ identity, membership, grant }) => {
-    const actor = { identityId: identity.id, membershipId: membership.id };
-    if (scope === 'AUTHOR_ONLY') {
-      return Boolean(author && sameParticipant(actor, author));
-    }
-    if (scope === 'FAMILY_ONLY') return membership.relationship === 'FAMILY_MEMBER';
-    if (scope === 'DIRECT_PARTICIPANTS') {
-      return Boolean(author && sameParticipant(actor, author)) || participants.some((participant) => sameParticipant(actor, participant));
-    }
-    return true;
-  });
+  return pathsForScope(state, caseId, scope).some(path => prototypePathCanViewScope(path, scope, author, participants));
 }
 
 export function currentActorCanViewTimelineEntry(state: PrototypeState, entry: TimelineEntry) {
@@ -81,16 +67,8 @@ export function visibleTimelineForCurrentActor(state: PrototypeState, caseId: st
   return state.timeline.filter((entry) => entry.caseId === caseId && currentActorCanViewTimelineEntry(state, entry));
 }
 
-function questionSource(state: PrototypeState, question: PrototypeQuestion) {
-  return exactlyOneOrNull(
-    state.timeline.filter((entry) => entry.id === question.sourceTimelineEntryId && entry.caseId === question.caseId),
-    'MULTIPLE_EXACT_QUESTION_SOURCES'
-  );
-}
-
 export function currentActorCanViewQuestion(state: PrototypeState, question: PrototypeQuestion) {
-  const source = questionSource(state, question);
-  return Boolean(source && currentActorCanViewTimelineEntry(state, source));
+  return prototypeActorCanViewQuestion(state, question);
 }
 
 export function visibleQuestionsForCurrentActor(state: PrototypeState, caseId: string) {
@@ -98,20 +76,7 @@ export function visibleQuestionsForCurrentActor(state: PrototypeState, caseId: s
 }
 
 export function currentActorCanViewAction(state: PrototypeState, action: PrototypeAction) {
-  const paths = currentActorGrantPaths(state, action.caseId).filter(({ grant }) =>
-    grant.targetScopes.includes('RECORD') && grant.capabilities.includes('RECORD_VIEW'));
-  if (paths.length === 0) return false;
-  const linkedQuestion = exactlyOneOrNull(
-    state.questions.filter((question) => question.id === action.linkedQuestionId && question.caseId === action.caseId),
-    'MULTIPLE_EXACT_LINKED_QUESTIONS'
-  );
-  if (linkedQuestion && !currentActorCanViewQuestion(state, linkedQuestion)) return false;
-  const responsibility = deriveCurrentPrototypeResponsibilityCycle(state, action.id);
-  return paths.some(({ identity, membership }) =>
-    sameParticipant(action.creator, { identityId: identity.id, membershipId: membership.id })
-    ||
-    Boolean(responsibility && sameParticipant(responsibility.assignee, { identityId: identity.id, membershipId: membership.id }))
-    || Boolean(linkedQuestion && currentActorCanViewQuestion(state, linkedQuestion)));
+  return prototypeActorCanViewAction(state, action);
 }
 
 export function visibleActionsForCurrentActor(state: PrototypeState, caseId: string) {
@@ -178,10 +143,27 @@ export function allowedUpdateScopes(state: PrototypeState, caseId: string) {
   return Array.from(new Set(updateGrantPaths(state, caseId).flatMap(({ grant }) => grant.sharingScopes)));
 }
 
-export function allowedUpdateAssignees(state: PrototypeState, caseId: string) {
+export function allowedUpdateAssignees(state: PrototypeState, caseId: string, sharingScope?: SharingScope) {
+  const paths = updateGrantPaths(state, caseId);
+  if (paths.length !== 1) return [];
+  const path = paths[0];
+  const scope = sharingScope ?? path.grant.sharingScopes[0];
+  if (!scope) return [];
   return state.members
-    .filter((member) => member.caseId === caseId && member.status === 'ACTIVE')
+    .filter(member => member.caseId === caseId && prototypeUpdateInvitationAllowed(state, {
+      caseId, actor: { identityId: path.identity.id, membershipId: path.membership.id }, purpose: path.grant.purpose,
+      sharingScope: scope, needsAction: true, assignee: member.participant
+    }))
     .map((member) => ({ participant: member.participant, displayRole: member.role, displayName: member.name }));
+}
+
+/** Names still use the existing circle projection; eligibility is source-specific. */
+export function allowedBackupAssignees(state: PrototypeState, caseId: string, sourceId: string) {
+  const actor = resolveCurrentDemoActor(state, caseId);
+  if (!actor) return [];
+  const visibleIds = new Set(visibleCareCircleForCurrentActor(state, caseId).map(member => member.id));
+  return state.members.filter(member => member.caseId === caseId && visibleIds.has(member.id)
+    && prototypeBackupInvitationAllowed(state, { caseId, sourceId, actor, assignee: member.participant }));
 }
 
 export function canSubmitCareUpdate(state: PrototypeState, input: {
@@ -196,42 +178,23 @@ export function canSubmitCareUpdate(state: PrototypeState, input: {
     && grant.purpose === input.purpose
     && grant.sharingScopes.includes(input.sharingScope));
   if (!pathAllowed) return false;
-  return !input.assignee || allowedUpdateAssignees(state, input.caseId).some(({ participant }) => sameParticipant(participant, input.assignee!));
+  return !input.assignee || prototypeUpdateInvitationAllowed(state, { ...input, needsAction: true });
 }
 
 export function caseActivityResponseForCurrentActor(state: PrototypeState, caseId: string): CaseActivityResponse {
-  const careContinuityActivities: CaseActivityItem[] = state.careContinuityEvents
-    .filter((event) => event.caseId === caseId && event.actor && event.actorDisplayRole)
-    .map((event) => {
-      const scenario = state.careInterruptionScenarios.find((item) => item.id === event.scenarioId);
-      const unavailableMember = scenario && state.members.find((item) => item.id === scenario.unavailableMemberId);
-      const summary = event.type === 'SCENARIO_CREATED'
-        ? `已建立照顧中斷情境：${unavailableMember?.name ?? '所選成員'}暫時無法提供照顧`
-        : event.type === 'COVERAGE_ANALYZED' && event.counts
-          ? `已完成照顧覆蓋分析：共 ${event.occurrenceCount ?? 0} 個照顧事項；${coverageSummary(event.counts)}`
-          : event.type === 'BACKUP_PLAN_DERIVED'
-            ? `已依目前分析產生中斷情境備援整理：${event.gapCount ?? 0} 個項目仍需確認或安排`
-            : event.type === 'REANALYSIS_PERFORMED' && event.afterCounts
-              ? `已重新分析照顧覆蓋狀態：${event.beforeCounts ? `${coverageSummary(event.beforeCounts)} → ` : ''}${coverageSummary(event.afterCounts)}`
-              : '照顧連續性分析紀錄已更新';
-      return {
-        id: `activity-care-continuity-${event.id}`, caseId, sourceType: 'CARE_CONTINUITY_EVENT',
-        sourceId: event.id, actor: event.actor!, actorDisplayRole: event.actorDisplayRole!,
-        actorLabel: event.actorDisplayRole === 'FAMILY' ? '家屬' : event.actorDisplayRole === 'NURSE' ? '護理人員' : '日照人員',
-        displayTimestamp: event.occurredAt, demoSequence: event.activitySequence,
-        boundary: demoActivityBoundary(caseId, event.activitySequence), summary,
-        sharingScope: 'SHARED_CARE', participantRefs: event.actor ? [event.actor] : [],
-        participantDisplayRoles: event.actorDisplayRole ? [event.actorDisplayRole] : [],
-        sourceLabel: 'Prototype 照顧連續性決策支援歷程',
-        linkedActionId: event.triggerActionId
-      };
-    });
+  // Retain raw careContinuityEvents in state, but project none of their payload
+  // or metadata. This model has no exact historical source set/read contract,
+  // including for scenario-creation metadata. Current sources, actor, scenarioId
+  // and triggerActionId cannot prove historical visibility or replace snapshots.
   const timelineActivities: CaseActivityItem[] = state.timeline
     .filter((entry) => entry.caseId === caseId)
     .map((entry) => {
-      const linkedQuestion = exactlyOneOrNull(state.questions.filter((question) => question.sourceTimelineEntryId === entry.id && question.caseId === caseId), 'MULTIPLE_EXACT_LINKED_QUESTIONS');
+      const readableQuestions = state.questions.filter(question => question.sourceTimelineEntryId === entry.id
+        && question.caseId === caseId && currentActorCanViewQuestion(state, question));
+      const linkedQuestion = readableQuestions.length === 1 ? readableQuestions[0] : null;
       const linkedAction = linkedQuestion
-        ? exactlyOneOrNull(state.actions.filter((action) => action.linkedQuestionId === linkedQuestion.id && action.caseId === caseId), 'MULTIPLE_EXACT_LINKED_ACTIONS')
+        ? exactlyOneOrNull(state.actions.filter((action) => action.linkedQuestionId === linkedQuestion.id
+          && action.caseId === caseId && currentActorCanViewAction(state, action)), 'MULTIPLE_EXACT_LINKED_ACTIONS')
         : null;
       return {
       id: `activity-timeline-${entry.id}`,
@@ -275,7 +238,7 @@ export function caseActivityResponseForCurrentActor(state: PrototypeState, caseI
       sourceLabel: `專業照顧紀錄版本 ${record.versionNumber}`
     }));
   const actionActivities: CaseActivityItem[] = state.actionStatusHistory
-    .filter((history) => history.caseId === caseId)
+    .filter(history => history.caseId === caseId && prototypeActorCanViewActionHistory(state, 'STATUS', history.id))
     .map((history) => {
       const action = exactlyOneOrNull(state.actions.filter((candidate) => candidate.id === history.actionId), 'MULTIPLE_EXACT_ACTIONS');
       const linkedQuestion = action
@@ -305,7 +268,7 @@ export function caseActivityResponseForCurrentActor(state: PrototypeState, caseI
       linkedActionStatus: action?.status
     }); });
   const reassignmentActivities: CaseActivityItem[] = state.responsibilityHistory
-    .filter((history) => history.caseId === caseId)
+    .filter(history => history.caseId === caseId && prototypeActorCanViewActionHistory(state, 'RESPONSIBILITY', history.id))
     .map((history) => {
       const action = exactlyOneOrNull(state.actions.filter((candidate) => candidate.id === history.actionId), 'MULTIPLE_EXACT_ACTIONS');
       const linkedQuestion = action
@@ -332,8 +295,10 @@ export function caseActivityResponseForCurrentActor(state: PrototypeState, caseI
       linkedActionId: history.actionId,
       linkedActionStatus: action?.status
     }); });
-  const items = [...timelineActivities, ...recordActivities, ...actionActivities, ...reassignmentActivities, ...careContinuityActivities]
-    .filter((activity) => currentActorCanViewScope(state, activity.caseId, activity.sharingScope, activity.actor, activity.participantRefs))
+  const items = [...timelineActivities, ...recordActivities, ...actionActivities, ...reassignmentActivities]
+    // Action history was authorized before projecting any metadata. It must not
+    // be filtered again by current-operation participation after completion.
+    .filter(activity => currentActorCanViewScope(state, activity.caseId, activity.sharingScope, activity.actor, activity.participantRefs))
     .sort((a, b) => b.demoSequence - a.demoSequence);
   const actor = resolveCurrentDemoActor(state, caseId);
   const storedCursorMatches = actor
@@ -345,7 +310,11 @@ export function caseActivityResponseForCurrentActor(state: PrototypeState, caseI
     source: 'DEMO_NON_AUTHORITATIVE',
     items,
     latestBoundary: items[0]?.boundary ?? null,
-    storedCursorBoundary: storedCursor?.boundary ?? null
+    // A formerly visible event may now be hidden. Keep the stored cursor intact,
+    // but do not return its opaque marker unless it belongs to a visible item.
+    storedCursorBoundary: storedCursor && items.some(item => item.boundary.source === storedCursor.boundary.source
+      && item.boundary.caseId === storedCursor.boundary.caseId && item.boundary.value === storedCursor.boundary.value)
+      ? storedCursor.boundary : null
   };
 }
 

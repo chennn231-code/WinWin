@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+export SLICE1C_VERIFY=true SLICE1D_VERIFY=true
+exec bash "$(dirname "${BASH_SOURCE[0]}")/verify-winwin-slice-1b-local.sh"

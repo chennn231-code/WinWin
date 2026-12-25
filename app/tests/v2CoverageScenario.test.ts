@@ -4,7 +4,8 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { PrototypeCoverageScenarioPage } from '../src/v2/pages/PrototypeCoverageScenarioPage';
 import { PrototypeProvider } from '../src/v2/state/PrototypeProvider';
-import { createInitialPrototypeState, createScenarioBackupAction, saveCareInterruptionScenario, selectDemoActor, transitionAction } from '../src/v2/state/prototypeState';
+import { createInitialPrototypeState, selectDemoActor } from '../src/v2/state/prototypeState';
+import { createScenarioBackupAction, saveCareInterruptionScenario, transitionCompetitionAction as transitionAction } from '../src/v2/scenario/applicationState';
 import { analyzeScenarioCoverage } from '../src/v2/scenario/coverageEngine';
 import type { CareInterruptionScenario } from '../src/v2/scenario/model';
 import { COVERAGE_REASON_EXPLANATIONS, LONG_TERM_BOUNDARY, SCENARIO_DURATION_LABELS } from '../src/v2/scenario/presentation';
@@ -140,8 +141,8 @@ describe('deterministic care interruption coverage', () => {
     const html = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/v2/prototype/cases/demo-case/coverage-scenario'] },
       createElement(PrototypeProvider, null, createElement(PrototypeCoverageScenarioPage))));
     expect(html).toContain('如果明天我不能照顧呢？');
-    expect(html).toContain('72 小時');
-    expect(html).toContain('長期無法照顧');
+    expect(html).toContain('步驟 1');
+    expect(html).toContain('選擇暫時無法照顧的人');
     expect(html).toContain('不是風險分數、臨床判定或服務保證');
   });
 

@@ -677,3 +677,92 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .v2-card, .v2-action-card { border-radius: 1.05rem; padding: 1rem; }
   .v2-demo-role button { padding-inline: 0.4rem; }
 }
+
+/* Task entries stay compact without changing existing registration/demo cards. */
+.v2-task-section { margin-bottom: 1.5rem; }
+.v2-task-grid .v2-card { min-height: 0; gap: 0.65rem; }
+.v2-task-grid .v2-card h3, .v2-task-grid .v2-card p { margin: 0; }
+.v2-task-grid .v2-card p { flex: none; }
+.v2-task-grid .primary-button { margin-top: auto; }
+.v2-competition-entry { margin-bottom: 1.5rem; }
+
+.v2-welcome { margin-bottom: 1.75rem; max-width: 48rem; }
+.v2-welcome h2 { font-size: clamp(1.6rem, 4vw, 2.35rem); line-height: 1.3; }
+.v2-welcome-copy { max-width: 36rem; font-size: 1.1rem; }
+.v2-welcome-details { margin-top: 1.25rem; line-height: 1.7; }
+.v2-welcome-details summary { cursor: pointer; padding: 0.65rem 0; font-weight: 700; color: var(--mist-700); }
+.v2-welcome-details ul { padding-left: 1.3rem; }
+.v2-welcome :is(button, summary):focus-visible { outline: 3px solid var(--mist-700); outline-offset: 4px; }
+@media (max-width: 640px) {
+  .v2-welcome .v2-form-actions { flex-direction: column; }
+  .v2-welcome .v2-form-actions > button { width: 100%; }
+}
+
+/* Guided competition scenario: scoped presentation, no changes to Core task layout. */
+.v2-scenario-steps { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; padding: 0; margin: 0 0 1rem; }
+.v2-scenario-steps li { display: flex; align-items: center; gap: 0.5rem; color: var(--muted); }
+.v2-scenario-steps li span { border: 1px solid currentColor; border-radius: 50%; width: 1.8rem; height: 1.8rem; display: grid; place-items: center; }
+.v2-scenario-steps li[aria-current="step"] { color: var(--mist-700); font-weight: 700; }
+.v2-scenario-options, .v2-scenario-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.85rem; }
+.v2-scenario-option { display: flex; flex-direction: column; gap: 0.4rem; text-align: left; padding: 1.1rem; border: 2px solid var(--mist-300); border-radius: 1rem; background: var(--cream-50); color: var(--ink); }
+.v2-scenario-option[aria-pressed="true"] { border-color: var(--mist-700); background: var(--mist-100); }
+.v2-scenario-option:focus-visible { outline: 3px solid var(--mist-700); outline-offset: 3px; }
+.v2-scenario-status { padding: 1rem; border: 1px solid var(--mist-300); border-left: 5px solid #657080; border-radius: 0.75rem; display: flex; flex-direction: column; gap: 0.65rem; }
+.v2-scenario-status strong { font-size: 1.8rem; }
+.v2-scenario-status.covered, .v2-scenario-result.covered { border-left: 5px solid #447d67; }
+.v2-scenario-status.unconfirmed, .v2-scenario-result.unconfirmed { border-left: 5px solid #af7c2c; }
+.v2-scenario-status.uncovered, .v2-scenario-result.uncovered { border-left: 5px solid #aa5751; }
+.v2-scenario-status.unknown, .v2-scenario-result.unknown { border-left: 5px solid #657080; }
+.v2-scenario-page details summary { cursor: pointer; padding: 0.5rem 0; }
+.v2-backup-invitation { scroll-margin-top: 6rem; }
+@media (max-width: 640px) {
+  .v2-scenario-steps { gap: 0.6rem; font-size: 0.85rem; }
+  .v2-scenario-options, .v2-scenario-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v2-scenario-option { padding: 0.85rem; }
+  .v2-scenario-page .v2-card-heading { flex-wrap: wrap; }
+}
+
+/* S2 quick recording: scopes stay visible; only supporting details collapse. */
+.v2-quick-update h2, .v2-quick-review p, .v2-quick-source p { margin: 0; }
+.v2-quick-help { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+.v2-quick-source { display: grid; gap: 0.65rem; }
+.v2-quick-source-options { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.v2-quick-source-options button[aria-pressed="true"] { background: var(--mist-100); border-color: var(--mist-600); }
+.v2-quick-details { border: 1px solid #c8d4d6; border-radius: 0.9rem; padding: 0.9rem; }
+.v2-quick-details summary { cursor: pointer; font-weight: 700; line-height: 1.6; }
+.v2-quick-details[open] > summary { margin-bottom: 1rem; }
+.v2-quick-details > .v2-card { margin-top: 1rem; }
+.v2-quick-review { display: grid; gap: 0.65rem; padding: 1rem; background: var(--mist-100); border-radius: 0.9rem; }
+.v2-quick-invitation > h2, .v2-quick-invitation > .v2-quick-details { grid-column: 1 / -1; }
+.v2-quick-update [aria-invalid="true"] { border-color: var(--danger); }
+.v2-quick-update .form-message.error { display: block; }
+@media (max-width: 640px) {
+  .v2-quick-source-options { display: grid; grid-template-columns: 1fr; }
+  .v2-quick-source-options button { width: 100%; }
+  .v2-quick-update .v2-form-actions { flex-wrap: wrap; }
+}
+
+/* Product introduction on the WinWin prototype homepage. */
+.v2-home-section-nav { display: flex; flex-wrap: wrap; gap: .65rem; margin: 1.5rem 0 2rem; }
+.v2-home-section-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: .6rem .9rem; border: 1px solid rgba(88,118,134,.25); border-radius: 999px; color: var(--mist-700); background: #fffdf8; text-decoration: none; font-weight: 700; }
+.v2-home-section-nav a:hover { background: var(--mist-100); }
+.v2-home-section-nav a:focus-visible { outline: 3px solid var(--mist-700); outline-offset: 3px; }
+.v2-home-section { margin-top: 3rem; scroll-margin-top: 6rem; }
+.v2-home-section > h2 { margin: .4rem 0 1rem; font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.4; }
+.v2-home-section p, .v2-home-section dd { line-height: 1.8; color: var(--muted); }
+.v2-home-feature-grid, .v2-home-comparison-grid, .v2-home-strength-grid { display: grid; gap: 1rem; }
+.v2-home-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.v2-home-comparison-grid, .v2-home-strength-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.v2-home-section h3 { margin: 0 0 .65rem; font-size: 1.15rem; line-height: 1.5; }
+.v2-home-section .v2-card p { margin-bottom: 0; }
+.v2-home-comparison { padding: clamp(1rem, 3vw, 2rem); border-radius: 1.5rem; background: var(--mist-100); }
+.v2-home-comparison dl { margin-bottom: 0; }
+.v2-home-comparison dt { margin-top: 1rem; font-weight: 750; color: var(--mist-700); }
+.v2-home-comparison dd { margin: .35rem 0 0; }
+.v2-home-example { margin-bottom: 0; }
+.v2-home-strength-grid article { padding: 1.25rem 0; border-top: 2px solid rgba(88,118,134,.3); }
+.v2-home-strength-grid article > span { display: block; color: var(--mist-700); font-weight: 750; margin-bottom: .8rem; }
+@media (max-width: 700px) {
+  .v2-home-feature-grid, .v2-home-comparison-grid, .v2-home-strength-grid { grid-template-columns: minmax(0, 1fr); }
+  .v2-home-section { margin-top: 2rem; }
+}

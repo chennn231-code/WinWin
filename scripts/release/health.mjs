@@ -1,0 +1,7 @@
+import {writeFileSync,mkdirSync} from 'node:fs';
+import {join} from 'node:path';
+import {localConnection,root,sql} from '../../app/integration/releaseEnvironment.mjs';
+const c=localConnection();const checks=[];
+for(const [service,url,options] of [['auth',c.url+'/auth/v1/health',{headers:{apikey:c.key}}],['database-api',c.url+'/rest/v1/rpc/winwin_health',{method:'POST',headers:{apikey:c.key,'Content-Type':'application/json'},body:'{}'}],['smtp-capture',c.mail+'/api/v1/info',{}]]){const start=Date.now();try{const r=await fetch(url,{...options,signal:AbortSignal.timeout(5000)});checks.push({service,status:r.ok?'UP':'DOWN',httpStatus:r.status,latencyMs:Date.now()-start});}catch{checks.push({service,status:'DOWN',latencyMs:Date.now()-start});}}
+let errorCounts=[];try{errorCounts=JSON.parse(sql("SELECT coalesce(json_agg(x),'[]') FROM (SELECT area,code,count(*) AS count FROM winwin_private.client_error_events WHERE occurred_at>clock_timestamp()-interval '24 hours' GROUP BY area,code ORDER BY area,code) x;").trim());}catch{checks.push({service:'error-tracking',status:'DOWN'});}
+const result={at:new Date().toISOString(),checks,errorCounts};console.log(JSON.stringify(result,null,2));const evidence=process.env.WINWIN_RELEASE_EVIDENCE||join(root,'docs/reports/release-readiness-20261208');mkdirSync(evidence,{recursive:true});writeFileSync(join(evidence,'health.json'),JSON.stringify(result,null,2));if(checks.some(c=>c.status==='DOWN'))process.exitCode=1;

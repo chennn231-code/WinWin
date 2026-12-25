@@ -1,3 +1,4 @@
+import { demoAuthorizationNow } from '../data/demoClock';
 import { currentActorGrantPaths, nextDemoActivitySequence, sameParticipant, type DemoOperationAvailability } from './prototypeState';
 import type {
   InvitationEffectiveStatus,
@@ -10,7 +11,8 @@ import type {
   WorkspaceCaseAccessStatus
 } from '../types/prototype';
 
-export const PROTOTYPE_CLOCK = new Date('2026-08-25T12:00:00+08:00');
+// Compatibility export only; authorization defaults always use a fresh clock value.
+export const PROTOTYPE_CLOCK = demoAuthorizationNow();
 
 function invitationById(state: PrototypeState, invitationId: string) {
   const matches = state.invitations.filter((item) => item.id === invitationId);
@@ -34,7 +36,7 @@ function maskCaseName(name: string) {
   return `${name.slice(0, 1)}○○長輩`;
 }
 
-export function effectiveInvitationStatus(invitation: PrototypeInvitation, now = PROTOTYPE_CLOCK): InvitationEffectiveStatus {
+export function effectiveInvitationStatus(invitation: PrototypeInvitation, now = demoAuthorizationNow()): InvitationEffectiveStatus {
   if (invitation.status === 'INVITED' && now.getTime() >= new Date(invitation.expiresAt).getTime()) return 'EXPIRED';
   return invitation.status;
 }
@@ -51,9 +53,9 @@ export function invitationVerificationStatus(state: PrototypeState, invitation: 
     ?? (invitation.recipientType === 'PROFESSIONAL' ? 'PENDING_VERIFICATION' : 'DECLARED');
 }
 
-export function canAcceptInvitation(state: PrototypeState, invitation: PrototypeInvitation, now = PROTOTYPE_CLOCK) {
+export function canAcceptInvitation(state: PrototypeState, invitation: PrototypeInvitation, now = demoAuthorizationNow()) {
   if (effectiveInvitationStatus(invitation, now) !== 'INVITED') return false;
-  if (!canViewInvitationPreview(state, invitation.id)) return false;
+  if (!canViewInvitationPreview(state, invitation.id, now)) return false;
   if (!invitationBelongsToCurrentAccount(state, invitation)) return false;
   if (invitationVerificationStatus(state, invitation) !== 'VERIFIED') return false;
   return now.getTime() < new Date(`${invitation.serviceEndsAt}T23:59:59+08:00`).getTime();
@@ -69,22 +71,22 @@ export function invitationsForCurrentAccount(state: PrototypeState) {
   return state.invitations.filter((invitation) => invitationBelongsToCurrentAccount(state, invitation));
 }
 
-export function canViewInvitationPreview(state: PrototypeState, invitationId: string) {
+export function canViewInvitationPreview(state: PrototypeState, invitationId: string, now = demoAuthorizationNow()) {
   const invitation = invitationById(state, invitationId);
   return Boolean(invitation
-    && effectiveInvitationStatus(invitation) === 'INVITED'
+    && effectiveInvitationStatus(invitation, now) === 'INVITED'
     && invitationBelongsToCurrentAccount(state, invitation)
     && state.invitationSessionIds.includes(invitationId));
 }
 
-export function invitationForPreview(state: PrototypeState, invitationId: string) {
-  if (!canViewInvitationPreview(state, invitationId)) return null;
+export function invitationForPreview(state: PrototypeState, invitationId: string, now = demoAuthorizationNow()) {
+  if (!canViewInvitationPreview(state, invitationId, now)) return null;
   return invitationById(state, invitationId);
 }
 
-export function simulateInvitationLogin(state: PrototypeState, invitationId: string): PrototypeState {
+export function simulateInvitationLogin(state: PrototypeState, invitationId: string, now = demoAuthorizationNow()): PrototypeState {
   const invitation = invitationById(state, invitationId);
-  if (!invitation || effectiveInvitationStatus(invitation) !== 'INVITED') {
+  if (!invitation || effectiveInvitationStatus(invitation, now) !== 'INVITED') {
     return { ...state, successMessage: '目前無法使用此邀請' };
   }
   const expectedType = invitation.recipientType === 'PROFESSIONAL' ? 'PROFESSIONAL' : 'FAMILY';
@@ -116,11 +118,11 @@ export function simulateInvitationLogin(state: PrototypeState, invitationId: str
   };
 }
 
-export function canCurrentActorAccessCase(state: PrototypeState, caseId: string, now = PROTOTYPE_CLOCK) {
+export function canCurrentActorAccessCase(state: PrototypeState, caseId: string, now = demoAuthorizationNow()) {
   return currentActorGrantPaths(state, caseId, now).length > 0;
 }
 
-export function canManageCaseInvitations(state: PrototypeState, caseId: string, now = PROTOTYPE_CLOCK) {
+export function canManageCaseInvitations(state: PrototypeState, caseId: string, now = demoAuthorizationNow()) {
   return demoAccessOperationAvailability(state, caseId, 'INVITE', now).allowed;
 }
 
@@ -128,7 +130,7 @@ export function demoAccessOperationAvailability(
   state: PrototypeState,
   caseId: string,
   operation: 'INVITE' | 'REVOKE',
-  now = PROTOTYPE_CLOCK
+  now = demoAuthorizationNow()
 ): DemoOperationAvailability {
   const capability = operation === 'INVITE' ? 'ACCESS_INVITE' : 'ACCESS_REVOKE';
   const paths = currentActorGrantPaths(state, caseId, now).filter(({ grant }) =>
@@ -143,7 +145,7 @@ export function prototypeDemoCaseEntryPath(state: PrototypeState) {
   return canCurrentActorAccessCase(state, 'demo-case') ? '/v2/prototype/cases' : '/v2/prototype/workspace';
 }
 
-export function managerReassignmentItems(state: PrototypeState, caseId: string, now = PROTOTYPE_CLOCK) {
+export function managerReassignmentItems(state: PrototypeState, caseId: string, now = demoAuthorizationNow()) {
   const hasManagerPath = currentActorGrantPaths(state, caseId, now)
     .some(({ grant }) => grant.targetScopes.includes('RECORD') && grant.capabilities.includes('ACTION_REASSIGN'));
   if (!hasManagerPath) return [];
@@ -165,7 +167,7 @@ function credentialRepresentations(serial: number) {
 export function createPrototypeInvitation(
   state: PrototypeState,
   input: PrototypeInvitationInput,
-  now = PROTOTYPE_CLOCK
+  now = demoAuthorizationNow()
 ): PrototypeState {
   const authorized = demoAccessOperationAvailability(state, input.caseId, 'INVITE', now).allowed;
   if (!authorized) return { ...state, successMessage: '目前沒有建立此個案邀請的權限' };
@@ -201,9 +203,9 @@ export function createPrototypeInvitation(
   };
 }
 
-export function declinePrototypeInvitation(state: PrototypeState, invitationId: string, now = PROTOTYPE_CLOCK): PrototypeState {
+export function declinePrototypeInvitation(state: PrototypeState, invitationId: string, now = demoAuthorizationNow()): PrototypeState {
   const invitation = invitationById(state, invitationId);
-  if (!invitation || effectiveInvitationStatus(invitation, now) !== 'INVITED' || !canViewInvitationPreview(state, invitationId)) return state;
+  if (!invitation || effectiveInvitationStatus(invitation, now) !== 'INVITED' || !canViewInvitationPreview(state, invitationId, now)) return state;
   return {
     ...state,
     invitations: state.invitations.map((item) => item.id === invitationId ? { ...item, status: 'DECLINED' } : item),
@@ -211,7 +213,7 @@ export function declinePrototypeInvitation(state: PrototypeState, invitationId: 
   };
 }
 
-export function revokePrototypeInvitation(state: PrototypeState, invitationId: string, now = PROTOTYPE_CLOCK): PrototypeState {
+export function revokePrototypeInvitation(state: PrototypeState, invitationId: string, now = demoAuthorizationNow()): PrototypeState {
   const invitation = invitationById(state, invitationId);
   const canRevoke = invitation && demoAccessOperationAvailability(state, invitation.caseId, 'REVOKE', now).allowed;
   if (!invitation || effectiveInvitationStatus(invitation, now) !== 'INVITED' || !canRevoke) return state;
@@ -222,7 +224,7 @@ export function revokePrototypeInvitation(state: PrototypeState, invitationId: s
   };
 }
 
-export function resendPrototypeInvitation(state: PrototypeState, invitationId: string, now = PROTOTYPE_CLOCK): PrototypeState {
+export function resendPrototypeInvitation(state: PrototypeState, invitationId: string, now = demoAuthorizationNow()): PrototypeState {
   const source = invitationById(state, invitationId);
   if (!source || effectiveInvitationStatus(source, now) === 'ACCEPTED' || !canManageCaseInvitations(state, source.caseId, now)) return state;
   const serial = state.invitations.length + 1;
@@ -246,10 +248,11 @@ export function resendPrototypeInvitation(state: PrototypeState, invitationId: s
 export function setProfessionalVerification(
   state: PrototypeState,
   invitationId: string,
-  verificationStatus: Extract<VerificationStatus, 'VERIFIED' | 'REJECTED'>
+  verificationStatus: Extract<VerificationStatus, 'VERIFIED' | 'REJECTED'>,
+  now = demoAuthorizationNow()
 ): PrototypeState {
   const invitation = invitationById(state, invitationId);
-  if (!invitation || invitation.recipientType !== 'PROFESSIONAL' || !invitation.recipientIdentityId || !canViewInvitationPreview(state, invitationId)) return state;
+  if (!invitation || invitation.recipientType !== 'PROFESSIONAL' || !invitation.recipientIdentityId || !canViewInvitationPreview(state, invitationId, now)) return state;
   return {
     ...state,
     identities: state.identities.map((identity) => identity.id === invitation.recipientIdentityId ? { ...identity, verificationStatus } : identity),
@@ -273,7 +276,7 @@ function workspaceCaseFromInvitation(invitation: PrototypeInvitation, accessStat
   };
 }
 
-export function acceptPrototypeInvitation(state: PrototypeState, invitationId: string, now = PROTOTYPE_CLOCK): PrototypeState {
+export function acceptPrototypeInvitation(state: PrototypeState, invitationId: string, now = demoAuthorizationNow()): PrototypeState {
   const invitation = invitationById(state, invitationId);
   if (!invitation || !canAcceptInvitation(state, invitation, now)) {
     return { ...state, successMessage: '目前不能接受此邀請，請檢查驗證、期限與服務期間' };
@@ -335,12 +338,13 @@ export function acceptPrototypeInvitation(state: PrototypeState, invitationId: s
   };
 }
 
-export function visibleWorkspaceCases(state: PrototypeState) {
-  return state.workspaceCases.filter((item) => canCurrentActorAccessCase(state, item.id));
+export function visibleWorkspaceCases(state: PrototypeState, now = demoAuthorizationNow()) {
+  return state.workspaceCases.filter((item) => canCurrentActorAccessCase(state, item.id, now));
 }
 
 export function waitingStartWorkspaceCases(state: PrototypeState) {
-  return state.workspaceCases.filter((item) => item.accessStatus === 'WAITING_START');
+  // Preserve pending facts in state, but never project case metadata before access starts.
+  return state.workspaceCases.filter((item) => item.accessStatus === 'WAITING_START' && canCurrentActorAccessCase(state, item.id));
 }
 
 export function searchVisibleWorkspaceCases(state: PrototypeState, query: string) {
@@ -399,7 +403,7 @@ export function removeWorkspaceCaseAccess(
       ? { ...item, status: 'NEEDS_REASSIGNMENT' }
       : item),
     responsibilityCycles: state.responsibilityCycles.map((cycle) => affectedCycles.some((affected) => affected.id === cycle.id)
-      ? { ...cycle, status: 'ENDED', endedAt: PROTOTYPE_CLOCK.toISOString() }
+      ? { ...cycle, status: 'ENDED', endedAt: demoAuthorizationNow().toISOString() }
       : cycle),
     responsibilityHistory: [
       ...state.responsibilityHistory,
@@ -414,7 +418,7 @@ export function removeWorkspaceCaseAccess(
         formerAssignee: cycle.assignee,
         formerAssigneeDisplayRole: member?.role ?? state.activeRole,
         previousStatus: cycle.status as PrototypeResponsibilityHistory['previousStatus'],
-        endedAt: PROTOTYPE_CLOCK.toISOString(),
+        endedAt: demoAuthorizationNow().toISOString(),
         activitySequence: firstActivitySequence + index * 2,
         reason: reason === 'EXPIRED' ? 'SERVICE_EXPIRED' as const : 'MEMBERSHIP_REVOKED' as const,
         summary: reason === 'EXPIRED' ? '原負責人因服務到期而結束責任週期' : '原負責人因個案關係撤銷而結束責任週期'
@@ -433,7 +437,7 @@ export function removeWorkspaceCaseAccess(
         toStatus: 'NEEDS_REASSIGNMENT' as const,
         actor: cycle.assignee,
         actorDisplayRole: member?.role ?? state.activeRole,
-        changedAt: PROTOTYPE_CLOCK.toISOString(),
+        changedAt: demoAuthorizationNow().toISOString(),
         activitySequence: firstActivitySequence + index * 2 + 1
       }; })
     ],

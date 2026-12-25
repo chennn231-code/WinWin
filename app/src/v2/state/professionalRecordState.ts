@@ -1,3 +1,4 @@
+import { demoAuthorizationNow } from '../data/demoClock';
 import type {
   FamilyProfessionalRecordProjection,
   ProfessionalRecordDraft,
@@ -48,7 +49,7 @@ export type ProfessionalRecordErrors = Partial<Record<
 export function canCreateProfessionalRecord(
   state: PrototypeState,
   caseId: string,
-  now = new Date('2026-08-25T12:00:00+08:00')
+  now = demoAuthorizationNow()
 ) {
   return demoProfessionalRecordOperationAvailability(state, caseId, 'CREATE', undefined, now).allowed;
 }
@@ -58,7 +59,7 @@ export function demoProfessionalRecordOperationAvailability(
   caseId: string,
   operation: 'CREATE' | 'CORRECT',
   author?: ProfessionalRecordVersion['author'],
-  now = new Date('2026-08-25T12:00:00+08:00')
+  now = demoAuthorizationNow()
 ): DemoOperationAvailability {
   const paths = currentActorGrantPaths(state, caseId, now).filter(({ identity, membership, grant }) =>
     grant.targetScopes.includes(operation === 'CREATE' ? 'CASE' : 'RECORD')
@@ -74,7 +75,7 @@ export function demoProfessionalRecordOperationAvailability(
 export function professionalRecordGrantPath(
   state: PrototypeState,
   caseId: string,
-  now = new Date('2026-08-25T12:00:00+08:00')
+  now = demoAuthorizationNow()
 ) {
   const paths = currentActorGrantPaths(state, caseId, now).filter(({ grant }) =>
     grant.targetScopes.includes('CASE')
@@ -165,7 +166,7 @@ export function createCorrectionDraft(version: ProfessionalRecordVersion): Profe
 export function publishProfessionalRecord(
   state: PrototypeState,
   draft: ProfessionalRecordDraft,
-  now = new Date('2026-08-25T15:10:00+08:00')
+  now = demoAuthorizationNow()
 ): PrototypeState {
   const existingVersions = draft.recordId ? professionalRecordVersions(state, draft.recordId) : [];
   const correctingVersion = draft.correctionOfVersionId && draft.recordId ? professionalRecordVersion(state, draft.recordId) : null;

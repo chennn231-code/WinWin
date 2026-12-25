@@ -24,9 +24,11 @@ import type { NewUpdateInput } from '../src/v2/types/prototype';
 import { acceptPrototypeInvitation, canCurrentActorAccessCase, managerReassignmentItems, removeWorkspaceCaseAccess, setProfessionalVerification, simulateInvitationLogin } from '../src/v2/state/invitationWorkspaceState';
 
 function acceptedSunCase() {
-  let state = simulateInvitationLogin(createInitialPrototypeState(), 'invite-professional-pending');
-  state = setProfessionalVerification(state, 'invite-professional-pending', 'VERIFIED');
-  return acceptPrototypeInvitation(state, 'invite-professional-pending');
+  // Record acceptance while this unchanged historical invitation was valid.
+  const historicalNow = new Date('2026-08-25T12:00:00+08:00');
+  let state = simulateInvitationLogin(createInitialPrototypeState(), 'invite-professional-pending', historicalNow);
+  state = setProfessionalVerification(state, 'invite-professional-pending', 'VERIFIED', historicalNow);
+  return acceptPrototypeInvitation(state, 'invite-professional-pending', historicalNow);
 }
 
 function addLinkedQuestionAndAction(state = acceptedSunCase()) {
@@ -336,10 +338,10 @@ describe('v2 frontend prototype state', () => {
     ));
 
     expect(landingMarkup).toContain(V2_PRODUCT_TAGLINE);
-    expect(landingMarkup).toContain('選擇你想體驗的流程');
+    expect(landingMarkup).toContain('今天想先處理什麼呢？');
     expect(landingMarkup).not.toContain('winwin-wordmark.png');
     expect(shellMarkup).toContain('winwin-wordmark.png');
-    expect(shellMarkup).toContain('返回 WinWin v2 流程展示首頁');
+    expect(shellMarkup).toContain('返回 WinWin 首頁');
   });
 
   it('keeps a newly created question and action linked through one immutable id', () => {

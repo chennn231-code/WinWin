@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { lazy, Suspense, type ReactNode } from 'react';
 import { RootEntryRoute } from './auth/RootEntryRoute';
 import { LegacyLoadBoundary, LegacyLoading } from './auth/LegacyLoadBoundary';
+import { CoreLoadBoundary } from './core-mvp/CoreLoadBoundary';
 import { PrototypeProvider } from './v2/state/PrototypeProvider';
 import { PrototypeShell } from './v2/components/PrototypeShell';
 import { PrototypeCasesPage } from './v2/pages/PrototypeCasesPage';
@@ -53,6 +54,8 @@ const ScenarioPage = lazyLegacy('ScenarioPage');
 const BackupSetupPage = lazyLegacy('BackupSetupPage');
 const HandoffSetupPage = lazyLegacy('HandoffSetupPage');
 const HandoffPrintPage = lazyLegacy('HandoffPrintPage');
+const ExperimentalCareUpdatesPage = lazy(() => import('./slice1b/Slice1BPage'));
+const CoreRoutes = lazy(() => import('./core-mvp/CoreRoutes'));
 
 const v2CaseRouteElements: Record<V2GuardedCaseRouteSuffix, ReactNode> = {
   '': <PrototypeCaseHomePage />,
@@ -74,9 +77,11 @@ const v2CaseRouteElements: Record<V2GuardedCaseRouteSuffix, ReactNode> = {
 export const DEFAULT_PRODUCT_PATH = '/v2/prototype';
 
 export function App() {
+  const slice1BEnabled = import.meta.env.VITE_ENABLE_WINWIN_SLICE_1B === 'true';
   return (
     <Routes>
       <Route path="/" element={<RootEntryRoute />} />
+      <Route path="/winwin/core/*" element={<CoreLoadBoundary><Suspense fallback={<main><p role="status">載入 WinWin Core…</p></main>}><CoreRoutes /></Suspense></CoreLoadBoundary>} />
       <Route path="/v2/prototype" element={<PrototypeProvider><PrototypeShell /></PrototypeProvider>}>
         <Route index element={<PrototypeLandingPage />} />
         <Route path="register" element={<PrototypeRegisterIntroPage />} />
@@ -97,6 +102,9 @@ export function App() {
             : <Route index element={v2CaseRouteElements[path]} key="index" />)}
         </Route>
       </Route>
+      <Route path="/experimental/care-updates" element={slice1BEnabled
+        ? <Suspense fallback={<main><p>載入 WinWin 實驗功能…</p></main>}><ExperimentalCareUpdatesPage /></Suspense>
+        : <main className="slice1b-page"><h1>WinWin 照顧近況（Experimental / Non-Production）</h1><p>此實驗功能未在目前環境啟用。</p></main>} />
       <Route element={<LegacyLoadBoundary><Suspense fallback={<LegacyLoading />}><LegacyLayout /></Suspense></LegacyLoadBoundary>}>
         <Route path="/auth" element={<AuthPage />} />
         <Route path="/auth/confirm" element={<ConfirmEmailPage />} />

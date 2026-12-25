@@ -1,5 +1,7 @@
+import { UX_ACTION_STATUS_LABELS, operationFeedback } from '../data/uxCopy';
+import { BACKUP_ACCEPTANCE_REANALYSIS_MESSAGE } from '../scenario/applicationState';
 import { useState } from 'react';
-import { ACTION_STATUS_LABELS, DEMO_ROLE_LABELS, QUESTION_STATUS_LABELS } from '../data/mockData';
+import { DEMO_ROLE_LABELS, QUESTION_STATUS_LABELS } from '../data/mockData';
 import {
   ACTION_COMPLETION_EXPLANATION,
   EMERGENCY_BOUNDARY,
@@ -23,27 +25,30 @@ import { usePrototype } from '../state/PrototypeProvider';
 import type { ActionStatus } from '../types/prototype';
 import { Link, useParams } from 'react-router-dom';
 import { currentActorCanViewQuestion, visibleActionsForCurrentActor } from '../state/caseCollaborationSelectors';
-import { BACKUP_ACCEPTANCE_REANALYSIS_MESSAGE, demoActionOperationAvailability, demoQuestionOperationAvailability, prototypeActionAssigneeProjection } from '../state/prototypeState';
+import { demoActionOperationAvailability, demoQuestionOperationAvailability, prototypeActionAssigneeProjection } from '../state/prototypeState';
 
 const nextStep: Partial<Record<ActionStatus, { status: ActionStatus; label: string }>> = {
-  PENDING_ACCEPTANCE: { status: 'ACCEPTED', label: '接受這項指派' },
+  PENDING_ACCEPTANCE: { status: 'ACCEPTED', label: '接受這項協助邀請' },
   ACCEPTED: { status: 'IN_PROGRESS', label: '開始處理' },
   IN_PROGRESS: { status: 'COMPLETED', label: '標示處理完成' }
 };
 
 export function PrototypeActionsPage() {
   const { state, moveAction, markQuestionResolved, clearSuccess } = usePrototype();
+  const [operationError, setOperationError] = useState<string | null>(null);
   const [recoverySelections, setRecoverySelections] = useState<Record<string, PrototypeRecoveryChoice | undefined>>({});
   const [completionNotes, setCompletionNotes] = useState<Record<string, string>>({});
   const { caseId = 'demo-case' } = useParams();
   const caseActions = visibleActionsForCurrentActor(state, caseId);
   return (
     <section className="v2-page">
-      <header className="v2-page-heading"><p className="eyebrow">責任與進度</p><h1>處理事項</h1><p>指派、接受、開始處理與完成是不同階段</p></header>
+      <header className="v2-page-heading"><p className="eyebrow">責任與進度</p><h1>協助進度</h1><p>查看已建立的協助事項，邀請、接手、開始處理與完成是不同階段</p></header>
+      {operationError && <p role="alert" className="form-message error">{operationError}</p>}
       <p className="v2-scope-note">{CARE_ACTIVITY_CLASSIFICATION_NOTE}</p>
-      {state.successMessage && <div className="v2-toast" role="status"><span>{state.successMessage}</span><button type="button" onClick={clearSuccess}>關閉提示</button></div>}
-      {state.successMessage === BACKUP_ACCEPTANCE_REANALYSIS_MESSAGE && <div className="v2-form-actions"><Link className="primary-button" to={`/v2/prototype/cases/${caseId}/coverage-scenario`}>查看更新後分析</Link><Link className="secondary-button" to={`/v2/prototype/cases/${caseId}/timeline`}>查看照顧動態</Link></div>}
-      <div className="v2-principles"><span>指派不等於接受</span><span>接受不等於開始處理</span><span>事項完成不會自動解決問題</span></div>
+      {state.successMessage && <div className="v2-toast" role="status"><span>{operationFeedback(state.successMessage)}</span><button type="button" onClick={clearSuccess}>關閉提示</button></div>}
+      {state.successMessage === BACKUP_ACCEPTANCE_REANALYSIS_MESSAGE && <div className="v2-form-actions"><Link className="primary-button" to={`/v2/prototype/cases/${caseId}/coverage-scenario`}>重新分析照顧安排</Link><Link className="secondary-button" to={`/v2/prototype/cases/${caseId}/timeline`}>查看照顧動態</Link></div>}
+      <div className="v2-principles"><span>邀請不等於接受</span><span>接受不等於開始處理</span><span>事項完成不會自動解決問題</span></div>
+      <Link className="secondary-button" to={`/v2/prototype/cases/${caseId}/updates/new?task=help&returnTo=actions`}>請人幫忙</Link>
       <div className="v2-action-list">{caseActions.map((action) => {
         const step = nextStep[action.status];
         const canAct = step && demoActionOperationAvailability(state, action.id, step.status).allowed;
@@ -52,16 +57,16 @@ export function PrototypeActionsPage() {
         const needsRecovery = action.status === 'DECLINED' || action.status === 'CANCELLED' || action.status === 'NEEDS_REASSIGNMENT';
         const selectedRecovery = recoverySelections[action.id];
         return <article className="v2-card v2-action-card" id={`action-${action.id}`} key={action.id}>
-          <div className="v2-card-heading"><div><StatusPill tone={action.status === 'COMPLETED' ? 'complete' : action.status === 'PENDING_ACCEPTANCE' ? 'pending' : 'active'}>{ACTION_STATUS_LABELS[action.status]}</StatusPill><h2>{action.title}</h2></div>{assignee?.displayRole && <strong>{DEMO_ROLE_LABELS[assignee.displayRole]}</strong>}</div>
-          <p>{action.detail}</p><dl className="v2-meta-grid"><div><dt>照顧活動</dt><dd>{action.activityCategory ? CARE_ACTIVITY_CATEGORY_LABELS[action.activityCategory] : '既有紀錄未分類'}</dd></div><div><dt>責任類型</dt><dd>{RESPONSIBILITY_KIND_LABELS[action.responsibilityKind]}</dd></div><div><dt>目前虛構負責人</dt><dd>{assignee?.displayName ?? '目前沒有負責人'}</dd></div><div><dt>照顧時間</dt><dd>{careTimeDetail(action.careTime) ?? '尚未設定時段'}{action.careTime?.flexibility ? `｜${TIME_FLEXIBILITY_LABELS[action.careTime.flexibility]}` : ''}</dd></div><div><dt>處理事項期限</dt><dd>{formatPrototypeDateTime(action.dueAt)}</dd></div></dl>
+          <div className="v2-card-heading"><div><StatusPill tone={action.status === 'COMPLETED' ? 'complete' : action.status === 'PENDING_ACCEPTANCE' ? 'pending' : 'active'}>{UX_ACTION_STATUS_LABELS[action.status]}</StatusPill><h2>{action.title}</h2></div>{assignee?.displayRole && <strong>{DEMO_ROLE_LABELS[assignee.displayRole]}</strong>}</div>
+          <p>{action.detail}</p><dl className="v2-meta-grid"><div><dt>照顧活動</dt><dd>{action.activityCategory ? CARE_ACTIVITY_CATEGORY_LABELS[action.activityCategory] : '既有紀錄未分類'}</dd></div><div><dt>責任類型</dt><dd>{RESPONSIBILITY_KIND_LABELS[action.responsibilityKind]}</dd></div><div><dt>目前邀請或接手成員</dt><dd>{assignee?.displayName ?? '尚未有人確認接手'}</dd></div><div><dt>照顧時間</dt><dd>{careTimeDetail(action.careTime) ?? '尚未設定時段'}{action.careTime?.flexibility ? `｜${TIME_FLEXIBILITY_LABELS[action.careTime.flexibility]}` : ''}</dd></div><div><dt>處理事項期限</dt><dd>{formatPrototypeDateTime(action.dueAt)}</dd></div></dl>
           {action.status === 'PENDING_ACCEPTANCE' && <section className="v2-linked-question"><h3>等待回覆：{assignee?.displayName ?? '具名負責人'}</h3><dl className="v2-meta-grid"><div><dt>詢問時間</dt><dd>{action.requestedAt ? formatPrototypeDateTime(action.requestedAt) : '既有紀錄未保存'}</dd></div><div><dt>希望回覆時間</dt><dd>{action.responseRequestedBy ? `${formatPrototypeDateTime(action.responseRequestedBy)} 前` : '尚未設定'}</dd></div></dl><small>希望回覆時間不是照顧時間，也不是處理事項期限；等待回覆不代表對方已接受。</small></section>}
-          <p className="v2-scope-note">{responsibilityStatusMessage(action, assignee?.displayName ?? null)}</p>
-          {action.status === 'COMPLETED' && <p className="v2-scope-note">{ACTION_COMPLETION_EXPLANATION}</p>}
+          <p className="v2-scope-note">{operationFeedback(responsibilityStatusMessage(action, assignee?.displayName ?? null))}</p>
+          {action.status === 'COMPLETED' && <p className="v2-scope-note">{operationFeedback(ACTION_COMPLETION_EXPLANATION)}</p>}
           {step?.status === 'COMPLETED' && canAct && <label>完成補充（選填）<textarea rows={3} maxLength={300} value={completionNotes[action.id] ?? ''} onChange={(event) => setCompletionNotes((current) => ({ ...current, [action.id]: event.target.value }))} placeholder="例如：已和妹妹確認週六可協助" /></label>}
-          {step && (canAct ? <button className="primary-button" type="button" onClick={() => moveAction(action.id, step.status, step.status === 'COMPLETED' ? completionNotes[action.id] : undefined)}>{step.label}</button> : <p className="v2-scope-note">目前具體參與者的虛構授權路徑不能執行這一步</p>)}
+          {step && (canAct ? <button className="primary-button" type="button" onClick={() => { const result = moveAction(action.id, step.status, step.status === 'COMPLETED' ? completionNotes[action.id] : undefined); setOperationError(result.ok ? null : result.message); }}>{step.label}</button> : <p className="v2-scope-note">目前使用身分無法執行這一步</p>)}
           {action.completionNote && <section className="v2-linked-question"><h3>完成補充</h3><p>{action.completionNote}</p><small>此補充只說明處理結果，不代表實際照顧一定已發生，也不是臨床紀錄。</small></section>}
-          {needsRecovery && <section className="v2-linked-question"><h3>{recoveryHeading(action.status)}</h3><p>{NO_AVAILABILITY_GUARANTEE}</p><div className="v2-form-actions">{PROTOTYPE_RECOVERY_CHOICES.map((choice) => <button className="secondary-button" type="button" key={choice.id} onClick={() => setRecoverySelections((current) => ({ ...current, [action.id]: choice.id }))}>{choice.label}</button>)}</div>{selectedRecovery && <p role="status">{recoveryGuidance(selectedRecovery)}</p>}<small>{EMERGENCY_BOUNDARY}</small></section>}
-          {question && <section className="v2-linked-question" id={`question-${question.id}`}><h3>相關問題</h3><p>{question.text}</p><p>問題狀態：<strong>{QUESTION_STATUS_LABELS[question.status]}</strong></p>{question.status !== 'RESOLVED' && demoQuestionOperationAvailability(state, question.id).allowed && <button className="secondary-button" type="button" onClick={() => markQuestionResolved(question.id)}>標示問題已解決</button>}</section>}
+          {needsRecovery && <section className="v2-linked-question"><h3>{recoveryHeading(action.status)}</h3><p>{NO_AVAILABILITY_GUARANTEE}</p><p>以下提供操作指引，不會自動通知、重新邀請接手或安排服務</p><div className="v2-form-actions">{PROTOTYPE_RECOVERY_CHOICES.map((choice) => <button className="secondary-button" type="button" key={choice.id} onClick={() => setRecoverySelections((current) => ({ ...current, [action.id]: choice.id }))}>查看「{choice.label}」指引</button>)}</div>{selectedRecovery && <p role="status">{recoveryGuidance(selectedRecovery)}</p>}<small>{EMERGENCY_BOUNDARY}</small></section>}
+          {question && <section className="v2-linked-question" id={`question-${question.id}`}><h3>相關問題</h3><p>{question.text}</p><p>問題狀態：<strong>{QUESTION_STATUS_LABELS[question.status]}</strong></p>{question.status !== 'RESOLVED' && demoQuestionOperationAvailability(state, question.id).allowed && <button className="secondary-button" type="button" onClick={() => { const result = markQuestionResolved(question.id); setOperationError(result.ok ? null : result.message); }}>標示問題已解決</button>}</section>}
         </article>;
       })}</div>
       {caseActions.length === 0 && <section className="v2-empty-state"><h2>目前沒有可見的處理事項</h2><p>此頁不顯示未授權事項或其數量。</p></section>}

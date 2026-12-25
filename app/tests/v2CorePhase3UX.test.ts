@@ -4,7 +4,8 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { V2_GUARDED_CASE_ROUTE_SUFFIXES } from '../src/v2/data/prototypeRoutes';
 import { PrototypeProvider } from '../src/v2/state/PrototypeProvider';
-import { createInitialPrototypeState, saveCareInterruptionScenario } from '../src/v2/state/prototypeState';
+import { createInitialPrototypeState } from '../src/v2/state/prototypeState';
+import { saveCareInterruptionScenario } from '../src/v2/scenario/applicationState';
 import { PrototypeBackupPlanPage } from '../src/v2/pages/PrototypeBackupPlanPage';
 import { PrototypeCareStructurePage } from '../src/v2/pages/PrototypeCareStructurePage';
 import { PrototypeCoverageScenarioPage } from '../src/v2/pages/PrototypeCoverageScenarioPage';
@@ -34,13 +35,13 @@ describe('Core Phase 3 family-facing journey', () => {
 
   it('provides the complete backup-plan groups and functional navigation', () => {
     const page = render(createElement(PrototypeBackupPlanPage), '/v2/prototype/cases/demo-case/backup-plan', true);
-    for (const label of ['已有確認安排', '尚待確認', '目前沒有替代安排', '資料不足', '時間資訊需要確認']) expect(page).toContain(label);
+    for (const label of ['已有確認安排', '等待對方確認', '尚未找到替代安排', '資料不足，需要確認', '時間資訊需要確認']) expect(page).toContain(label);
     expect(page).toContain('本次 72 小時中斷情境的備援整理');
     expect(page).not.toContain('照顧備援計畫');
-    expect(page).toContain('建立替代安排');
-    expect(page).toContain('查看／確認目前等待中的安排');
-    expect(page).toContain('補充時間資訊');
-    expect(page).toContain('補充備援資訊');
+    expect(page).toContain('選擇替代安排成員');
+    expect(page).toContain('查看等待中的邀請');
+    expect(page).toContain('不會修改照顧需求');
+    expect(page).toContain('新增照顧情況紀錄');
     expect(page).toContain('查看可考慮的支持方向');
   });
 

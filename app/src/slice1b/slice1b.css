@@ -1,0 +1,46 @@
+.slice1b-page {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+
+.slice1b-page header { display: flex; align-items: start; gap: 16px; justify-content: space-between; }
+.slice1b-page header > div { min-width: 0; }
+.slice1b-page h1 { font-size: 24px; line-height: 1.4; margin: 0 0 12px; }
+.slice1b-page h2 { font-size: 20px; margin: 0 0 12px; }
+.slice1b-page section { border-top: 1px solid #c8d4d6; padding: 20px 0; }
+.slice1b-page form { display: grid; gap: 16px; max-width: 640px; }
+.slice1b-page label { display: grid; gap: 6px; min-width: 0; }
+.slice1b-page input, .slice1b-page select, .slice1b-page textarea {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid #a9bec6;
+  border-radius: 4px;
+  padding: 8px 10px;
+  background: #fff;
+  color: #233840;
+}
+.slice1b-page textarea { min-height: 120px; resize: vertical; }
+.slice1b-page button { min-height: 40px; padding: 8px 16px; border: 1px solid #587686; border-radius: 4px; cursor: pointer; }
+.slice1b-page header button { flex-shrink: 0; }
+.slice1b-page button:disabled { opacity: 0.6; cursor: wait; }
+.slice1b-page [role="alert"] { color: #9d4545; }
+.slice1b-page [role="status"] { color: #286249; }
+.slice1b-page li { padding: 8px 0; }
+.responsibility-panel { margin-top: 12px; }
+.responsibility-panel form { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px; }
+.responsibility-panel details { margin-top: 12px; }
+.responsibility-panel summary { cursor: pointer; min-height: 40px; padding: 8px 0; }
+.responsibility-history { margin: 0; padding-left: 24px; }
+.responsibility-history h4 { font-size: 16px; margin: 0 0 4px; }
+.responsibility-history dl { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 4px 12px; margin: 8px 0 12px; }
+.responsibility-history dd { margin: 0; }
+@media (max-width: 480px) {
+  .responsibility-panel form { grid-template-columns: minmax(0, 1fr); }
+  .responsibility-panel button { width: 100%; }
+}

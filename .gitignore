@@ -53,3 +53,9 @@ __pycache__/
 # Unreviewed local generation tools
 /tools/generate_winwin_audience_versions.py
 /tools/generate_winwin_formal_kit.py
+
+!app/.env.test
+
+# Vitest caches from either working directory
+/.vite/
+/app/.vite/

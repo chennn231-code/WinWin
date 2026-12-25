@@ -88,7 +88,7 @@ describe('root callback route matching and exact parameter preservation', () => 
     expect(probe.redirects).toEqual([{ to: '/v2/prototype', replace: true }]);
     expect(probe.clientInitializations).toBe(0);
     probe.redirects = [];
-    expect(await renderRoute('/v2/prototype')).toContain('選擇你想體驗的流程');
+    expect(await renderRoute('/v2/prototype')).toContain('今天想先處理什麼呢？');
     expect(probe.redirects).toHaveLength(0);
     expect(probe.clientInitializations).toBe(0);
   });
@@ -106,7 +106,7 @@ describe('root callback route matching and exact parameter preservation', () => 
 
 describe('Legacy lazy layout, singleton and existing guard', () => {
   it('loads Auth on demand and shares one client with confirm', async () => {
-    expect(await renderRoute('/v2/prototype')).toContain('選擇你想體驗的流程');
+    expect(await renderRoute('/v2/prototype')).toContain('今天想先處理什麼呢？');
     expect(probe.clientInitializations).toBe(0);
     const auth = await renderRoute('/auth');
     expect(auth).toContain('登入備份心');

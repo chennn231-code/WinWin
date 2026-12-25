@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { RESPONSIBILITY_KIND_LABELS } from '../data/actionPresentation';
 import { CARE_ACTIVITY_CATEGORY_LABELS, careTimeDetail } from '../data/careActivityPresentation';
 import { usePrototype } from '../state/PrototypeProvider';
-import { deriveCareStructure } from '../scenario/careStructure';
+import { deriveCareStructure } from '../core/prototypeFactSelectors';
 
 export function PrototypeCareStructurePage() {
   const { state } = usePrototype();

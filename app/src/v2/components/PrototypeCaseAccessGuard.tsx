@@ -2,11 +2,11 @@ import { Link, Outlet, useParams } from 'react-router-dom';
 import { canCurrentActorAccessCase } from '../state/invitationWorkspaceState';
 import { usePrototype } from '../state/PrototypeProvider';
 
-export function PrototypeCaseAccessGuard() {
+export function PrototypeCaseAccessGuard({ allowContent = true }: { allowContent?: boolean } = {}) {
   const { caseId } = useParams();
   const { state } = usePrototype();
 
-  if (!caseId || !canCurrentActorAccessCase(state, caseId)) {
+  if (!allowContent || !caseId || !canCurrentActorAccessCase(state, caseId)) {
     return (
       <section className="v2-page v2-access-denied-page">
         <header className="v2-page-heading">

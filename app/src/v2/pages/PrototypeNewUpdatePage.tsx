@@ -1,32 +1,45 @@
+import { PURPOSE_EXPLANATION, DIRECT_PARTICIPANTS_EXPLANATION, UX_SHARING_SCOPE_LABELS } from '../data/uxCopy';
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { RESPONSIBILITY_KIND_LABELS } from '../data/actionPresentation';
 import { CARE_ACTIVITY_CATEGORY_LABELS, DAYPART_LABELS, TIME_FLEXIBILITY_LABELS } from '../data/careActivityPresentation';
 import { DEMO_ROLE_LABELS } from '../data/mockData';
 import { usePrototype } from '../state/PrototypeProvider';
 import type { NewUpdateInput, PrototypeCareActivityCategory, PrototypeDaypart, PrototypeRecurrence, PrototypeResponsibilityKind, PrototypeTimeFlexibility, SharingScope } from '../types/prototype';
+import { careTask, TASK_LABELS } from '../data/taskEntryPresentation';
+import { taskReturnPath } from '../navigation/taskReturnContext';
+import type { CareUpdateFormContext } from '../state/prototypeState';
 import { allowedUpdateAssignees, allowedUpdateScopes, updateGrantPaths } from '../state/caseCollaborationSelectors';
 
 const today = '2026-08-25';
+const SOURCE_CHOICES = ['我親自觀察', '家人告知', '照顧人員告知'] as const;
+
+function validLocalDateTime(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}:00Z`);
+  return Number.isFinite(date.getTime()) && date.getUTCFullYear() > 0 && date.toISOString().slice(0, 16) === value;
+}
 
 export function PrototypeNewUpdatePage() {
   const { state, addUpdate } = usePrototype();
   const { caseId = '' } = useParams();
   const workspaceCase = state.workspaceCases.find((item) => item.id === caseId);
   const navigate = useNavigate();
+  const [search] = useSearchParams();
+  const task = careTask(search.get('task'));
+  const returnPath = taskReturnPath(caseId, search.get('returnTo'));
   const updatePaths = updateGrantPaths(state, caseId);
   const activePath = updatePaths.length === 1 ? updatePaths[0] : undefined;
   const scopeOptions = allowedUpdateScopes(state, caseId);
-  const assigneeOptions = allowedUpdateAssignees(state, caseId);
-  const [form, setForm] = useState<NewUpdateInput>({
-    caseId, kind: 'OBSERVATION', occurredDate: today, occurredTime: '09:00', content: '', source: '',
+  const initialForm = (): NewUpdateInput => ({
+    caseId, kind: task === 'question' ? 'QUESTION' : task === 'help' ? 'ARRANGEMENT' : 'OBSERVATION', occurredDate: today, occurredTime: '09:00', content: '', source: '',
     actor: activePath
       ? { identityId: activePath.identity.id, membershipId: activePath.membership.id }
       : { identityId: '', membershipId: '' },
     actorDisplayRole: activePath?.grant.actingRole ?? state.activeRole,
     purpose: activePath?.grant.purpose ?? '',
     sharingScope: activePath?.grant.sharingScopes[0] ?? 'SHARED_CARE',
-    needsAction: false,
+    needsAction: task === 'help',
     responsibilityKind: undefined,
     activityCategory: undefined,
     careTime: { daypart: 'MORNING', flexibility: 'FLEXIBLE' },
@@ -36,34 +49,123 @@ export function PrototypeNewUpdatePage() {
     assigneeDisplayRole: undefined,
     dueAt: '2026-08-27T17:00'
   });
+  const [form, setForm] = useState<NewUpdateInput>(initialForm);
+  const assigneeOptions = allowedUpdateAssignees(state, caseId, form.sharingScope);
+  const [draftTask, setDraftTask] = useState(task);
+  const [context, setContext] = useState<CareUpdateFormContext>(() => ({
+    accountId: state.currentAccountId, caseId, actor: form.actor, purpose: form.purpose
+  }));
+  const contextChanged = context.caseId !== caseId || context.accountId !== state.currentAccountId
+    || draftTask !== task || (Boolean(activePath) && (context.actor.identityId !== activePath!.identity.id
+      || context.actor.membershipId !== activePath!.membership.id || context.purpose !== activePath!.grant.purpose));
+  const restart = () => {
+    const next = initialForm();
+    setForm(next); setDraftTask(task);
+    setContext({ accountId: state.currentAccountId, caseId, actor: next.actor, purpose: next.purpose });
+    setError(null); setFieldErrors({});
+  };
   const [error, setError] = useState<string | null>(null);
-  const update = <K extends keyof NewUpdateInput>(key: K, value: NewUpdateInput[K]) => setForm((current) => ({ ...current, [key]: value }));
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const hint = (key: string) => fieldErrors[key] ? <span className="form-message error" id={`update-error-${key}`}>{fieldErrors[key]}</span> : null;
+  const update = <K extends keyof NewUpdateInput>(key: K, value: NewUpdateInput[K]) => {
+    setForm((current) => ({ ...current, [key]: value }));
+    const changedKeys = key === 'temporalPattern' ? ['needDate', 'recurrence'] : key === 'careTime' ? ['daypart', 'careTime'] : [key];
+    setFieldErrors((current) => Object.fromEntries(Object.entries(current).filter(([field]) => !changedKeys.includes(field))));
+  };
+  const toggleActionInvitation = (needsAction: boolean) => setForm((current) => ({
+    ...current,
+    needsAction,
+    ...(!needsAction ? { assignee: undefined, assigneeDisplayRole: undefined } : {})
+  }));
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!form.content.trim() || !form.source.trim()) { setError('請填寫內容與來源'); return; }
-    if (form.needsAction && (!form.responsibilityKind || !form.activityCategory || !form.careTime || !form.temporalPattern || (form.temporalPattern.recurrence === 'ONE_TIME' && !form.temporalPattern.date) || !form.responseRequestedBy || !form.assignee || !form.dueAt)) { setError('請選擇責任類型、照顧活動分類、發生方式、時段、虛構負責人、希望回覆時間與處理事項期限'); return; }
-    if (form.careTime?.exactTime && form.careTime.timeWindow) { setError('請擇一填寫確切時間或時間範圍'); return; }
-    if (!activePath || !scopeOptions.includes(form.sharingScope) || (form.needsAction && !assigneeOptions.some(({ participant }) => participant.identityId === form.assignee?.identityId && participant.membershipId === form.assignee?.membershipId))) { setError('目前授權路徑不允許這組身分、目的、分享範圍或負責人'); return; }
-    addUpdate(form);
+    if (contextChanged) { setError('個案、使用身分或任務已改變，這次沒有送出，請先重新確認'); return; }
+    const missing: Record<string, string> = {};
+    if (!form.occurredDate) missing.occurredDate = '請填寫紀錄的發生日期';
+    if (!form.occurredTime) missing.occurredTime = '請填寫紀錄的發生時間';
+    if (form.occurredDate && form.occurredTime && !validLocalDateTime(`${form.occurredDate}T${form.occurredTime}`)) missing.occurredDate = '請確認紀錄的日期與時間是否有效';
+    if (!form.content.trim()) missing.content = '請填寫照顧紀錄內容';
+    if (!form.source.trim()) missing.source = '請填寫資訊來源';
+    if (form.needsAction) {
+      if (!form.responsibilityKind) missing.responsibilityKind = '請選擇責任類型';
+      if (!form.activityCategory) missing.activityCategory = '請選擇照顧活動分類';
+      if (!form.temporalPattern) missing.recurrence = '請選擇發生方式';
+      if (form.temporalPattern?.recurrence === 'ONE_TIME' && !form.temporalPattern.date) missing.needDate = '請填寫單次協助的發生日期';
+      if (!form.careTime) missing.daypart = '請選擇照顧時段';
+      if (!form.assignee) missing.assignee = '請選擇協助成員';
+      if (!form.responseRequestedBy || !validLocalDateTime(form.responseRequestedBy)) missing.responseRequestedBy = '請填寫有效的希望回覆時間';
+      if (!form.dueAt || !validLocalDateTime(form.dueAt)) missing.dueAt = '請填寫有效的處理事項期限';
+    }
+    setFieldErrors(missing);
+    if (Object.keys(missing).length) {
+      setError('尚未送出，請完成下方標示的欄位');
+      const first = event.currentTarget?.querySelector<HTMLElement>(`[name="${Object.keys(missing)[0]}"]`);
+      const disclosure = first?.closest('details');
+      if (disclosure) disclosure.open = true;
+      first?.focus();
+      first?.scrollIntoView({ block: 'center' });
+      return;
+    }
+    if (form.needsAction && form.careTime?.exactTime && form.careTime.timeWindow) { setError('請擇一填寫確切時間或時間範圍'); return; }
+    if (!activePath || !scopeOptions.includes(form.sharingScope) || (form.needsAction && !assigneeOptions.some(({ participant }) => participant.identityId === form.assignee?.identityId && participant.membershipId === form.assignee?.membershipId))) { setError('目前無法用這個身分、資料用途、查看範圍或協助對象送出'); return; }
+    const result = addUpdate(form, context);
+    if (!result.ok) { setError(result.message); return; }
     navigate(`/v2/prototype/cases/${caseId}/timeline`);
   };
   return (
     <section className="v2-page v2-form-page">
-      <header className="v2-page-heading"><p className="eyebrow">{workspaceCase?.displayName ?? '虛構展示個案'}｜虛構展示個案</p><h1>新增照顧變化</h1><p>記錄有來源的觀察、安排或問題，不把觀察寫成醫療診斷</p></header>
-      <div className="v2-card v2-ai-entry"><div><strong>想先把一段照顧描述整理成草稿？</strong><p>AI 整理助手是虛構資料 Prototype，不會直接建立正式照顧紀錄。</p></div><Link className="secondary-button" to={`/v2/prototype/cases/${caseId}/ai-care-draft`}>使用 AI 整理助手</Link></div>
-      <form className="v2-card form-stack" onSubmit={submit}>
+      <header className="v2-page-heading"><p className="eyebrow">{workspaceCase?.displayName ?? '虛構展示個案'}｜虛構展示個案</p><h1>{TASK_LABELS[task]}</h1><p>{task === 'question' ? '先記下想確認的問題，尚不提供獨立回覆或分流' : task === 'help' ? '說明需要什麼協助，再確認邀請對象與安排' : '先記下重要變化，再確認來源與誰可以查看'}</p></header>
+      <Link className="text-button" to={returnPath}>返回{search.get('returnTo') === 'actions' ? '協助進度' : search.get('returnTo') === 'timeline' ? '照顧動態' : '個案首頁'}</Link>
+      {(task === 'question' || form.kind === 'QUESTION') && <section className="v2-card" role="note"><h2>目前可以先記錄問題</h2><p>不必指定專業人員，送出後可在照顧動態查看原始問題</p><p>獨立回覆、分流與回覆歷史尚未提供，這次不會自動通知他人，也不代表有人必須立即回答</p></section>}
+      {task === 'help' && <p role="note">這會記錄照顧安排並建立協助邀請，對方明確接受前，尚未接手責任</p>}
+      {contextChanged && <div className="form-message error" role="alert"><p>個案、使用身分或任務已改變，原填寫內容尚未送出</p><button className="secondary-button" type="button" onClick={restart}>清除草稿並使用目前個案與身分</button></div>}
+      {!activePath && <p role="alert">目前沒有可用的記錄權限，請返回個案首頁確認使用身分</p>}
+
+      <form className="v2-card form-stack v2-quick-update" onSubmit={submit} noValidate>
         {error && <p className="form-message error" role="alert">{error}</p>}
-        <label>類型<select value={form.kind} onChange={(event) => update('kind', event.target.value as NewUpdateInput['kind'])}><option value="OBSERVATION">觀察</option><option value="ARRANGEMENT">照顧安排</option><option value="QUESTION">問題</option></select></label>
-        <div className="v2-form-row"><label>發生日期<input type="date" value={form.occurredDate} onChange={(event) => update('occurredDate', event.target.value)} required /></label><label>發生時間<input type="time" value={form.occurredTime} onChange={(event) => update('occurredTime', event.target.value)} required /></label></div>
-        <label>內容<textarea rows={5} value={form.content} onChange={(event) => update('content', event.target.value)} placeholder="例如：今天沐浴時注意到左手臂有一小片泛紅，長輩表示沒有疼痛" required /></label>
-        <label>來源<input value={form.source} onChange={(event) => update('source', event.target.value)} placeholder="例如：家屬電話回報、日照服務觀察" required /></label>
-        <div className="v2-form-row"><label>本次使用身分<input value={activePath ? DEMO_ROLE_LABELS[activePath.grant.actingRole] : '目前沒有可用身分'} readOnly /></label><label>使用目的<input value={activePath?.grant.purpose ?? '目前沒有可用目的'} readOnly /></label></div>
-        <label>分享範圍<select value={form.sharingScope} onChange={(event) => update('sharingScope', event.target.value as SharingScope)}>{scopeOptions.map((scope) => <option value={scope} key={scope}>{scope === 'AUTHOR_ONLY' ? '僅作者' : scope === 'SHARED_CARE' ? '共同照顧' : scope === 'FAMILY_ONLY' ? '僅家庭' : '直接參與者'}</option>)}</select></label>
-        <p className="v2-scope-note">這是 UI 模擬，不代表正式 RLS 或權限驗證；操作以唯一的具體身分與成員關係路徑投影。</p>
-        <label className="v2-check"><input type="checkbox" checked={form.needsAction} onChange={(event) => update('needsAction', event.target.checked)} /><span>這筆變化需要建立後續處理事項</span></label>
-        {form.needsAction && <div className="v2-followup-fields"><label>責任類型<select value={form.responsibilityKind ?? ''} onChange={(event) => update('responsibilityKind', (event.target.value || undefined) as PrototypeResponsibilityKind | undefined)}><option value="">請選擇這項責任的性質</option>{Object.entries(RESPONSIBILITY_KIND_LABELS).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label><p className="v2-scope-note">「聯絡／協調」不代表此人會親自提供照顧；「實際照顧」表示接受後預期由本人執行指定事項。</p><label>照顧活動分類<select value={form.activityCategory ?? ''} onChange={(event) => update('activityCategory', (event.target.value || undefined) as PrototypeCareActivityCategory | undefined)}><option value="">請選擇家人容易理解的分類</option>{Object.entries(CARE_ACTIVITY_CATEGORY_LABELS).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label><div className="v2-form-row"><label>發生方式<select value={form.temporalPattern?.recurrence ?? ''} onChange={(event) => update('temporalPattern', { recurrence: event.target.value as PrototypeRecurrence })}><option value="DAILY">每天</option><option value="ONE_TIME">單次</option></select></label>{form.temporalPattern?.recurrence === 'ONE_TIME' && <label>發生日期<input type="date" value={form.temporalPattern.date ?? ''} onChange={(event) => update('temporalPattern', { recurrence: 'ONE_TIME', date: event.target.value })} /></label>}</div><div className="v2-form-row"><label>時段<select value={form.careTime?.daypart ?? ''} onChange={(event) => update('careTime', { ...form.careTime!, daypart: event.target.value as PrototypeDaypart })}>{Object.entries(DAYPART_LABELS).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label><label>時間彈性<select value={form.careTime?.flexibility ?? ''} onChange={(event) => update('careTime', { ...form.careTime!, flexibility: event.target.value as PrototypeTimeFlexibility })}>{Object.entries(TIME_FLEXIBILITY_LABELS).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label></div><div className="v2-form-row"><label>確切時間（選填）<input type="time" value={form.careTime?.exactTime ?? ''} onChange={(event) => update('careTime', { ...form.careTime!, exactTime: event.target.value || undefined, timeWindow: undefined })} /></label><label>時間範圍（選填）<span className="v2-form-row"><input aria-label="時間範圍開始" type="time" value={form.careTime?.timeWindow?.start ?? ''} onChange={(event) => update('careTime', { ...form.careTime!, exactTime: undefined, timeWindow: event.target.value ? { start: event.target.value, end: form.careTime?.timeWindow?.end ?? '' } : undefined })} /><input aria-label="時間範圍結束" type="time" value={form.careTime?.timeWindow?.end ?? ''} onChange={(event) => update('careTime', { ...form.careTime!, exactTime: undefined, timeWindow: event.target.value ? { start: form.careTime?.timeWindow?.start ?? '', end: event.target.value } : undefined })} /></span></label></div><label>指定虛構負責人<select value={form.assignee ? `${form.assignee.identityId}|${form.assignee.membershipId}` : ''} onChange={(event) => { const matches = assigneeOptions.filter(({ participant }) => `${participant.identityId}|${participant.membershipId}` === event.target.value); if (matches.length > 1) throw new Error('MULTIPLE_EXACT_ASSIGNEE_OPTIONS'); const option = matches[0]; update('assignee', option?.participant); update('assigneeDisplayRole', option?.displayRole); }}><option value="">請選擇具名負責人</option>{assigneeOptions.map((option) => <option value={`${option.participant.identityId}|${option.participant.membershipId}`} key={`${option.participant.identityId}|${option.participant.membershipId}`}>{option.displayName}（{DEMO_ROLE_LABELS[option.displayRole]}）</option>)}</select></label><label>希望回覆時間<input type="datetime-local" value={form.responseRequestedBy ?? ''} onChange={(event) => update('responseRequestedBy', event.target.value)} /></label><label>處理事項期限（不是希望回覆時間）<input type="datetime-local" value={form.dueAt} onChange={(event) => update('dueAt', event.target.value)} /></label><p>建立後會先顯示「等待接受」，不會假設對方已同意處理或已有照顧者</p></div>}
-        <div className="v2-form-actions"><button className="primary-button" type="submit">加入虛構時間軸</button><button className="secondary-button" type="button" onClick={() => navigate(-1)}>取消</button></div>
+        <h2>記下這次照顧情況</h2>
+        <p className="v2-quick-help">內容、來源與日期時間必填，送出前請確認分享範圍</p>
+        {task === 'record' && <label>類型<select value={form.kind} onChange={(event) => update('kind', event.target.value as NewUpdateInput['kind'])}><option value="OBSERVATION">觀察</option><option value="ARRANGEMENT">照顧安排</option><option value="QUESTION">問題</option></select></label>}
+
+        <label>內容<textarea rows={3} name="content" aria-invalid={Boolean(fieldErrors.content)} aria-describedby={fieldErrors.content ? "update-error-content" : undefined} value={form.content} onChange={(event) => update('content', event.target.value)} placeholder="例如：今天沐浴時注意到左手臂有一小片泛紅，長輩表示沒有疼痛" required />{hint("content")}</label>
+        <div className="v2-quick-source" role="group" aria-label="快速選擇資訊來源">
+          <p>這些資訊從哪裡來？選擇符合實際情況的來源，也可以自行填寫</p>
+          <div className="v2-quick-source-options">{SOURCE_CHOICES.map((source) => <button className="secondary-button" type="button" key={source} aria-pressed={form.source === source} onClick={() => update('source', source)}>{source}</button>)}</div>
+        </div>
+        <label>來源<input name="source" aria-invalid={Boolean(fieldErrors.source)} aria-describedby={fieldErrors.source ? "update-error-source" : undefined} value={form.source} onChange={(event) => update('source', event.target.value)} placeholder="例如：家屬電話回報、日照服務觀察" required />{hint("source")}</label>
+        <p className="v2-quick-help">可補充誰告知、透過什麼方式得知，不確定時請先確認</p>
+        <div className="v2-form-row"><label>發生日期<input type="date" name="occurredDate" aria-invalid={Boolean(fieldErrors.occurredDate)} aria-describedby={fieldErrors.occurredDate ? "update-error-occurredDate" : undefined} value={form.occurredDate} onChange={(event) => update('occurredDate', event.target.value)} required />{hint("occurredDate")}</label>
+          <label>發生時間<input type="time" name="occurredTime" aria-invalid={Boolean(fieldErrors.occurredTime)} aria-describedby={fieldErrors.occurredTime ? "update-error-occurredTime" : undefined} value={form.occurredTime} onChange={(event) => update('occurredTime', event.target.value)} required />{hint("occurredTime")}</label></div>
+        <p className="v2-quick-help">預填的是展示日期與時間，請依這筆紀錄的實際情況確認或修改</p>
+        <label>誰可以查看<select value={form.sharingScope} onChange={(event) => update('sharingScope', event.target.value as SharingScope)}>{scopeOptions.map((scope) => <option value={scope} key={scope}>{UX_SHARING_SCOPE_LABELS[scope]}</option>)}</select></label>
+        {form.sharingScope === 'DIRECT_PARTICIPANTS' && <p className="v2-scope-note">{DIRECT_PARTICIPANTS_EXPLANATION}</p>}
+        <details className="v2-quick-details">
+          <summary>查看本次使用身分與資料用途</summary>
+          <div className="form-stack">
+        <div className="v2-form-row"><label>本次使用身分<input value={activePath ? DEMO_ROLE_LABELS[activePath.grant.actingRole] : '目前沒有可用身分'} readOnly /></label>
+          <label>這次資料的用途<input value={activePath?.grant.purpose ?? '目前沒有可用目的'} readOnly /></label></div>
+        <p className="v2-scope-note">{PURPOSE_EXPLANATION}</p>
+          <p className="v2-quick-help">這是虛構資料 Prototype，仍依目前身分與個案授權檢查，不代表正式 Backend 驗證</p>
+          </div>
+        </details>
+        {task !== 'help' && <label className="v2-check"><input type="checkbox" checked={form.needsAction} onChange={(event) => toggleActionInvitation(event.target.checked)} /><span>這筆紀錄需要邀請成員協助處理</span></label>}
+        {form.needsAction && <div className="v2-followup-fields v2-quick-invitation"><h2>邀請成員協助</h2><p>請補齊協助內容與時間，送出後仍需等待對方接受</p><label>責任類型<select name="responsibilityKind" aria-invalid={Boolean(fieldErrors.responsibilityKind)} aria-describedby={fieldErrors.responsibilityKind ? "update-error-responsibilityKind" : undefined} value={form.responsibilityKind ?? ''} onChange={(event) => update('responsibilityKind', (event.target.value || undefined) as PrototypeResponsibilityKind | undefined)}><option value="">請選擇這項責任的性質</option>{Object.entries(RESPONSIBILITY_KIND_LABELS).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select>{hint("responsibilityKind")}</label><p className="v2-scope-note">「聯絡／協調」不代表此人會親自提供照顧；「實際照顧」表示接受後預期由本人執行指定事項。</p><label>照顧活動分類<select name="activityCategory" aria-invalid={Boolean(fieldErrors.activityCategory)} aria-describedby={fieldErrors.activityCategory ? "update-error-activityCategory" : undefined} value={form.activityCategory ?? ''} onChange={(event) => update('activityCategory', (event.target.value || undefined) as PrototypeCareActivityCategory | undefined)}><option value="">請選擇家人容易理解的分類</option>{Object.entries(CARE_ACTIVITY_CATEGORY_LABELS).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select>{hint("activityCategory")}</label>
+          <div className="v2-form-row"><label>發生方式<select name="recurrence" aria-invalid={Boolean(fieldErrors.recurrence)} aria-describedby={fieldErrors.recurrence ? "update-error-recurrence" : undefined} value={form.temporalPattern?.recurrence ?? ''} onChange={(event) => update('temporalPattern', { recurrence: event.target.value as PrototypeRecurrence })}><option value="DAILY">每天</option><option value="ONE_TIME">單次</option></select>{hint("recurrence")}</label>{form.temporalPattern?.recurrence === 'ONE_TIME' && <label>發生日期<input type="date" name="needDate" aria-invalid={Boolean(fieldErrors.needDate)} aria-describedby={fieldErrors.needDate ? "update-error-needDate" : undefined} value={form.temporalPattern.date ?? ''} onChange={(event) => update('temporalPattern', { recurrence: 'ONE_TIME', date: event.target.value })} />{hint("needDate")}</label>}</div><div className="v2-form-row"><label>時段<select name="daypart" aria-invalid={Boolean(fieldErrors.daypart)} aria-describedby={fieldErrors.daypart ? "update-error-daypart" : undefined} value={form.careTime?.daypart ?? ''} onChange={(event) => update('careTime', { ...form.careTime!, daypart: event.target.value as PrototypeDaypart })}>{Object.entries(DAYPART_LABELS).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select>{hint("daypart")}</label>
+          <label>時間彈性<select value={form.careTime?.flexibility ?? ''} onChange={(event) => update('careTime', { ...form.careTime!, flexibility: event.target.value as PrototypeTimeFlexibility })}>{Object.entries(TIME_FLEXIBILITY_LABELS).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label></div><details className="v2-quick-details"><summary>補充精確時間或時間範圍（選填）</summary><div className="v2-form-row"><label>確切時間（選填）<input type="time" value={form.careTime?.exactTime ?? ''} onChange={(event) => update('careTime', { ...form.careTime!, exactTime: event.target.value || undefined, timeWindow: undefined })} /></label>
+          <label>時間範圍（選填）<span className="v2-form-row"><input aria-label="時間範圍開始" type="time" value={form.careTime?.timeWindow?.start ?? ''} onChange={(event) => update('careTime', { ...form.careTime!, exactTime: undefined, timeWindow: event.target.value ? { start: event.target.value, end: form.careTime?.timeWindow?.end ?? '' } : undefined })} /><input aria-label="時間範圍結束" type="time" value={form.careTime?.timeWindow?.end ?? ''} onChange={(event) => update('careTime', { ...form.careTime!, exactTime: undefined, timeWindow: event.target.value ? { start: form.careTime?.timeWindow?.start ?? '', end: event.target.value } : undefined })} /></span></label></div></details><label>邀請哪位展示成員幫忙<select name="assignee" aria-invalid={Boolean(fieldErrors.assignee)} aria-describedby={fieldErrors.assignee ? "update-error-assignee" : undefined} value={form.assignee ? `${form.assignee.identityId}|${form.assignee.membershipId}` : ''} onChange={(event) => { const matches = assigneeOptions.filter(({ participant }) => `${participant.identityId}|${participant.membershipId}` === event.target.value); if (matches.length > 1) throw new Error('MULTIPLE_EXACT_ASSIGNEE_OPTIONS'); const option = matches[0]; update('assignee', option?.participant); update('assigneeDisplayRole', option?.displayRole); }}><option value="">請選擇協助成員</option>{assigneeOptions.map((option) => <option value={`${option.participant.identityId}|${option.participant.membershipId}`} key={`${option.participant.identityId}|${option.participant.membershipId}`}>{option.displayName}（{DEMO_ROLE_LABELS[option.displayRole]}）</option>)}</select>{hint("assignee")}</label>
+          <label>希望回覆時間<input type="datetime-local" name="responseRequestedBy" aria-invalid={Boolean(fieldErrors.responseRequestedBy)} aria-describedby={fieldErrors.responseRequestedBy ? "update-error-responseRequestedBy" : undefined} value={form.responseRequestedBy ?? ''} onChange={(event) => update('responseRequestedBy', event.target.value)} />{hint("responseRequestedBy")}</label>
+          <label>處理事項期限（不是希望回覆時間）<input type="datetime-local" name="dueAt" aria-invalid={Boolean(fieldErrors.dueAt)} aria-describedby={fieldErrors.dueAt ? "update-error-dueAt" : undefined} value={form.dueAt} onChange={(event) => update('dueAt', event.target.value)} />{hint("dueAt")}</label><p>建立後會顯示「等待對方接手」，對方接受前尚未接手責任</p></div>}
+        <section className="v2-quick-review" aria-label="送出前確認">
+          <h2>送出前確認</h2>
+          <p>誰可以查看：{UX_SHARING_SCOPE_LABELS[form.sharingScope]}</p>
+          <p>{form.needsAction ? '這次會建立照顧紀錄並送出協助邀請，對方尚未接受' : form.kind === 'QUESTION' ? '這次只記錄問題，不會自動通知或指定回覆者' : '這次只建立照顧紀錄，不會送出協助邀請'}</p>
+        </section>
+        {error && <p className="form-message error" role="status">{error}</p>}
+        <div className="v2-form-actions"><button className="primary-button" type="submit" disabled={contextChanged || !activePath}>{form.needsAction ? '記錄並送出協助邀請' : task === 'question' ? '記錄問題' : '記錄照顧情況'}</button><button className="secondary-button" type="button" onClick={() => navigate(returnPath)}>取消</button></div>
       </form>
+      <details className="v2-card v2-quick-details"><summary>其他展示工具</summary>
+      <div className="v2-card v2-ai-entry"><div><strong>想先把一段照顧描述整理成草稿？</strong><p>AI 整理助手是虛構資料 Prototype，不會直接建立正式照顧紀錄。</p></div><Link className="secondary-button" to={`/v2/prototype/cases/${caseId}/ai-care-draft`}>使用 AI 整理助手</Link></div>
+      </details>
     </section>
   );
 }

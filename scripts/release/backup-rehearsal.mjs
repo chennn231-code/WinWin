@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {mkdtempSync,writeFileSync,mkdirSync} from 'node:fs';
+import {join} from 'node:path';
+import {randomBytes,createHash} from 'node:crypto';
+import {encryptedBackup,decryptBackup,decryptBackupArchive,sequenceAclRestoreSql} from './backup.mjs';
+import {container,sql,root} from '../../app/integration/releaseEnvironment.mjs';
+const run=mkdtempSync('/private/tmp/winwin-backup-drill-');const database='winwin_restore_drill_'+process.pid;
+assert(/^winwin_restore_drill_[0-9]+$/.test(database));const evidence=process.env.WINWIN_RELEASE_EVIDENCE||join(root,'docs/reports/release-readiness-20261208');mkdirSync(evidence,{recursive:true});
+const results=[];const hash=s=>createHash('sha256').update(s).digest('hex');
+const db=(name,input)=>execFileSync('docker',['exec','-i',container,'psql','-X','-At','-v','ON_ERROR_STOP=1','-U','postgres','-d',name],{input,encoding:'utf8',maxBuffer:16*1024*1024,stdio:['pipe','pipe','pipe']});
+let created=false;let stage='snapshot';let catalogDifferences=[];
+try{
+ const tables=sql("SELECT schemaname||'.'||tablename FROM pg_tables WHERE schemaname IN ('public','winwin_private','v2_private') OR (schemaname='auth' AND tablename IN ('users','identities','mfa_factors')) ORDER BY schemaname,tablename;").trim().split('\n');
+ const query=tables.map(n=>{const [s,t]=n.split('.');return `SELECT '${n}:'||md5(coalesce(string_agg(to_jsonb(t)::TEXT,'' ORDER BY to_jsonb(t)::TEXT),'')) FROM "${s}"."${t}" t;`;}).join('\n');
+ const ownership="SELECT n.nspname||'.'||c.relname||':'||pg_get_userbyid(c.relowner)||':'||coalesce((SELECT string_agg(x.grantor::TEXT||'/'||x.grantee::TEXT||'/'||x.privilege_type||'/'||x.is_grantable::TEXT,';' ORDER BY x.grantor,x.grantee,x.privilege_type,x.is_grantable) FROM aclexplode(coalesce(c.relacl,acldefault(CASE WHEN c.relkind='S' THEN 'S'::\"char\" ELSE 'r'::\"char\" END,c.relowner))) x),'')||':'||c.relrowsecurity||':'||c.relforcerowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('public','auth','v2_private','winwin_private') AND c.relkind IN ('r','p','v','m','S') ORDER BY 1;";const beforeOwnership=db('postgres',ownership);
+ const before=db('postgres',query);const password=randomBytes(48).toString('base64');const path=join(run,'rehearsal.dump.enc');const backup=encryptedBackup(path,password);
+ execFileSync('docker',['exec',container,'createdb','-U','postgres',database],{stdio:'pipe'});created=true;db(database,'DROP SCHEMA public CASCADE;');
+ const extensions=sql("SELECT e.extname||':'||n.nspname FROM pg_extension e JOIN pg_namespace n ON n.oid=e.extnamespace WHERE e.extname IN ('pgcrypto','uuid-ossp');").trim().split('\n');
+ for(const entry of extensions){if(!entry)continue;const [name,schema]=entry.split(':');db(database,`CREATE SCHEMA IF NOT EXISTS "${schema}"; CREATE EXTENSION IF NOT EXISTS "${name}" WITH SCHEMA "${schema}";`);}
+ assert.throws(()=>decryptBackup(path,'incorrect-passphrase-for-negative-test'));results.push({check:'authenticated encryption rejects wrong backup key',result:'PASS'});
+ stage='decrypt';const archive=decryptBackupArchive(path,password),dump=archive.dump;
+ stage='pg-restore';execFileSync('docker',['exec','-i',container,'pg_restore','-U','supabase_admin','--dbname',database,'--exit-on-error'],{input:dump,maxBuffer:16*1024*1024,stdio:['pipe','pipe','pipe']});dump.fill(0);
+ stage='sequence-acl-restoration';execFileSync('docker',['exec','-i',container,'psql','-X','-v','ON_ERROR_STOP=1','-U','supabase_admin','-d',database],{input:sequenceAclRestoreSql(archive.sequenceAcls),stdio:['pipe','pipe','pipe']});
+ stage='restored-row-comparison';const restored=db(database,query);assert.equal(restored,before);stage='restored-permission-comparison';const afterOwnership=db(database,ownership);const expected=new Map(beforeOwnership.trim().split('\n').map(x=>[x.split(':')[0],x]));catalogDifferences=afterOwnership.trim().split('\n').filter(x=>expected.get(x.split(':')[0])!==x).map(x=>({object:x.split(':')[0],expected:expected.get(x.split(':')[0]),actual:x}));assert.equal(afterOwnership,beforeOwnership);results.push({check:'encrypted backup restored to disposable database with all Core/private/Auth identity rows identical',result:'PASS',tables:tables.length,snapshotSha256:hash(before),encryptedBytes:backup.bytes,ownershipAclRlsSha256:hash(beforeOwnership)});
+ stage='restored-session-invalidation';db(database,'DELETE FROM auth.refresh_tokens; DELETE FROM auth.sessions;');assert.equal(db(database,'SELECT count(*) FROM auth.sessions;').trim(),'0');assert.equal(db(database,query),before);
+ results.push({check:'restoration invalidates restored login sessions while preserving accounts, identity links and care history',result:'PASS'});
+ stage='transaction-rollback';let failed=false;try{db(database,'BEGIN; CREATE TABLE winwin_private.release_atomicity_probe(id INTEGER); SELECT 1/0; COMMIT;');}catch{failed=true;}assert(failed);assert.equal(db(database,"SELECT to_regclass('winwin_private.release_atomicity_probe') IS NULL;").trim(),'t');
+ assert.equal(db(database,query),before);results.push({check:'failed additive migration transaction rolls back without partial schema or record changes',result:'PASS'});
+ assert.equal(db('postgres',query),before);results.push({check:'source review database remains unchanged by restoration rehearsal',result:'PASS'});
+}catch(error){const diagnostic=String(error.stderr??'');const categories=['already exists','does not exist','permission denied','must be owner','could not execute query','extension','schema','not a superuser'].filter(x=>diagnostic.toLowerCase().includes(x));results.push({check:'backup/restore rehearsal',result:'FAIL',stage,categories,catalogDifferences,missingObjects:[...diagnostic.matchAll(/(?:function|relation|type|role) ["']?([a-z_][a-z0-9_.(), ]{0,100})["']? does not exist/g)].map(m=>m[1]),reason:'Restore or preservation check failed; sensitive subprocess diagnostics suppressed'});process.exitCode=1;}
+finally{if(created)execFileSync('docker',['exec',container,'dropdb','-U','postgres',database],{stdio:'pipe'});writeFileSync(join(evidence,'backup-rehearsal.json'),JSON.stringify({at:new Date().toISOString(),results,scope:'isolated synthetic Core/Auth database; encrypted rehearsal key existed only in process memory and was not retained'},null,2));for(const r of results)console.log(r.result+': '+r.check);}

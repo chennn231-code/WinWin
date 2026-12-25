@@ -1,0 +1,4 @@
+d5b124b0d2398705f6ae6538bd5cb4bfec8a75dc18cdafdf0a64bf22c4bd76b5  app/src/core-mvp/CoreRoutes.tsx
+935f588166415292e9aaf684a8af40779b358030f458c2ae7ea046af11056351  app/src/core-mvp/CollaborationWorkspace.tsx
+e9b8323c9ba671bf0b6cabe5bea86249f5922f6fd13bdb0db3a70c9a769da594  app/src/core-mvp/core-mvp.css
+ddc72c640554673b908ad4333a07c30530f6af7c74e30f42f5b0c73d0a4d36fd  app/integration/release.acceptance.mjs

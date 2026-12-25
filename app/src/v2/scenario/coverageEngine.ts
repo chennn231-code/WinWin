@@ -2,7 +2,7 @@ import { deriveCurrentPrototypeResponsibilityCycle, sameParticipant } from '../s
 import type { PrototypeAction, PrototypeState } from '../types/prototype';
 import type { CareInterruptionScenario, CoverageAnalysis, CoverageReasonCode, CoverageResult, CoverageStatus } from './model';
 import { COVERAGE_REASON_EXPLANATIONS } from './presentation';
-import { careNeedSourceActions } from './careNeedModel';
+import { careNeedSourceActions } from './factAdapter';
 
 const priority: Record<CoverageStatus, number> = { UNCOVERED: 0, UNCONFIRMED: 1, UNKNOWN: 2, COVERED: 3 };
 
