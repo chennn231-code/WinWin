@@ -6,6 +6,8 @@ import {resolve,dirname,join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {randomUUID} from 'node:crypto';
 import {createClient} from '@supabase/supabase-js';
+const playwrightModule=process.env.WINWIN_PLAYWRIGHT_MODULE;
+if(!playwrightModule){console.error('Set WINWIN_PLAYWRIGHT_MODULE to the installed Playwright index.mjs path before running local browser acceptance.');process.exit(2);}
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 const work=process.env.WINWIN_LOCAL_WORKDIR||'/private/tmp/winwin-core-local-20261208';
 const evidence=process.env.WINWIN_EVIDENCE_ROOT||join(root,'app/integration/evidence-core');mkdirSync(evidence,{recursive:true});
@@ -79,7 +81,7 @@ pass('revocation rejects subsequent reads/writes, closes unfinished responsibili
 await a.client.auth.signOut();await a.client.auth.signInWithPassword({email:a.email,password});assert.equal((await rpc(a.client,'winwin_core_case',{p_selected_identity_id:a.id,p_case_id:cid})).questions[0].state,'RESOLVED');
 pass('real logout/login retains persisted records and independent question history');
 if(process.env.WINWIN_SKIP_BROWSER!=='1') {
- const module=process.env.WINWIN_PLAYWRIGHT_MODULE||'/Users/chenyuting/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs';
+ const module=playwrightModule;
  const {chromium}=await import(pathToFileURL(module).href);
  server=spawn(process.execPath,['node_modules/vite/bin/vite.js','--host','127.0.0.1','--port','5190','--strictPort'],{cwd:join(root,'app'),env:{...process.env,VITE_SUPABASE_URL:url,VITE_SUPABASE_PUBLISHABLE_KEY:key},stdio:'ignore'});
  for(let n=0;n<100;n++){try{if((await fetch('http://127.0.0.1:5190')).ok)break;}catch{}await new Promise(r=>setTimeout(r,100));}

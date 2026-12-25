@@ -43,3 +43,7 @@ npm run build
 ## Historical deployment note
 
 Repository 內的舊部署 URL、舊 Production branch 敘述與早期 Supabase 遠端驗證紀錄，只能視為歷史 evidence；不得據此宣稱目前 Production cutover、完整安全 enforcement 或正式照護服務已完成。
+
+## 本機真實瀏覽器驗收
+
+執行 `integration/release.acceptance.mjs`、`integration/release.reassignment.mjs` 或 `integration/coreCollaboration.local.mjs` 前，請先設定 `WINWIN_PLAYWRIGHT_MODULE` 為已安裝 Playwright 的 `index.mjs` 絕對路徑。未設定時腳本會在建立測試資料前停止。瀏覽器可由 `WINWIN_BROWSER_EXECUTABLE` 指定。驗收僅適用於獨立的本機虛構資料環境，輸出須指定新的證據目錄。
