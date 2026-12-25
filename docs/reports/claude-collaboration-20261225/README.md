@@ -1,6 +1,6 @@
 # WinWin｜Codex × Claude 第一輪協作
 
-日期：2026-12-25。工作區為 Downloads 下的開發副本；未同步桌面、USB 或 GitHub，未部署。本輪建立了 [Claude 協作對話](https://claude.ai/chat/269cfef4-7b85-3a7f-81c1-59b616363322)，由 Codex 透過桌面介面轉交摘要、現況、測試結果與審查請求。這是介面訊息交接，並非 API 或背景自動同步。
+日期：2026-12-25。工作區為 Downloads 下的開發副本；未同步桌面、USB 或 GitHub，未部署。本輪建立了 [Claude 協作對話]([internal collaboration conversation])，由 Codex 透過桌面介面轉交摘要、現況、測試結果與審查請求。這是介面訊息交接，並非 API 或背景自動同步。
 
 ## 分工與範圍
 
@@ -29,7 +29,7 @@ Claude 唯讀盤點產品契約、程式與驗證紀錄，在隔離副本重現�
 
 ## 限制與下一步
 
-Docker CLI、Supabase CLI、既有 Playwright module 及 Chrome executable 存在，但 `docker info` 無法連接 daemon：`/Users/chenyuting/.docker/run/docker.sock` 不存在。未啟動 Docker 或變更系統設定。本輪未重跑真實資料庫、A 撤銷 B 後改派 C 並由 C 接受、手機尺寸／純鍵盤瀏覽器或實體手機驗收。jsdom 的命令參數驗證不能替代資料庫責任歷史與問題狀態驗收。
+Docker CLI、Supabase CLI、既有 Playwright module 及 Chrome executable 存在，但 `docker info` 無法連接 daemon：`[local workspace path]` 不存在。未啟動 Docker 或變更系統設定。本輪未重跑真實資料庫、A 撤銷 B 後改派 C 並由 C 接受、手機尺寸／純鍵盤瀏覽器或實體手機驗收。jsdom 的命令參數驗證不能替代資料庫責任歷史與問題狀態驗收。
 
 README／PLAN 與較新實作紀錄有落差；最新進度參照 12/09 Current Status overlay 與 12/24 報告，再以實際程式與新驗證為準。已解決問題是否可直接再指派新工作，屬待確認產品決策，未併入此輪。
 

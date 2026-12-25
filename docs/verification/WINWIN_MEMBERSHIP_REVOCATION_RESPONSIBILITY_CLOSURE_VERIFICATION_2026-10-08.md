@@ -108,7 +108,7 @@ Upgrade with complete prior application suite and new gates:
 
 ```sh
 SLICE1B_BROWSER_EXECUTABLE='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' \
-SLICE1B_PLAYWRIGHT_MODULE=/Users/chenyuting/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs \
+SLICE1B_PLAYWRIGHT_MODULE=[local workspace path] \
 SLICE1B_EVIDENCE_OUTPUT=/private/tmp/winwin-membership-revocation-20261008-upgrade \
 bash scripts/verification/verify-winwin-membership-revocation-local.sh
 ```
@@ -118,7 +118,7 @@ Fresh current 020 plus the same complete new/old suite:
 ```sh
 MEMBERSHIP_REVOCATION_VERIFY=true MEMBERSHIP_REVOCATION_FRESH_VERIFY=true \
 SLICE1B_BROWSER_EXECUTABLE='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' \
-SLICE1B_PLAYWRIGHT_MODULE=/Users/chenyuting/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs \
+SLICE1B_PLAYWRIGHT_MODULE=[local workspace path] \
 SLICE1B_EVIDENCE_OUTPUT=/private/tmp/winwin-membership-revocation-20261008-fresh \
 bash scripts/verification/verify-winwin-slice-1i-local.sh
 ```

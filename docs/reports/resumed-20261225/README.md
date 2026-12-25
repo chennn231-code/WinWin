@@ -49,7 +49,7 @@
 
 ## Claude 複核阻擋與剩餘事項
 
-已沿用 Claude 上輪指出的驗收與缺口清單。此次嘗試恢復 WinWin 對話時，桌面工具先回傳 `noWindowsAvailable`，重新 getApp 再回傳 `cgWindowNotFound`；因此沒有把新差異冒充已由 Claude 複核。需在此 Mac 開啟可讀取的 [Claude WinWin 對話](https://claude.ai/chat/269cfef4-7b85-3a7f-81c1-59b616363322) 後交付本報告、diff 與證據。
+已沿用 Claude 上輪指出的驗收與缺口清單。此次嘗試恢復 WinWin 對話時，桌面工具先回傳 `noWindowsAvailable`，重新 getApp 再回傳 `cgWindowNotFound`；因此沒有把新差異冒充已由 Claude 複核。需在此 Mac 開啟可讀取的 [Claude WinWin 對話]([internal collaboration conversation]) 後交付本報告、diff 與證據。
 
 外部寄信仍缺供應商、已驗證寄件者與安全設定位置；實體手機缺裝置／系統／瀏覽器與可信任連線方式；正式部署缺目標環境、網域、callback 與遠端操作授權。婉拒／收回工作、協作者擴權、同名識別及已解決問題再指派等產品規則仍待決策，沒有自行擴權。全專案正式發布尚未完成。
 

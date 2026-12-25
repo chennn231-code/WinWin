@@ -67,7 +67,7 @@ Browser verification on this machine:
 
 ```sh
 SLICE1B_BROWSER_EXECUTABLE='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' \
-SLICE1B_PLAYWRIGHT_MODULE=/Users/chenyuting/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs \
+SLICE1B_PLAYWRIGHT_MODULE=[local workspace path] \
 SLICE1B_EVIDENCE_OUTPUT=/private/tmp/winwin-slice1b-20261007 \
 bash scripts/verification/verify-winwin-slice-1b-local.sh
 ```

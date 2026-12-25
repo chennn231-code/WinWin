@@ -37,7 +37,7 @@ Run from the repository root with Docker, Supabase CLI, Chrome and Playwright av
 
 ```sh
 SLICE1B_BROWSER_EXECUTABLE='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' \
-SLICE1B_PLAYWRIGHT_MODULE=/Users/chenyuting/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs \
+SLICE1B_PLAYWRIGHT_MODULE=[local workspace path] \
 SLICE1B_EVIDENCE_OUTPUT=/private/tmp/winwin-membership-issuance-20261008 \
 bash scripts/verification/verify-winwin-membership-issuance-local.sh
 ```

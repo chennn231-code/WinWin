@@ -35,7 +35,7 @@ node app/integration/release.reassignment.mjs
 
 ## Claude 協作
 
-對話：https://claude.ai/chat/269cfef4-7b85-3a7f-81c1-59b616363322
+對話：[internal collaboration conversation]
 
 使用者已授權讀取 Claude 畫面、傳送 WinWin 摘要及分工。Claude 僅唯讀盤點／審查，不同時編輯專案。本輪分工訊息已送達，Claude 在 11:35 左右回覆完整審查。
 
