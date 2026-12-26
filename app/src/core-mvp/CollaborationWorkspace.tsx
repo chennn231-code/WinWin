@@ -76,7 +76,7 @@ function CollaborationWorkspaceContent({identityId,caseId,drafts}:{identityId:st
  const question=detail?.questions.find(q=>q.question_id===selectedQuestion);
  const acceptInvitation=(i:Invitation)=>void run('accept_invitation',{case_id:i.case_id,invitation_id:i.invitation_id,terms_hash:i.terms_hash,proposal_hash:i.proposal_hash});
  return <section className="core-card core-workspace"><nav aria-label="協作導覽"><Link to="/winwin/core">我的工作區</Link>{caseId&&<span> / 個案協作</span>}<button disabled={busy||loading} onClick={()=>void reload()}>更新資料</button></nav>
-  <p className="core-hint">未送出的草稿只在目前開啟的頁面暫存；重新載入頁面或登出後會清除。</p>
+  <p className="core-hint">草稿暫存在此頁，重新載入或登出會清除。</p>
   <h2 ref={heading} tabIndex={-1}>{caseId?(detail?.label??'個案協作'):'我的工作區'}</h2>
   {message&&<div ref={outcome} role="status" tabIndex={-1}>{message}</div>}{error&&<div ref={outcome} role="alert" data-kind={needsRefresh?'conflict':undefined} tabIndex={-1}><p>{error}</p><button disabled={busy} onClick={()=>void reload()}>重新讀取資料</button>{retry.current&&<button disabled={busy} onClick={()=>{if(retry.current)void run(retry.current.operation,retry.current.payload,true);}}>重試剛才操作</button>}</div>}
   {loading&&<p role="status">正在確認權限及讀取正式保存資料…</p>}

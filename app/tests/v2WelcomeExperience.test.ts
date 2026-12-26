@@ -30,7 +30,7 @@ describe('welcome preference and usable introduction', () => {
   it('shows first visit introduction without writing a preference before a choice', () => {
     expect(hasSeenWelcome()).toBe(false);
     const html = landing();
-    expect(html).toContain('讓照顧資訊不再只靠一個人');
+    expect(html).toContain('第一次使用 WinWin');
     for (const text of ['開始使用 WinWin', '了解更多', '略過']) expect(html).toContain(text);
     expect(storage.size).toBe(0);
   });

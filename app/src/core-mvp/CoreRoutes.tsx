@@ -89,7 +89,7 @@ export function CoreApp({ controller }: { controller: CoreSession }) {
       {state.accountId && <button className="core-logout" type="button" onClick={() => void controller.signOut()}>登出</button>}
       {state.email && <p className="core-account">目前帳號：{state.email}</p>}
       {state.accountId && <details className="core-security"><summary>帳號安全</summary><p>在遺失裝置或懷疑帳號遭使用時，可登出所有裝置。</p><button className="core-danger" disabled={state.busy} onClick={()=>void controller.signOutEverywhere()}>登出所有裝置</button></details>}
-      {!state.accountId && <p className="core-tagline">把照顧的每一件事，好好接在一起。</p>}
+      {!state.accountId && <p className="core-tagline">登入後查看個案與待處理的工作。</p>}
     </header>
     <details className="core-test-notice"><summary>測試環境，請使用虛構資料</summary><p>目前僅供隔離測試，尚未開放公開註冊。正式寄信及實體手機驗收尚未完成。</p></details>
     <div id="core-workspace" tabIndex={-1}>
@@ -102,7 +102,7 @@ export function CoreApp({ controller }: { controller: CoreSession }) {
     {state.phase === 'PASSWORD_RECOVERY' && <RecoveryForm controller={controller} />}
     {state.phase === 'READY' && state.identityId && <CollaborationWorkspace draftStore={drafts} key={`${state.accountId}:${state.identityId}:${caseId ?? ''}`} identityId={state.identityId} caseId={caseId} />}
     </div>
-    <footer className="core-footer"><p>照顧有來源，協作有回應。</p><Link to="/v2/prototype">返回展示入口</Link></footer>
+    <footer className="core-footer"><p>WinWin · 照顧協作</p><Link to="/v2/prototype">返回展示入口</Link></footer>
   </main>;
 }
 

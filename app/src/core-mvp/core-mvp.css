@@ -1,10 +1,10 @@
-/* WinWin Core：奶油白底、深綠操作色、向日葵黃點綴
+/* WinWin Core：紙色底、墨色文字，綠色保留給操作
    字級與間距一律用 rem，讓使用者放大文字時真的會變大 */
-body:has(.winwin-core) { background:#faf6ec; }
+body:has(.winwin-core) { background:#faf9f6; }
 .winwin-core {
-  --ink:#1f3a34; --muted:#55665f; --green:#1f5a4a; --green-deep:#164536;
-  --sun:#e0a100; --line:#dcd9c9; --field:#7c8f87; --paper:#fffdf8; --soft:#f1f3e8;
-  --danger:#9b2c2c; --radius:1rem;
+  --ink:#303731; --muted:#60675f; --green:#1f5a4a; --green-deep:#164536;
+  --sun:#e0a100; --line:#dcded7; --field:#7c8f87; --paper:#fffefb; --soft:#f2f3ee;
+  --danger:#9b2c2c; --radius:.25rem;
   max-width:72rem; margin:0 auto; padding:1.5rem 2rem 2rem; color:var(--ink);
   font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
   font-size:1.0625rem; line-height:1.65; overflow-wrap:anywhere;
@@ -30,14 +30,14 @@ body:has(.winwin-core) { background:#faf6ec; }
 .winwin-core .core-header:not(:has(.core-logout)) + .core-test-notice { max-width:32rem; margin-inline:auto; }
 .winwin-core .core-tagline { margin:0; color:var(--muted); }
 .winwin-core .core-security[open] { flex-basis:100%; }
-.winwin-core .core-test-notice { margin:.5rem 0 1rem; padding:0 .875rem; border-radius:.625rem; background:#faf0d3; color:#655128; font-size:.9375rem; }
+.winwin-core .core-test-notice { margin:.5rem 0 1rem; padding:0 .875rem; border-radius:.625rem; border-inline-start:2px solid #b78b3f; background:transparent; color:#655128; font-size:.9375rem; }
 .winwin-core .core-skip { position:absolute; left:1rem; top:.5rem; z-index:20; padding:.75rem 1rem; border-radius:.5rem; background:#fff; transform:translateY(-200%); }
 .winwin-core .core-skip:focus { transform:none; }
 
 /* 容器 */
-.winwin-core .core-card { padding:1.75rem 2rem 2rem; border:1px solid var(--line); border-radius:1.25rem; background:var(--paper); }
-.winwin-core .core-auth { max-width:32rem; margin:1.5rem auto; }
-.winwin-core article { margin:.75rem 0; padding:1.125rem 1.25rem; border:1px solid var(--line); border-radius:var(--radius); background:#fff; }
+.winwin-core .core-card { padding:1.75rem 0 2rem; border:0; border-radius:0; background:transparent; }
+.winwin-core .core-auth { max-width:30rem; margin:1.5rem auto; padding:1.75rem 0; border-top:1px solid var(--line); }
+.winwin-core article { margin:0; padding:1.25rem 0; border:0; border-top:1px solid var(--line); border-radius:0; background:transparent; }
 .winwin-core article > p:first-child { margin-top:0; }
 .winwin-core article > :is(p,form,.core-compose):last-child { margin-bottom:0; }
 .winwin-core section[id] { scroll-margin-top:1rem; }
@@ -50,17 +50,17 @@ body:has(.winwin-core) { background:#faf6ec; }
 .winwin-core .core-workspace > nav:first-child > a { display:inline-flex; align-items:center; min-height:2.75rem; }
 .winwin-core .core-workspace > nav:first-child button { margin-left:auto; }
 .winwin-core .core-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.5rem; margin:1rem 0 1.75rem; }
-.winwin-core .core-tabs :is(a,button) { display:flex; align-items:center; justify-content:center; min-height:2.75rem; padding:.375rem .5rem; border:0; border-radius:.625rem; background:#e9eddd; color:var(--green); font-weight:650; text-align:center; text-decoration:none; }
-.winwin-core .core-tabs :is(a,button):hover { background:#dbe5cf; }
+.winwin-core .core-tabs :is(a,button) { display:flex; align-items:center; justify-content:center; min-height:2.75rem; padding:.375rem .5rem; border:0; border-radius:0; border-bottom:2px solid var(--line); background:transparent; color:var(--green); font-weight:650; text-align:center; text-decoration:none; }
+.winwin-core .core-tabs :is(a,button):hover { background:var(--soft); border-bottom-color:var(--green); }
 .winwin-core .core-more::after { content:""; width:.45em; height:.45em; margin-left:.5em; border:solid currentColor; border-width:0 2px 2px 0; transform:translateY(-.15em) rotate(45deg); }
 .winwin-core .core-more[aria-expanded=true]::after { transform:translateY(.1em) rotate(225deg); }
 .winwin-core #core-more-links { grid-column:1/-1; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr)); gap:.5rem; }
 .winwin-core #core-more-links[hidden] { display:none; }
 
 /* 摘要：有待處理時才用向日葵黃提示 */
-.winwin-core .case-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:stretch; gap:.5rem; margin:0; }
-.winwin-core .case-summary a { display:flex; align-items:center; justify-content:space-between; gap:.25rem .75rem; min-height:2.75rem; padding:.75rem 1rem; border:1px solid var(--line); border-top:4px solid var(--line); border-radius:.75rem; background:#fff; color:var(--ink); text-decoration:none; }
-.winwin-core .case-summary a[data-active=true] { border-top-color:var(--sun); background:#fffaeb; }
+.winwin-core .case-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:stretch; gap:0; margin:0; }
+.winwin-core .case-summary a { display:flex; align-items:center; justify-content:space-between; gap:.25rem .75rem; min-height:2.75rem; padding:.75rem 1rem; border:0; border-inline-start:1px solid var(--line); border-radius:0; background:transparent; color:var(--ink); text-decoration:none; }
+.winwin-core .case-summary a[data-active=true] { color:var(--green); background:transparent; }
 .winwin-core .case-summary span { font-size:.9375rem; font-weight:600; line-height:1.4; }
 .winwin-core .case-summary strong { font-size:1.625rem; line-height:1.2; font-variant-numeric:tabular-nums; }
 
@@ -70,12 +70,12 @@ body:has(.winwin-core) { background:#faf6ec; }
 .winwin-core form { margin:.75rem 0; }
 .winwin-core fieldset { gap:1rem; margin:0; padding:0; border:0; }
 .winwin-core form { gap:1rem; }
-.winwin-core :is(input,select,textarea) { width:100%; min-width:0; min-height:3rem; padding:.625rem .75rem; border:1px solid var(--field); border-radius:.625rem; background:#fff; color:var(--ink); font:inherit; font-weight:400; line-height:1.5; }
+.winwin-core :is(input,select,textarea) { width:100%; min-width:0; min-height:3rem; padding:.625rem .75rem; border:1px solid var(--field); border-radius:.25rem; background:#fff; color:var(--ink); font:inherit; font-weight:400; line-height:1.5; }
 .winwin-core textarea { min-height:7rem; resize:vertical; }
 .winwin-core ::placeholder { color:var(--muted); opacity:1; }
 
 /* 按鈕：一張卡片只有一個實心主按鈕 */
-.winwin-core button { min-height:2.75rem; max-width:100%; padding:.5rem 1.125rem; border:1px solid var(--field); border-radius:.625rem; background:#fff; color:var(--green); font:inherit; font-weight:650; line-height:1.4; cursor:pointer; }
+.winwin-core button { min-height:2.75rem; max-width:100%; padding:.5rem 1.125rem; border:1px solid var(--field); border-radius:.25rem; background:#fff; color:var(--green); font:inherit; font-weight:650; line-height:1.4; cursor:pointer; }
 .winwin-core button[type=submit] { justify-self:start; }
 .winwin-core button:hover:not(:disabled) { background:var(--soft); border-color:var(--green); }
 .winwin-core button:disabled { opacity:.6; cursor:wait; }
@@ -92,13 +92,13 @@ body:has(.winwin-core) { background:#faf6ec; }
 /* 展開區塊 */
 .winwin-core summary { min-height:2.75rem; padding:.5rem 0; font-weight:600; cursor:pointer; align-content:center; }
 .winwin-core article > details { margin-top:.625rem; border-top:1px solid var(--line); }
-.winwin-core .core-compose { margin:.75rem 0; padding:0 1rem; border:1px dashed var(--field); border-radius:.75rem; background:var(--soft); }
+.winwin-core .core-compose { margin:.75rem 0; padding:0; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; }
 .winwin-core .core-compose > summary { color:var(--green); }
-.winwin-core article .core-compose { border-top:1px dashed var(--field); }
+.winwin-core article .core-compose { border-top:1px solid var(--line); }
 .winwin-core .core-danger-zone > summary { color:var(--danger); }
 
 /* 狀態：文字為主，顏色為輔 */
-.winwin-core .core-badge { display:inline-block; padding:.125rem .625rem; border-radius:.5rem; background:#eceeea; color:#4a5753; font-size:.9375rem; font-weight:650; }
+.winwin-core .core-badge { display:inline-block; padding:.125rem .375rem; border-radius:.125rem; background:#eceeea; color:#4a5753; font-size:.9375rem; font-weight:650; }
 .winwin-core .core-badge:is([data-state=OPEN],[data-state=ASSIGNED],[data-state=PENDING]) { background:#fff1d6; color:#7a4b00; }
 .winwin-core .core-badge:is([data-state=ACCEPTED],[data-state=IN_PROGRESS]) { background:#e6f0f8; color:#1d4e78; }
 .winwin-core .core-badge:is([data-state=COMPLETED],[data-state=RESOLVED]) { background:#e3f1e8; color:#22573f; }
@@ -143,7 +143,7 @@ body:has(.winwin-core) { background:#faf6ec; }
   .winwin-core .case-summary span { font-size:.875rem; }
   .winwin-core .case-summary strong { font-size:1.375rem; }
   .winwin-core .core-tabs { gap:.375rem; margin:.625rem 0 1.25rem; }
-  .winwin-core article { padding:.875rem 1rem; }
+  .winwin-core article { padding:1rem 0; }
   .winwin-core textarea { min-height:6rem; }
   .winwin-core :is(form button[type=submit],article > .core-primary) { width:100%; }
 }
