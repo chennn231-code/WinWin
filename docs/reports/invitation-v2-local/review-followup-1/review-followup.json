@@ -1,0 +1,131 @@
+{
+  "result": "PASS",
+  "checks": [
+    {
+      "check": "two-upgrades / accept-or-first-key queued first",
+      "result": "PASS",
+      "scheduled_first": "accept-or-first-key",
+      "outcome_in_enqueue_order": [
+        "SUCCESS",
+        "WINWIN_FORMATION_CONFLICT"
+      ]
+    },
+    {
+      "check": "two-upgrades / other-invitation queued first",
+      "result": "PASS",
+      "scheduled_first": "other-invitation",
+      "outcome_in_enqueue_order": [
+        "SUCCESS",
+        "WINWIN_FORMATION_CONFLICT"
+      ]
+    },
+    {
+      "check": "two-new / accept-or-first-key queued first",
+      "result": "PASS",
+      "scheduled_first": "accept-or-first-key",
+      "outcome_in_enqueue_order": [
+        "SUCCESS",
+        "WINWIN_MEMBERSHIP_CONFLICT"
+      ]
+    },
+    {
+      "check": "two-new / other-invitation queued first",
+      "result": "PASS",
+      "scheduled_first": "other-invitation",
+      "outcome_in_enqueue_order": [
+        "SUCCESS",
+        "WINWIN_MEMBERSHIP_CONFLICT"
+      ]
+    },
+    {
+      "check": "accept-withdraw / accept-or-first-key queued first",
+      "result": "PASS",
+      "scheduled_first": "accept-or-first-key",
+      "outcome_in_enqueue_order": [
+        "SUCCESS",
+        "WINWIN_CONFLICT"
+      ]
+    },
+    {
+      "check": "accept-withdraw / withdraw queued first",
+      "result": "PASS",
+      "scheduled_first": "withdraw",
+      "outcome_in_enqueue_order": [
+        "SUCCESS",
+        "WINWIN_INVITATION_WITHDRAWN"
+      ]
+    },
+    {
+      "check": "accept-member-revoke / accept-or-first-key queued first",
+      "result": "PASS",
+      "scheduled_first": "accept-or-first-key",
+      "outcome_in_enqueue_order": [
+        "SUCCESS",
+        "SUCCESS"
+      ]
+    },
+    {
+      "check": "accept-member-revoke / membership-revoke queued first",
+      "result": "PASS",
+      "scheduled_first": "membership-revoke",
+      "outcome_in_enqueue_order": [
+        "SUCCESS",
+        "WINWIN_MEMBERSHIP_CONFLICT"
+      ]
+    },
+    {
+      "check": "accept-proposer-revoke / accept-or-first-key queued first",
+      "result": "PASS",
+      "scheduled_first": "accept-or-first-key",
+      "outcome_in_enqueue_order": [
+        "SUCCESS",
+        "SUCCESS"
+      ]
+    },
+    {
+      "check": "accept-proposer-revoke / issuer-grant-revoke queued first",
+      "result": "PASS",
+      "scheduled_first": "issuer-grant-revoke",
+      "outcome_in_enqueue_order": [
+        "SUCCESS",
+        "WINWIN_NOT_FOUND_OR_NOT_AUTHORIZED"
+      ]
+    },
+    {
+      "check": "two-proposal-keys / accept-or-first-key queued first",
+      "result": "PASS",
+      "scheduled_first": "accept-or-first-key",
+      "outcome_in_enqueue_order": [
+        "SUCCESS",
+        "WINWIN_CONFLICT"
+      ]
+    },
+    {
+      "check": "two-proposal-keys / other-key queued first",
+      "result": "PASS",
+      "scheduled_first": "other-key",
+      "outcome_in_enqueue_order": [
+        "SUCCESS",
+        "WINWIN_CONFLICT"
+      ]
+    },
+    {
+      "check": "original real proposal receipt replays after natural preview expiry",
+      "result": "PASS",
+      "preview_age_seconds": 3992.80295,
+      "historical_fixture": false
+    },
+    {
+      "check": "original invitation remains acceptable after its preview naturally expires",
+      "result": "PASS",
+      "preview_age_seconds": 3809.251721,
+      "historical_fixture": false
+    },
+    {
+      "check": "seven-day expired invitation rejected",
+      "result": "PASS",
+      "historical_fixture": true
+    }
+  ],
+  "source_sha256": "ec578c9975f40493e6608a28a4dec7469eef9158a9b96af48ee8da1a48f3bc36"
+}
