@@ -17,6 +17,8 @@ export async function coreRpc<T>(name: string, args: Record<string, unknown>, si
 }
 export function collaborationError(error: unknown) {
  const code=error instanceof Error ? error.message : '';
+ if(code==='WINWIN_PREVIEW_EXPIRED') return '預覽已過期，請重新預覽並確認條款後再送出。';
+ if(code==='WINWIN_UPGRADE_SOURCE_NOT_ELIGIBLE') return '原協作關係已改變，請重新確認目前的邀請條件。';
  if(code==='WINWIN_INVALID_INPUT') return '內容格式不符合要求，請檢查並修正後再送出。';
  if(code.includes('CONFLICT')) return '資料已更新或操作狀態已改變。請重新整理後確認，再操作。';
  if(code.includes('WITHDRAWN')) return '這份邀請已撤回，無法接受。';

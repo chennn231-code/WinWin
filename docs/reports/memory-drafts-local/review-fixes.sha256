@@ -1,0 +1,4 @@
+9e6b5411cdeb8a422859a6329c217b1d74d97da3dc472d1944cda883da141c95  app/src/core-mvp/CollaborationWorkspace.tsx
+64bb745beb2fd612a27b885daf5f28100b986f40c2377190e963ab519e768a12  app/src/core-mvp/memoryDrafts.tsx
+c55f26e16b6cf1ec4c531e9a99dfccbfbbd781bd1f20a14b22a4d44b41f3148c  app/src/core-mvp/collaboration.ts
+ea0a6858ecf592f642fadebc6f0faa91ad3cdbcd3dbca3a2d81522c1a0c64560  app/tests/coreMemoryDrafts.test.tsx

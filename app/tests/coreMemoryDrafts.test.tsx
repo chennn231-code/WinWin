@@ -54,3 +54,30 @@ it('does not resurrect a draft after a permission loss discovered following an e
  await render();await type('content','稍後撤去寫入權限');await act(async()=>root.render(null));mocks.rpc.mockResolvedValue({...detail,can_publish:false});await render();expect(input('content')).toBeUndefined();
  await act(async()=>root.render(null));mocks.rpc.mockResolvedValue(detail);await render();expect(input('content').value).toBe('');
 });
+it('clears the submitted draft after an explicit successful retry while preserving unrelated drafts',async()=>{
+ let writes=0;mocks.rpc.mockImplementation(async name=>{if(name==='winwin_core_case_details')return detail;if(++writes===1)throw new Error('UNAVAILABLE');return {};});
+ await render();await type('content','結果不確定的近況');await type('source','本人觀察');await type('note','另外一題未送');await submit('content');
+ expect(input('content')).toBeUndefined();await act(async()=>button('重試剛才操作').click());
+ expect(input('content').value).toBe('');expect(input('source').value).toBe('');expect(input('note').value).toBe('另外一題未送');expect(writes).toBe(2);
+ await act(async()=>button('更新資料').click());expect(input('content').value).toBe('');
+});
+it.each(['WINWIN_RECIPIENT_NOT_READY','WINWIN_INVITATION_EXPIRED','WINWIN_INVITATION_WITHDRAWN','WINWIN_PREVIEW_EXPIRED','WINWIN_UPGRADE_SOURCE_NOT_ELIGIBLE'])('retains the page and unrelated drafts after a correctable operation outcome: %s',async code=>{
+ mocks.rpc.mockImplementation(async name=>{if(name==='winwin_core_case_details')return detail;throw new Error(code);});
+ await render();await type('content','尚未送出');await type('note','需修正的表單');await submit('note');
+ expect(input('content').value).toBe('尚未送出');expect(input('note').value).toBe('需修正的表單');expect(host.textContent).toContain('已保存虛構內容');expect(button('重試剛才操作')).toBeUndefined();
+});
+it('reopens the composer when a saved in-memory draft is restored',async()=>{
+ await render();await type('content','尚未送出');await act(async()=>button('更新資料').click());expect(input('content').closest('details')?.open).toBe(true);
+});
+it('restores checked choices without changing radio or checkbox values',()=>{
+ const form=document.createElement('form');form.innerHTML='<input name="reason" type="radio" value="a"><input name="reason" type="radio" value="b"><input name="scope" type="checkbox" value="x"><input name="scope" type="checkbox" value="y">';
+ const inputs=form.querySelectorAll('input');inputs[1].checked=true;inputs[2].checked=true;store.save('choices',form);form.reset();store.mount('choices',form);
+ expect([...inputs].map(i=>i.value)).toEqual(['a','b','x','y']);expect([...inputs].map(i=>i.checked)).toEqual([false,true,true,false]);
+});
+
+it('uses the latest server default after saving rather than restoring the old form default',async()=>{
+ let saved=false;mocks.rpc.mockImplementation(async name=>{if(name==='winwin_core_case_details')return {...detail,questions:[{...question('q1'),state:saved?'RESOLVED':'OPEN'}]};saved=true;return {};});
+ await render();await type('note','已確認');await submit('note');
+ expect(host.querySelector<HTMLSelectElement>('[name=state]')?.value).toBe('RESOLVED');expect(input('note').value).toBe('');
+ await act(async()=>button('更新資料').click());expect(host.querySelector<HTMLSelectElement>('[name=state]')?.value).toBe('RESOLVED');
+});

@@ -7,9 +7,9 @@ import { questionFollowupLabel } from './questionFollowupPresentation';
 const status: Record<string,string>={PENDING:'等待接受',ACCEPTED:'已接受',WITHDRAWN:'已撤回',EXPIRED:'已過期',REVOKED:'已撤銷',ASSIGNED:'已指派，等待接受',IN_PROGRESS:'處理中',COMPLETED:'工作已完成',NEEDS_REASSIGNMENT:'需重新指派',OPEN:'待確認',RESOLVED:'已確認解決'};
 const time=(v: string | null | undefined)=>v ? new Date(v).toLocaleString('zh-TW') : '未提供';
 const shortTime=(v: string | null | undefined)=>v&&!Number.isNaN(Date.parse(v)) ? new Date(v).toLocaleString('zh-TW',{year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}) : '未提供';
-function SubmitForm({label,draftId=label,run,children,busy,primary=false,compose=false}:{label:string;draftId?:string;run:(data:FormData)=>Promise<boolean>;children:ReactNode;busy:boolean;primary?:boolean;compose?:boolean}) {
+function SubmitForm({label,draftId=label,run,children,busy,primary=false,compose=false}:{label:string;draftId?:string;run:(data:FormData,draftKey:string)=>Promise<boolean>;children:ReactNode;busy:boolean;primary?:boolean;compose?:boolean}) {
  const draft=useFormDraft(draftId);
- const submit=async(e:FormEvent<HTMLFormElement>)=>{e.preventDefault();const form=e.currentTarget;draft.capture();if(await run(new FormData(form))){draft.saved();form.reset();}};
+ const submit=async(e:FormEvent<HTMLFormElement>)=>{e.preventDefault();const form=e.currentTarget;draft.capture();if(await run(new FormData(form),draft.key)){draft.saved();form.reset();}};
  const form=<form ref={draft.ref} onInput={draft.capture} onChange={draft.capture} onSubmit={e=>void submit(e)}><fieldset disabled={busy}>{children}<button className={primary?'core-primary':undefined} type="submit">{busy?'處理中…':label}</button></fieldset></form>;
  return compose?<details className="core-compose"><summary>{label}</summary>{form}</details>:form;
 }
@@ -43,7 +43,7 @@ function CollaborationWorkspaceContent({identityId,caseId,drafts}:{identityId:st
   if(message||error)outcome.current?.focus();else if(focusHeading.current)heading.current?.focus();
   focusHeading.current=false;
  }},[busy,loading,message,error,reloadTick]);
- const retry=useRef<{operation:string;payload:Record<string,unknown>} | null>(null);
+ const retry=useRef<{operation:string;payload:Record<string,unknown>;draftKey?:string} | null>(null);
  const generation=useRef(0);const locked=useRef(false);const alive=useRef(true);
  const [selectedQuestion,setSelectedQuestion]=useState(''); const load=useCallback(async()=>{drafts.capture();const gen=++generation.current;setLoading(true);setDetail(undefined);setWorkspace(undefined);setError('');
   try{if(caseId){const value=await coreRpc<CaseData>('winwin_core_case_details',{p_selected_identity_id:identityId,p_case_id:caseId});if(alive.current&&generation.current===gen){const next=JSON.stringify([value.can_publish,value.can_ask,value.can_resolve,value.can_invite,value.can_manage_facts,value.can_reassign]);drafts.confirmCapabilities(JSON.stringify([identityId,caseId??'']),next);setDetail(value);}}
@@ -52,13 +52,13 @@ function CollaborationWorkspaceContent({identityId,caseId,drafts}:{identityId:st
  },[identityId,caseId,drafts]);
  useEffect(()=>{alive.current=true;void load();return()=>{alive.current=false;generation.current++;};},[load]);
  const reload=()=>{retry.current=null;setNeedsRefresh(false);setMessage('');focusHeading.current=true;setReloadTick(n=>n+1);return load();};
- const run=async(operation:string,payload:Record<string,unknown>,explicitRetry=false)=>{
-  if(locked.current)return false;if(needsRefresh){outcome.current?.focus();return false;}retry.current={operation,payload};locked.current=true;setBusy(true);setMessage('');setError('');
+ const run=async(operation:string,payload:Record<string,unknown>,explicitRetry=false,draftKey?:string)=>{
+  if(locked.current)return false;if(needsRefresh){outcome.current?.focus();return false;}const submittedDraft=draftKey??(explicitRetry?retry.current?.draftKey:undefined);retry.current={operation,payload,draftKey:submittedDraft};locked.current=true;setBusy(true);setMessage('');setError('');
   let saved:Awaited<ReturnType<typeof commandKey>>|undefined;
   try{const body={...(caseId?{case_id:caseId}:{}),...payload};saved=await commandKey(identityId,operation,body);
    if(saved.reused&&!explicitRetry){setError('先前相同內容的操作結果尚未確認。請按「重試剛才操作」確認先前結果；本次不會另建一筆。');return false;}
    if(operation==='close_unavailable') { await coreRpc('winwin_close_unavailable_responsibilities',{p_selected_identity_id:identityId,p_case_id:caseId}); } else await coreRpc(['create_need','publish_linked','followup_extended'].includes(operation)?'winwin_care_facts_command':'winwin_core_command',{p_selected_identity_id:identityId,p_operation:operation,p_payload:body,p_idempotency_key:saved.key});
-   sessionStorage.removeItem(saved.storeKey);retry.current=null;if(alive.current){setMessage(saved.reused?'已確認先前操作已保存；重試不會重複新增。':'已保存。');await load();}return true;
+   sessionStorage.removeItem(saved.storeKey);retry.current=null;if(submittedDraft)drafts.saved(submittedDraft);if(alive.current){setMessage(saved.reused?'已確認先前操作已保存；重試不會重複新增。':'已保存。');await load();}return true;
   }catch(e){
    const code=e instanceof Error?e.message:'';const conflict=code.includes('CONFLICT');const invalidInput=code==='WINWIN_INVALID_INPUT';
    if(code.startsWith('WINWIN_')){
@@ -68,7 +68,7 @@ function CollaborationWorkspaceContent({identityId,caseId,drafts}:{identityId:st
    }
    if(alive.current){
     if(conflict){setNeedsRefresh(true);setError(collaborationError(e)+' 草稿會在此頁暫存，請重新讀取後確認最新狀態。');}
-    else if(invalidInput){setError(collaborationError(e));}
+    else if(invalidInput||!isDefiniteDraftDenial(e)&&code.startsWith('WINWIN_')){setError(collaborationError(e));}
     else{drafts.capture();if(isDefiniteDraftDenial(e))drafts.clear();setDetail(undefined);setWorkspace(undefined);setError(collaborationError(e));}
    }return false;}
   finally{locked.current=false;if(alive.current)setBusy(false);}
@@ -83,7 +83,7 @@ function CollaborationWorkspaceContent({identityId,caseId,drafts}:{identityId:st
   {workspace&&<><h3>照顧個案</h3>{!workspace.cases.length&&<p>目前沒有可顯示的協作個案。可以建立個案，或接受下方邀請。</p>}
    <ul>{workspace.cases.map(c=><li key={c.case_id}><Link to={`/winwin/core/cases/${c.case_id}`}>{c.label}</Link></li>)}</ul>
    <details><summary>建立新個案</summary><p>請使用虛構資料。建立後，你將取得此個案的紀錄及協作管理權限。</p>
-    <SubmitForm primary label="建立個案" busy={busy} run={f=>run('create_case',{label:f.get('label')})}><label>個案稱呼<input name="label" required maxLength={120}/></label></SubmitForm></details>
+    <SubmitForm primary label="建立個案" busy={busy} run={(f,draftKey)=>run('create_case',{label:f.get('label')},false,draftKey)}><label>個案稱呼<input name="label" required maxLength={120}/></label></SubmitForm></details>
    <h3>收到的邀請</h3>{!workspace.invitations.length&&<p>目前沒有邀請。</p>}
    {workspace.invitations.map(i=><article key={i.invitation_id}><h4>{i.inviter} 的協作邀請</h4><p><StatusBadge state={i.status}/> · 有效至 {shortTime(i.expires_at)}</p><p>協作期限為邀請送出起九十天；接受後可閱讀個案分享的照顧紀錄、工作及責任歷史，並接受、開始、完成指派給你的工作。這不包含個案基本資料與成員管理權限。</p>{i.status==='PENDING'&&<button className="core-primary" disabled={busy} onClick={()=>acceptInvitation(i)}>同意範圍並接受邀請</button>}</article>)}</>}
   {detail&&<><CaseSummary questions={detail.questions} actions={detail.actions}/><SectionNav detail={detail}/>
@@ -92,19 +92,19 @@ function CollaborationWorkspaceContent({identityId,caseId,drafts}:{identityId:st
    <section id="core-questions"><h3>待確認問題</h3><p>工作完成後，仍須另行確認問題是否解決。</p>{!detail.questions.length&&<p>尚無問題，可從照顧更新建立。</p>}
     {detail.questions.map(q=><article key={q.question_id}><h4>{q.title}</h4><p><StatusBadge state={q.state}/></p><p>來源：{detail.updates.find(u=>u.care_update_version_id===q.source_version_id)?.content??'來源更新'}</p>
     {q.followups.map(f=><p key={f.row_version}>{time(f.occurred_at)} · {f.actor_display_name} · {questionFollowupLabel(f)}：{f.note}</p>)}
-    {detail.can_resolve&&<SubmitForm draftId={`followup:${q.question_id}`} label="保存問題確認" busy={busy} run={f=>run('followup_extended',{question_id:q.question_id,expected_version:q.row_version,outcome_kind:f.get('state')==='OPEN'?'MONITOR':f.get('state'),note:f.get('note')})}><label>確認結果<select aria-label="確認結果" name="state" defaultValue={q.state}><option value="OPEN">仍待確認／重新開啟</option><option value="NEW_ACTION">需要新的工作，持續追蹤</option><option value="REFERRAL">轉介正式服務，持續追蹤</option><option value="RESOLVED">已確認解決</option></select></label><label>確認說明<textarea name="note" required maxLength={1000}/></label></SubmitForm>}</article>)}</section>
-   <section id="core-updates"><h3>照顧更新</h3>{detail.can_publish&&<SubmitForm compose label="發布照顧更新" busy={busy} run={f=>run('publish_linked',{care_need_id:f.get('care_need_id')||null,content:f.get('content'),source:f.get('source'),occurred_at:f.get('occurred')?new Date(String(f.get('occurred'))).toISOString():null})}>
+    {detail.can_resolve&&<SubmitForm draftId={`followup:${q.question_id}`} label="保存問題確認" busy={busy} run={(f,draftKey)=>run('followup_extended',{question_id:q.question_id,expected_version:q.row_version,outcome_kind:f.get('state')==='OPEN'?'MONITOR':f.get('state'),note:f.get('note')},false,draftKey)}><label>確認結果<select aria-label="確認結果" name="state" defaultValue={q.state}><option value="OPEN">仍待確認／重新開啟</option><option value="NEW_ACTION">需要新的工作，持續追蹤</option><option value="REFERRAL">轉介正式服務，持續追蹤</option><option value="RESOLVED">已確認解決</option></select></label><label>確認說明<textarea name="note" required maxLength={1000}/></label></SubmitForm>}</article>)}</section>
+   <section id="core-updates"><h3>照顧更新</h3>{detail.can_publish&&<SubmitForm compose label="發布照顧更新" busy={busy} run={(f,draftKey)=>run('publish_linked',{care_need_id:f.get('care_need_id')||null,content:f.get('content'),source:f.get('source'),occurred_at:f.get('occurred')?new Date(String(f.get('occurred'))).toISOString():null},false,draftKey)}>
     <label>相關照顧需求<select aria-label="相關照顧需求" name="care_need_id"><option value="">不連結特定需求</option>{(detail.care_needs??[]).map(n=><option key={n.care_need_id} value={n.care_need_id}>{n.care_need_label}</option>)}</select></label><label>照顧情況<textarea name="content" required maxLength={2000}/></label><label>資訊來源<input name="source" required maxLength={200} placeholder="例如：本人觀察、電話轉述"/></label><label>發生時間（可不填）<input name="occurred" type="datetime-local"/></label><p>此更新將分享給具有紀錄閱讀權限的個案協作者。</p></SubmitForm>}
-    {!detail.updates.length&&<p>尚無照顧更新。</p>}{detail.updates.map(u=><article key={u.care_update_id}><p className="core-content">{u.content}</p><p className="core-meta">作者：{u.author} · 來源：{u.source_description}</p><p className="core-meta">發生：{shortTime(u.occurred_at)} · 發布：{shortTime(u.published_at)}</p>{detail.can_ask&&<SubmitForm draftId={`ask:${u.care_update_version_id}`} compose label="從此更新建立問題" busy={busy} run={f=>run('ask',{source_version_id:u.care_update_version_id,title:f.get('title')})}><label>需要後續確認的問題<input name="title" required maxLength={300}/></label></SubmitForm>}</article>)}</section>
+    {!detail.updates.length&&<p>尚無照顧更新。</p>}{detail.updates.map(u=><article key={u.care_update_id}><p className="core-content">{u.content}</p><p className="core-meta">作者：{u.author} · 來源：{u.source_description}</p><p className="core-meta">發生：{shortTime(u.occurred_at)} · 發布：{shortTime(u.published_at)}</p>{detail.can_ask&&<SubmitForm draftId={`ask:${u.care_update_version_id}`} compose label="從此更新建立問題" busy={busy} run={(f,draftKey)=>run('ask',{source_version_id:u.care_update_version_id,title:f.get('title')},false,draftKey)}><label>需要後續確認的問題<input name="title" required maxLength={300}/></label></SubmitForm>}</article>)}</section>
    {detail.can_ask&&<section id="core-assign"><h3>建立並指派工作</h3><label>選擇來源問題<select value={selectedQuestion} onChange={e=>setSelectedQuestion(e.target.value)}><option value="">請選擇問題</option>{detail.questions.map(q=><option key={q.question_id} value={q.question_id}>{q.title}</option>)}</select></label>{question && caseId && <AssignmentForm key={JSON.stringify([identityId,caseId,question.question_id,question.source_version_id])}
      identityId={identityId} caseId={caseId} question={question} busy={busy} run={run}/>}</section>}
    </div><div className="core-column core-side">
    {detail.can_manage_facts&&<section id="core-care-facts"><h3>照顧需求與協作結構</h3><p>只記錄協作所需的事實，不表示醫療診斷或服務資格。</p>
     <ul>{(detail.care_needs??[]).map(n=><li key={n.care_need_id}>{n.care_need_label}</li>)}</ul>
-    <SubmitForm compose label="新增照顧需求" busy={busy} run={f=>run('create_need',{label:f.get('need')})}><label>照顧需求名稱<input name="need" required maxLength={120}/></label></SubmitForm>
+    <SubmitForm compose label="新增照顧需求" busy={busy} run={(f,draftKey)=>run('create_need',{label:f.get('need')},false,draftKey)}><label>照顧需求名稱<input name="need" required maxLength={120}/></label></SubmitForm>
     {(detail.members??[]).map(m=><p key={m.membership_id}>{m.display_name} · 有效協作者{m.valid_until?` · 期限 ${shortTime(m.valid_until)}`:''}</p>)}</section>}
    {detail.can_invite&&<section id="core-members"><h3>協作者</h3><p>對方須先註冊並完成 WinWin 身分設定。邀請七天有效、協作權限九十天，接受後僅開放分享紀錄與工作協作。</p>
-    <SubmitForm compose label="送出協作邀請" busy={busy} run={f=>run('invite',{email:f.get('email')})}><label>協作者電子郵件<input name="email" type="email" required/></label></SubmitForm>
+    <SubmitForm compose label="送出協作邀請" busy={busy} run={(f,draftKey)=>run('invite',{email:f.get('email')},false,draftKey)}><label>協作者電子郵件<input name="email" type="email" required/></label></SubmitForm>
     {(detail.invitations??[]).map(i=><article key={i.invitation_id}><p>{i.recipient} · <StatusBadge state={i.status}/></p>{i.status==='PENDING'&&<button disabled={busy} className="core-danger-quiet" onClick={()=>void run('withdraw',{invitation_id:i.invitation_id})}>撤回邀請</button>}{i.status==='ACCEPTED'&&<details className="core-danger-zone"><summary>變更存取權限</summary><p>撤銷 {i.recipient} 的協作權限後，對方不能再讀寫此個案；未完成的責任會結束並標示需重新指派，既有歷史保留。</p><button className="core-danger" disabled={busy} onClick={()=>void run('revoke',{membership_id:i.membership_id})}>確認撤銷協作權限</button></details>}</article>)}</section>}
    <section id="core-timeline"><h3>時間軸</h3><Timeline events={[
     ...detail.updates.map(u=>({id:u.care_update_id,at:u.published_at,text:`${u.author} 發布照顧更新：${u.content}`})),
@@ -116,21 +116,21 @@ function CollaborationWorkspaceContent({identityId,caseId,drafts}:{identityId:st
  </section>;
 }
 function actionPriority(a:Action) { return a.can_accept||a.can_start||a.can_complete?0:a.state==='NEEDS_REASSIGNMENT'?1:a.state==='COMPLETED'?3:2; }
-function ActionCard({action:a,questions,canReassign,busy,run}:{action:Action;questions:Question[];canReassign:boolean;busy:boolean;run:(op:string,payload:Record<string,unknown>)=>Promise<boolean>}) {
+function ActionCard({action:a,questions,canReassign,busy,run}:{action:Action;questions:Question[];canReassign:boolean;busy:boolean;run:(op:string,payload:Record<string,unknown>,explicitRetry?:boolean,draftKey?:string)=>Promise<boolean>}) {
  const payload={action_id:a.action_id,cycle_id:a.cycle_id,expected_version:a.row_version};
  const canChooseAssignee=canReassign&&a.state==='NEEDS_REASSIGNMENT'&&a.history.some(h=>h.cycle_id===a.cycle_id&&Boolean(h.ended_at));
  return <article><h4>{a.title}</h4><p>承接者：{a.assignee_display_name} · <StatusBadge state={a.state}/></p><p>對應問題：{questions.find(q=>q.question_id===a.question_id)?.title??'來源照顧更新'}</p>
  {a.can_accept&&<button className="core-primary" disabled={busy} onClick={()=>void run('accept',payload)}>接受工作</button>}{a.can_start&&<button className="core-primary" disabled={busy} onClick={()=>void run('start',payload)}>開始工作</button>}
- {a.can_complete&&<SubmitForm draftId={`complete:${a.cycle_id}`} primary label="完成工作" busy={busy} run={f=>run('complete',{...payload,result_note:f.get('result')})}><label>處理結果<textarea name="result" required maxLength={1000}/></label><p>完成工作後，原問題仍需另外確認。</p></SubmitForm>}
+ {a.can_complete&&<SubmitForm draftId={`complete:${a.cycle_id}`} primary label="完成工作" busy={busy} run={(f,draftKey)=>run('complete',{...payload,result_note:f.get('result')},false,draftKey)}><label>處理結果<textarea name="result" required maxLength={1000}/></label><p>完成工作後，原問題仍需另外確認。</p></SubmitForm>}
  {a.result_note&&<p>處理結果：{a.result_note}</p>}
  {canChooseAssignee&&a.candidates.length===0&&<p role="status">目前沒有符合權限的承接者，請確認協作邀請已接受且授權有效，再按「更新資料」重新查詢。</p>}
- {canChooseAssignee&&a.candidates.length>0&&<SubmitForm draftId={`reassign:${a.cycle_id}`} primary label="重新指派工作" busy={busy} run={f=>{const c=a.candidates.find(c=>c.membership_id===f.get('assignee'));return c?run('reassign',{...payload,assignee_identity_id:c.identity_id,assignee_membership_id:c.membership_id}):Promise.resolve(false);}}><label>新的承接者<select aria-label="新的承接者" name="assignee" required defaultValue=""><option value="" disabled>請選擇承接者</option>{a.candidates.map(c=><option key={c.membership_id} value={c.membership_id}>{c.display_name}</option>)}</select></label></SubmitForm>}
+ {canChooseAssignee&&a.candidates.length>0&&<SubmitForm draftId={`reassign:${a.cycle_id}`} primary label="重新指派工作" busy={busy} run={(f,draftKey)=>{const c=a.candidates.find(c=>c.membership_id===f.get('assignee'));return c?run('reassign',{...payload,assignee_identity_id:c.identity_id,assignee_membership_id:c.membership_id},false,draftKey):Promise.resolve(false);}}><label>新的承接者<select aria-label="新的承接者" name="assignee" required defaultValue=""><option value="" disabled>請選擇承接者</option>{a.candidates.map(c=><option key={c.membership_id} value={c.membership_id}>{c.display_name}</option>)}</select></label></SubmitForm>}
  <details><summary>責任歷史</summary>{a.history.map(h=><dl key={h.cycle_id}><dt>指派者</dt><dd>{h.assigner_display_name??'依歷史紀錄'}</dd><dt>承接者</dt><dd>{h.assignee_display_name}</dd>{h.end_reason&&<><dt>責任結束原因</dt><dd>{h.end_reason==='AUTHORITY_ENDED'?'有效授權已失效':h.end_reason==='ACCESS_REVOKED'?'協作權限已撤銷':'原責任已結束'}</dd></>}{[['指派',h.assigned_at],['接受',h.accepted_at],['開始',h.started_at],['完成',h.completed_at],['責任結束',h.ended_at]].map(([label,at])=><div key={label}><dt>{label}</dt><dd>{time(at)}</dd></div>)}</dl>)}</details></article>;
 }
 
 function AssignmentForm({identityId,caseId,question,busy,run}:{
  identityId:string; caseId:string; question:Question; busy:boolean;
- run:(operation:string,payload:Record<string,unknown>)=>Promise<boolean>
+ run:(operation:string,payload:Record<string,unknown>,explicitRetry?:boolean,draftKey?:string)=>Promise<boolean>
 }) {
  const [candidates,setCandidates]=useState<Candidate[]>();
  const [error,setError]=useState('');
@@ -148,5 +148,5 @@ function AssignmentForm({identityId,caseId,question,busy,run}:{
   onClick={()=>{setError('');setAttempt(n=>n+1);}}>重新載入承接者</button></div>;
  if(!candidates)return <p role="status">正在查詢可承接的人員…</p>;
  if(!candidates.length)return <p role="status">目前沒有符合權限的承接者，請向個案管理者確認協作邀請是否已接受</p>;
- return <SubmitForm draftId={`assign:${question.question_id}`} primary label="建立工作並指派" busy={busy} run={f=>{const c=candidates.find(c=>c.membership_id===f.get('assignee'));return c?run('assign',{question_id:question.question_id,title:f.get('title'),assignee_identity_id:c.identity_id,assignee_membership_id:c.membership_id}):Promise.resolve(false);}}><label>工作內容<input name="title" required maxLength={160}/></label><label>指派給<select aria-label="指派給" name="assignee" required defaultValue=""><option value="" disabled>請選擇承接者</option>{candidates.map(c=><option key={c.membership_id} value={c.membership_id}>{c.display_name}</option>)}</select></label></SubmitForm>;
+ return <SubmitForm draftId={`assign:${question.question_id}`} primary label="建立工作並指派" busy={busy} run={(f,draftKey)=>{const c=candidates.find(c=>c.membership_id===f.get('assignee'));return c?run('assign',{question_id:question.question_id,title:f.get('title'),assignee_identity_id:c.identity_id,assignee_membership_id:c.membership_id},false,draftKey):Promise.resolve(false);}}><label>工作內容<input name="title" required maxLength={160}/></label><label>指派給<select aria-label="指派給" name="assignee" required defaultValue=""><option value="" disabled>請選擇承接者</option>{candidates.map(c=><option key={c.membership_id} value={c.membership_id}>{c.display_name}</option>)}</select></label></SubmitForm>;
 }
