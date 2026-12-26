@@ -1,0 +1,9 @@
+{
+  "result": "PASS",
+  "test_triggers_remaining": 0,
+  "test_functions_remaining": 0,
+  "local_migration_history_count": 31,
+  "latest_local_migration": "20261226110000",
+  "app_src_unchanged": true,
+  "app_src_files_checked": 137
+}

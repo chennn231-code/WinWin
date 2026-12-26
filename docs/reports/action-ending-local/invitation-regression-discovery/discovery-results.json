@@ -1,0 +1,9 @@
+{
+  "result": "PASS",
+  "checks": [
+    {
+      "check": "sent and received lists reflect ACCEPTED/WITHDRAWN; non-manager and spoofed sender identity cannot inspect sent list",
+      "result": "PASS"
+    }
+  ]
+}

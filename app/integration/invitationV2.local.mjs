@@ -4,6 +4,7 @@ import {randomUUID} from 'node:crypto';
 import {spawn} from 'node:child_process';
 import {readFileSync,writeFileSync,existsSync,mkdirSync} from 'node:fs';
 import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
 import {createClient} from '@supabase/supabase-js';
 import {localConnection,sql} from './releaseEnvironment.mjs';
 
@@ -356,6 +357,9 @@ async function verifyDiscovery(){
  }finally{await Promise.all([a,b,c].map(row=>row.client.auth.signOut({scope:'local'})));}
 }
 
+export {client,rpc,command,literal,jsonSql,login,caseWithV1,previewArgs,proposeArgs,acceptArgs,revokeArgs,revokeMember,request,expectError,declinePathCount,caseCounts,caseRace,sql};
+
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
 if(process.argv.includes('--prepare'))await prepare();
 else if(process.argv.includes('--prepare-action'))await prepareAction();
 else if(process.argv.includes('--baseline-check'))await verifyV1(false);
@@ -364,3 +368,4 @@ else if(process.argv.includes('--verify-v2'))await verifyV2();
 else if(process.argv.includes('--verify-additional'))await verifyAdditional();
 else if(process.argv.includes('--verify-discovery'))await verifyDiscovery();
 else throw new Error('Choose --prepare, --prepare-action, --baseline-check, --verify-v1, --verify-v2, --verify-additional or --verify-discovery');
+}

@@ -24,11 +24,17 @@ def docker(*args, data=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--evidence', required=True, type=Path)
+    parser.add_argument('--latest-migration', default='20261226090000_winwin_invitation_v2.sql')
     args = parser.parse_args()
     args.evidence.mkdir(parents=True, exist_ok=True)
+    assert not (args.evidence / 'fresh-results.json').exists(), 'Refuse to overwrite completed evidence'
     migrations = sorted((ROOT / 'supabase/migrations').glob('*.sql'))
-    assert len(migrations) == 30, 'Expected 29 original migrations plus one V2 migration'
-    assert migrations[-1].name == '20261226090000_winwin_invitation_v2.sql'
+    manifest = [line.split() for line in (ROOT / 'supabase/tests/migration-manifest.sha256').read_text().splitlines()]
+    assert len(migrations) >= 30, 'Expected the established V2 baseline'
+    assert [path.name for path in migrations] == [row[1] for row in manifest], 'Migration inventory must match the reviewed manifest'
+    assert migrations[-1].name == args.latest_migration, 'Unexpected latest migration'
+    for path, (expected, name) in zip(migrations, manifest):
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == expected, 'Migration fingerprint differs: ' + name
     db = 'winwin_v2_fresh_' + uuid.uuid4().hex[:12]
     docker('createdb', '-U', 'postgres', db)
     # Reuse actual vendor Auth definitions, never users/sessions or credentials.
@@ -58,7 +64,7 @@ def main():
     (args.evidence / 'fresh-results.json').write_text(json.dumps(report, indent=2)+'\n')
     # Local-only checkpoint makes the retained owned database discoverable.
     (args.evidence / 'LOCAL_DATABASE.txt').write_text(db+'\n')
-    print('PASS: 30 exact migrations applied on a fresh local database; no Auth rows copied')
+    print(f'PASS: {len(migrations)} exact migrations applied on a fresh local database; no Auth rows copied')
 
 
 if __name__ == '__main__':

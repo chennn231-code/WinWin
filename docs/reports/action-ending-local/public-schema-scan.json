@@ -1,0 +1,6 @@
+{
+  "result": "PASS",
+  "scope": "all public base tables",
+  "distinct_synthetic_private_markers": 2,
+  "matches": 0
+}

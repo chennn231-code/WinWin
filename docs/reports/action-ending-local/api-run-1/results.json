@@ -1,0 +1,142 @@
+{
+  "result": "PASS",
+  "checks": [
+    {
+      "check": "only two expected existing functions changed; four new functions have exact ACL/search_path; five private evidence tables force RLS",
+      "result": "PASS"
+    },
+    {
+      "check": "V1/other caller/anonymous/spoofed identity and split capability-scope denied; V2 explicit upgrade enables decline; invalid categories and Unicode-empty reasons rejected",
+      "result": "PASS"
+    },
+    {
+      "check": "decline appends one immutable ending; exact retries and conflicts; other work/access/Question unchanged; private category/detail visible only to current exact assignee/manager and absent from all public tables/APIs",
+      "result": "PASS"
+    },
+    {
+      "check": "ended old commands denied; decline excludes exact assignee in list and direct API; successor needs its own accept/start/complete and does not resolve Question",
+      "result": "PASS"
+    },
+    {
+      "check": "withdrawal replays; list and direct API permit explicit same-pair reassignment with fresh acceptance; another currently authorized manager may withdraw",
+      "result": "PASS"
+    },
+    {
+      "check": "all five categories accepted, including prefer-not-to-say; optional Unicode-whitespace detail normalizes to absent",
+      "result": "PASS"
+    },
+    {
+      "check": "revocation removes reason access; same Identity under a new Membership gets no old private reason; reassign capability without independent RECORD_VIEW is insufficient",
+      "result": "PASS"
+    },
+    {
+      "check": "audit and final-receipt fault injection rolls back all end/reason/event/activity/audit facts for both operations; retry succeeds",
+      "result": "PASS"
+    },
+    {
+      "check": "source FK rejects a forged decline; old/new source types cannot mix; all five private evidence tables reject owner deletion",
+      "result": "PASS"
+    },
+    {
+      "check": "actual uncommitted Grant revocation blocks reason read; after revocation commit read is denied, no reason returned and no private read audit written",
+      "result": "PASS"
+    },
+    {
+      "check": "accept-decline / left queued first",
+      "result": "PASS",
+      "outcome_in_enqueue_order": [
+        "SUCCESS",
+        "WINWIN_CONFLICT"
+      ]
+    },
+    {
+      "check": "accept-decline / right queued first",
+      "result": "PASS",
+      "outcome_in_enqueue_order": [
+        "SUCCESS",
+        "WINWIN_CONFLICT"
+      ]
+    },
+    {
+      "check": "accept-withdraw / left queued first",
+      "result": "PASS",
+      "outcome_in_enqueue_order": [
+        "SUCCESS",
+        "WINWIN_CONFLICT"
+      ]
+    },
+    {
+      "check": "accept-withdraw / right queued first",
+      "result": "PASS",
+      "outcome_in_enqueue_order": [
+        "SUCCESS",
+        "WINWIN_CONFLICT"
+      ]
+    },
+    {
+      "check": "decline-withdraw / left queued first",
+      "result": "PASS",
+      "outcome_in_enqueue_order": [
+        "SUCCESS",
+        "WINWIN_CONFLICT"
+      ]
+    },
+    {
+      "check": "decline-withdraw / right queued first",
+      "result": "PASS",
+      "outcome_in_enqueue_order": [
+        "SUCCESS",
+        "WINWIN_CONFLICT"
+      ]
+    },
+    {
+      "check": "complete-withdraw / left queued first",
+      "result": "PASS",
+      "outcome_in_enqueue_order": [
+        "SUCCESS",
+        "WINWIN_CONFLICT"
+      ]
+    },
+    {
+      "check": "complete-withdraw / right queued first",
+      "result": "PASS",
+      "outcome_in_enqueue_order": [
+        "WINWIN_CONFLICT",
+        "SUCCESS"
+      ]
+    },
+    {
+      "check": "decline-member-revoke / left queued first",
+      "result": "PASS",
+      "outcome_in_enqueue_order": [
+        "SUCCESS",
+        "SUCCESS"
+      ]
+    },
+    {
+      "check": "decline-member-revoke / right queued first",
+      "result": "PASS",
+      "outcome_in_enqueue_order": [
+        "SUCCESS",
+        "WINWIN_NOT_FOUND_OR_NOT_AUTHORIZED"
+      ]
+    },
+    {
+      "check": "reason-read-member-revoke / left queued first",
+      "result": "PASS",
+      "outcome_in_enqueue_order": [
+        "SUCCESS",
+        "SUCCESS"
+      ]
+    },
+    {
+      "check": "reason-read-member-revoke / right queued first",
+      "result": "PASS",
+      "outcome_in_enqueue_order": [
+        "SUCCESS",
+        "WINWIN_NOT_FOUND_OR_NOT_AUTHORIZED"
+      ]
+    }
+  ],
+  "source_sha256": "ac98373a78e24bc6a40fcea5457dfcfe9a5cbeb8218fbc1d363b926d6a107e84"
+}

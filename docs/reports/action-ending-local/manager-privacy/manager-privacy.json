@@ -1,0 +1,18 @@
+{
+  "result": "PASS",
+  "checks": [
+    {
+      "check": "reason read / manager-reassignment revoke / read first",
+      "result": "PASS",
+      "read_audit_count": 1,
+      "metadata_remains_readable": true
+    },
+    {
+      "check": "reason read / manager-reassignment revoke / revoke first",
+      "result": "PASS",
+      "read_audit_count": 0,
+      "metadata_remains_readable": true
+    }
+  ],
+  "source_sha256": "e333d195695cbcc1ba3f090e6299db9dbd5635e409c99f85b5e3a4929778265f"
+}
