@@ -65,3 +65,49 @@ WITHDRAWN 後可明選同人並重新接受；DECLINED 後候選名單與直接 
 | UI | V1／V2 標示、五項能力及期限、錯誤與成功焦點、純鍵盤、手機寬度；不把瀏覽器模擬當實體 Safari 驗收 |
 
 SQL 與真實多帳號測試均使用隔離本機與虛構資料。正式部署、寄信與實體手機 HTTPS 驗收仍各自待完成。
+
+## Claude 審查後的必要補充
+
+本節優先於前文概略描述；仍屬設計，未實作。Claude 在拋棄式 PostgreSQL 16 套用既有 migration 的相容調整版（移除該版本不支援的 MAINTAIN 權限），以臨時 V2 替身驗證既有接受邏輯；這些是設計風險實驗，不是 V2 正式 SQL 或本機驗收證據。
+
+### 後端分流與不可變證據
+
+V2 以新 RPC 處理預覽、提案與接受。不可變證據明列 `intent`：`NEW_COLLABORATOR` 或 `UPGRADE`。UPGRADE 必填 `target_membership_id`、來源 V1 `invitation_id`／formation 與其精確 Grant／Relationship；來源須確為該 Identity、Case、Membership 的已接受 BASIC_COLLABORATOR／1，且提交與接受時仍有有效完整來源路徑。沒有這類來源的人（包括既有建立者）不能走升級。
+
+UPGRADE 接受時必須仍是同一目前有效 Membership；不得新建成員、改綁世代或轉為新協作者邀請。NEW_COLLABORATOR 則不得攜帶升級來源，接受時若已有目前有效 Membership 就拒絕，不自動當成升級或加入既有成員。兩種 intent 都納入 V2 請求與證據雜湊，前端不能靠改 payload 切換。
+
+舊 `winwin_propose_invitation` 維持只收 V1；舊接受 RPC 遇到 V2 必須拒絕或導向同一個 V2 核心驗證器，不能保留泛用新建 Membership 的旁路。V1 驗證器仍只接受版本 1；V2 使用獨立 profile／驗證器及 terms_hash、request_hash、proposal_hash 公式。V1 三種雜湊的欄位集合與計算方式完全凍結，不加入即使為 null 的新欄位。
+
+### 預覽與提出者路徑
+
+後端產生不可變預覽證據與 preview_id，綁定登入帳號連結世代、提出者、精確收件者、Case、intent、目標 Membership／來源 formation、完整條款及所選 authority_grant_id／Relationship／Membership。預覽有效十五分鐘；不產生邀請、接受或權限。前端逐字傳回原始時間字串，不經 JavaScript Date 轉換或裁切微秒。
+
+送出必須在十五分鐘內，按該預覽的 server time 驗證九十天參與上限、七天邀請上限及所有授權／成員上界。以上限制由新 V2 RPC 強制執行，不只是 Core 的預設。送出及接受都重新驗證同一份完整提出者 Grant 路徑；若失效、換世代或期間不相容就拒絕，不改選 resolver 的另一條路徑、不調整已展示的時間。接受仍受邀請原 expires_at 約束，十五分鐘只限制預覽到提案的時間，不另縮短已送出的邀請期限。
+
+### 有效 V2 去重與撤銷
+
+UPGRADE 的 relationship_type 與 purpose 只能從來源 V1 formation 帶入，前端不可指定。每個精確 Membership 同時最多一份目前有效 V2，去重不可只看 purpose。已撤銷或結束的 V2 不因舊期間重疊永久阻擋新的明示同意；新操作仍須有目前有效來源 V1、同一 Membership 及目前提出者路徑。非邀請來源 Relationship 衝突繼續保守拒絕，V1 的衝突規則不在本次變更。
+
+單獨撤銷 V1 或 V2 Grant 不會順帶撤銷另一份；「停止協作」仍走整個 Membership 撤銷，不能讓 UI 誤稱只撤一份 Grant 已終止全部存取。接受去重、Grant 撤銷和成員結束在既有 Case-first 穩定鎖順序下串行驗證，避免並行建立兩份目前有效 V2。
+
+### 原因的資料隔離與啟用順序
+
+原因分類與說明另存獨立 private 表，只由專用授權投影函式取得；不要把原因加入會被 `to_jsonb(h)`／`to_jsonb(a)` 整列輸出的歷史或工作欄位。一般事件、活動、稽核、收據與 mutation 回傳只含結束類型與識別碼，不保存原始原因或「是否填寫說明」旗標。原因存取另有受限稽核，不透過一般個案 API 開放。
+
+V2 邀請畫面須等婉拒後端、受限讀取與 UI 全部完成並通過驗收後才啟用；先建 schema 不等於先向使用者開放。RECORD 範圍收件者的邀請個案識別沿用不透明 Case ID，不額外洩漏個案名稱。
+
+### 增補驗收與既有限制
+
+| 情境 | 預期 |
+| --- | --- |
+| 升級提案後撤銷／替換目標 Membership | 接受拒絕，絕不新建或改綁 Membership |
+| 沒有有效 V1 formation 升級；NEW 接受時已有成員 | 都拒絕；兩種 intent 不互轉 |
+| 直接以舊 propose／accept RPC 送 V2 | 不能繞過新版驗證；直接 V2 超九十天／七天亦拒絕 |
+| 預覽逾十五分鐘，或時間被截掉微秒 | 提案拒絕；要求重新預覽，不默默正規化成另一條款 |
+| 提出者多條 Grant，預覽所選路徑後來失效 | 不改用另一條仍有效路徑，提交／接受拒絕 |
+| V1 凍結 | 保存升級前 V1 三種雜湊樣本並逐一重算相等，待接受邀請仍成功 |
+| 變更 purpose 嘗試第二份 V2；並行接受兩份 V2 | purpose 由後端固定；每 Membership 只一份目前有效 V2 |
+| V2 Grant 單獨撤銷而 V1 仍有效 | 可新提案與明示接受，舊 formation 不覆寫；V1／Membership 期限不變 |
+| 原因側漏 | 一般讀者擷取完整個案、歷史、活動及收據 API 回應，測試分類、原因字串與有無說明旗標均不存在 |
+
+Claude 另指出 V1 的既有限制：撤銷協作者後，在舊關係原期間內重新邀請，可能提案成功而接受被舊重疊 Relationship 擋下。先列為已知限制，修正需另案決定，不在 V2 靜默放寬 V1。婉拒後是否改以 Identity 而非精確 Identity／Membership 排除同人，也屬另一項產品規則；本契約維持既有已決定的精確鍵，不將審查建議當作使用者新授權。
