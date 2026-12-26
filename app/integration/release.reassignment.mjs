@@ -9,6 +9,14 @@ import {createClient} from '@supabase/supabase-js';
 import {localConnection,root,site} from './releaseEnvironment.mjs';
 const playwrightModule=process.env.WINWIN_PLAYWRIGHT_MODULE;
 if(!playwrightModule){console.error('Set WINWIN_PLAYWRIGHT_MODULE to the installed Playwright index.mjs path before running local browser acceptance.');process.exit(2);}
+let chromium;
+try {
+ ({chromium}=await import(pathToFileURL(playwrightModule).href));
+ if(typeof chromium?.launch!=='function')throw new Error('Missing Chromium launcher');
+} catch {
+ console.error('WINWIN_PLAYWRIGHT_MODULE could not load a Playwright Chromium launcher. Check the installed module before running local browser acceptance.');
+ process.exit(2);
+}
 
 const {url,key,mail}=localConnection();
 const evidence=process.env.WINWIN_REASSIGNMENT_EVIDENCE||join(root,'docs/reports/real-acceptance-20261225/reassignment');
@@ -135,7 +143,6 @@ try{
   await new Promise(resolve=>setTimeout(resolve,100));
  }
  assert(listening,'Local test frontend must be ready');
- const {chromium}=await import(pathToFileURL(playwrightModule).href);
  browser=await chromium.launch({headless:true,executablePath:process.env.WINWIN_BROWSER_EXECUTABLE||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
  const contexts=await Promise.all([
   browser.newContext({viewport:{width:1365,height:1000}}),

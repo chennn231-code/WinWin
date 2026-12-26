@@ -1,6 +1,6 @@
 # WinWin 帳號、需求及營運準備交付
 
-交付日：2026-12-09（Asia/Taipei）。主專案：`/Volumes/WinWin Recovery/care-continuity-mvp-engine-implementation`。本輪接續真實雙帳號核心，不另建登入、權限或責任模型；維持 2026-12-15 全專案交付目標。
+交付日：2026-12-09（Asia/Taipei）。主專案：專案根目錄 `.`。本輪接續真實雙帳號核心，不另建登入、權限或責任模型；維持 2026-12-15 全專案交付目標。
 
 ## 可操作入口
 

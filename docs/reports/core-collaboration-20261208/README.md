@@ -1,6 +1,6 @@
 # WinWin 真實雙帳號協作核心版本交付
 
-交付日：2026-12-08（Asia/Taipei）。主專案：`/Volumes/WinWin Recovery/care-continuity-mvp-engine-implementation`。
+交付日：2026-12-08（Asia/Taipei）。主專案：專案根目錄 `.`。
 
 本輪核心流程已整合並通過真實隔離後端與獨立瀏覽器驗收。本機入口已啟動：
 
