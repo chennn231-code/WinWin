@@ -1,0 +1,18 @@
+{
+  "result": "PASS",
+  "checks": [
+    {
+      "check": "controlled two-NEW_COLLABORATOR race creates only one recipient Membership and one formation",
+      "result": "PASS"
+    },
+    {
+      "check": "late NEW_COLLABORATOR formation failure rolls back Membership, issuance, activation, Grant and terminal outcome",
+      "result": "PASS"
+    },
+    {
+      "check": "historical expired-preview receipt replays only exact key/content under current authority; changed payload or revoked authority is denied",
+      "result": "PASS"
+    }
+  ],
+  "historical_time_test": "privileged insert-only fixture, no clock changes"
+}

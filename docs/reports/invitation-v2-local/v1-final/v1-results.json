@@ -1,0 +1,14 @@
+{
+  "result": "PASS",
+  "frozen_function_count": 6,
+  "profile_unchanged": true,
+  "bounded_member_and_v1_evidence_unchanged": true,
+  "original_work_unchanged": true,
+  "pending_pre_migration_v1_acceptance": "PASS",
+  "original_four_capabilities": true,
+  "hashes": {
+    "terms": true,
+    "request": true,
+    "proposal": true
+  }
+}

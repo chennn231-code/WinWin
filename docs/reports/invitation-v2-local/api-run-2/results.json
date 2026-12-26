@@ -1,0 +1,73 @@
+{
+  "result": "PASS",
+  "checks": [
+    {
+      "check": "20 functions fixed search_path and exact ACL; four forced-RLS private tables; anonymous and direct private reads denied",
+      "result": "PASS"
+    },
+    {
+      "check": "bounded exact five-tuple preview; forged versions/tuples/periods/microseconds rejected; V1 cannot propose V2; proposal replay and consumption are exact; no authority before consent",
+      "result": "PASS"
+    },
+    {
+      "check": "exact recipient consent, restricted disclosures/inbox, fingerprint binding, V1 acceptance bypass denied; bounded upgrade reuses member and preserves V1 evidence; one active V2",
+      "result": "PASS"
+    },
+    {
+      "check": "revoked V2 is not current authority; fresh explicit V2 renewal works while original V1 and Membership remain unchanged",
+      "result": "PASS"
+    },
+    {
+      "check": "withdrawal is idempotent, visible to recipient and prevents acceptance",
+      "result": "PASS"
+    },
+    {
+      "check": "new V2 membership provenance supports existing stop-collaboration; old pending consent cannot resurrect it; fresh V2 reinvitation creates a new generation",
+      "result": "PASS"
+    },
+    {
+      "check": "UPGRADE after membership revocation fails without creating or rebinding any member or Grant",
+      "result": "PASS"
+    },
+    {
+      "check": "preview binds one exact issuer Grant; fresh operations and replay do not fall back to another still-live invite path",
+      "result": "PASS"
+    },
+    {
+      "check": "expired 15-minute preview rejected using a historical fixture without modifying clocks or immutable rows",
+      "result": "PASS"
+    },
+    {
+      "check": "late formation evidence failure rolls back outcome/Grant/Relationship; original request succeeds after removing test-only fault",
+      "result": "PASS"
+    },
+    {
+      "check": "suspended V2 and suspended Membership cannot be bypassed with a fresh invitation",
+      "result": "PASS"
+    },
+    {
+      "check": "controlled real PostgREST race: two-upgrades; both requests observed waiting on Case lock; consistent terminal facts",
+      "result": "PASS"
+    },
+    {
+      "check": "controlled real PostgREST race: accept-withdraw; both requests observed waiting on Case lock; consistent terminal facts",
+      "result": "PASS"
+    },
+    {
+      "check": "controlled real PostgREST race: accept-member-revoke; both requests observed waiting on Case lock; consistent terminal facts",
+      "result": "PASS"
+    },
+    {
+      "check": "controlled real PostgREST race: accept-proposer-revoke; both requests observed waiting on Case lock; consistent terminal facts",
+      "result": "PASS"
+    },
+    {
+      "check": "controlled real PostgREST race: two-proposal-keys; both requests observed waiting on Case lock; consistent terminal facts",
+      "result": "PASS"
+    },
+    {
+      "check": "all four evidence tables reject even owner deletion via immutable guards",
+      "result": "PASS"
+    }
+  ]
+}
