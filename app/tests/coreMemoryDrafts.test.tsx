@@ -61,7 +61,7 @@ it('clears the submitted draft after an explicit successful retry while preservi
  expect(input('content').value).toBe('');expect(input('source').value).toBe('');expect(input('note').value).toBe('另外一題未送');expect(writes).toBe(2);
  await act(async()=>button('更新資料').click());expect(input('content').value).toBe('');
 });
-it.each(['WINWIN_RECIPIENT_NOT_READY','WINWIN_INVITATION_EXPIRED','WINWIN_INVITATION_WITHDRAWN','WINWIN_PREVIEW_EXPIRED','WINWIN_UPGRADE_SOURCE_NOT_ELIGIBLE'])('retains the page and unrelated drafts after a correctable operation outcome: %s',async code=>{
+it.each(['WINWIN_RECIPIENT_NOT_READY','WINWIN_INVITATION_NOT_ELIGIBLE','WINWIN_INVITATION_WITHDRAWN','WINWIN_PREVIEW_EXPIRED','WINWIN_UPGRADE_SOURCE_NOT_ELIGIBLE'])('retains the page and unrelated drafts after a correctable operation outcome: %s',async code=>{
  mocks.rpc.mockImplementation(async name=>{if(name==='winwin_core_case_details')return detail;throw new Error(code);});
  await render();await type('content','尚未送出');await type('note','需修正的表單');await submit('note');
  expect(input('content').value).toBe('尚未送出');expect(input('note').value).toBe('需修正的表單');expect(host.textContent).toContain('已保存虛構內容');expect(button('重試剛才操作')).toBeUndefined();
@@ -80,4 +80,19 @@ it('uses the latest server default after saving rather than restoring the old fo
  await render();await type('note','已確認');await submit('note');
  expect(host.querySelector<HTMLSelectElement>('[name=state]')?.value).toBe('RESOLVED');expect(input('note').value).toBe('');
  await act(async()=>button('更新資料').click());expect(host.querySelector<HTMLSelectElement>('[name=state]')?.value).toBe('RESOLVED');
+});
+
+it('uses the latest status for a completely untouched form after a reread',async()=>{
+ await render();mocks.rpc.mockResolvedValue({...detail,questions:[{...question('q1'),state:'RESOLVED'}]});await act(async()=>button('更新資料').click());
+ expect(host.querySelector<HTMLSelectElement>('[name=state]')?.value).toBe('RESOLVED');
+});
+it('preserves the edited note while refreshing an untouched status from the server',async()=>{
+ await render();await type('note','只改說明，沒有改狀態');mocks.rpc.mockResolvedValue({...detail,questions:[{...question('q1'),state:'RESOLVED'}]});await act(async()=>button('更新資料').click());
+ expect(input('note').value).toBe('只改說明，沒有改狀態');expect(host.querySelector<HTMLSelectElement>('[name=state]')?.value).toBe('RESOLVED');
+});
+it('preserves an explicitly edited status when another user changes the server state',async()=>{
+ await render();const select=host.querySelector<HTMLSelectElement>('[name=state]')!;
+ await act(async()=>{select.value='REFERRAL';select.dispatchEvent(new Event('change',{bubbles:true}));});
+ mocks.rpc.mockResolvedValue({...detail,questions:[{...question('q1'),state:'RESOLVED'}]});await act(async()=>button('更新資料').click());
+ expect(host.querySelector<HTMLSelectElement>('[name=state]')?.value).toBe('REFERRAL');
 });

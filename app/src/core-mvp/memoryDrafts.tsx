@@ -4,6 +4,7 @@ import { createContext, useContext, useLayoutEffect, useRef, type ReactNode } fr
 export class MemoryDrafts {
   private values = new Map<string, Record<string, string | string[]>>();
   private capabilities = new Map<string,string>();
+  private baselines = new WeakMap<HTMLFormElement,Record<string,string | string[]>>();
   private justSaved = new WeakSet<HTMLFormElement>();
   private forms = new Map<string, HTMLFormElement>();
   private owner: string | null = null;
@@ -25,8 +26,7 @@ export class MemoryDrafts {
     this.capabilities.set(scope,signature);
   }
   clear() { this.capabilities.clear(); this.values.clear(); for (const form of this.forms.values()) {form.reset();this.justSaved.add(form);} }
-  save(key: string, form: HTMLFormElement) {
-    this.justSaved.delete(form);
+  private read(form: HTMLFormElement) {
     const fields: Record<string,string | string[]> = {};
     for (const input of Array.from(form.elements)) {
       if (!(input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement || input instanceof HTMLSelectElement) || !input.name) continue;
@@ -36,11 +36,18 @@ export class MemoryDrafts {
         if(Array.isArray(selected)){if(input.checked)selected.push(input.value);fields[input.name]=selected;}
       } else fields[input.name]=input.value;
     }
-    this.values.set(key, fields);
+    return fields;
+  }
+  save(key: string, form: HTMLFormElement) {
+    this.justSaved.delete(form);
+    const fields=this.read(form), baseline=this.baselines.get(form)??{};
+    const changed=Object.fromEntries(Object.entries(fields).filter(([name,value])=>JSON.stringify(value)!==JSON.stringify(baseline[name])));
+    if(Object.keys(changed).length)this.values.set(key,changed);else this.values.delete(key);
   }
   capture() { for (const [key, form] of this.forms) if(!this.justSaved.has(form))this.save(key, form); }
   mount(key: string, form: HTMLFormElement) {
     this.forms.set(key, form);
+    this.baselines.set(form,this.read(form));
     const draft = this.values.get(key);
     if (draft) for (const input of Array.from(form.elements)) {
       if ((input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement || input instanceof HTMLSelectElement) && Object.hasOwn(draft,input.name)) {
@@ -66,5 +73,5 @@ export function useFormDraft(id: string) {
 }
 export function isDefiniteDraftDenial(error: unknown) {
   const code = error instanceof Error ? error.message : '';
-  return code.startsWith('WINWIN_') && !['WINWIN_INVALID_INPUT','WINWIN_RECIPIENT_NOT_READY','WINWIN_INVITATION_EXPIRED','WINWIN_INVITATION_WITHDRAWN','WINWIN_PREVIEW_EXPIRED','WINWIN_UPGRADE_SOURCE_NOT_ELIGIBLE'].includes(code) && !code.includes('CONFLICT');
+  return code.startsWith('WINWIN_') && !['WINWIN_INVALID_INPUT','WINWIN_RECIPIENT_NOT_READY','WINWIN_INVITATION_NOT_ELIGIBLE','WINWIN_INVITATION_WITHDRAWN','WINWIN_PREVIEW_EXPIRED','WINWIN_UPGRADE_SOURCE_NOT_ELIGIBLE'].includes(code) && !code.includes('CONFLICT');
 }
