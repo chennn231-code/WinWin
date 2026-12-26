@@ -5,6 +5,7 @@ import { CoreSession } from './session';
 import { SupabaseCoreRepository } from './repository';
 import winwinWordmark from '../v2/assets/winwin-wordmark.png';
 import './core-mvp.css';
+import { MemoryDrafts } from './memoryDrafts';
 import { CollaborationWorkspace } from './CollaborationWorkspace';
 
 function AuthForm({ controller }: { controller: CoreSession }) {
@@ -50,6 +51,8 @@ function RecoveryForm({ controller }: { controller: CoreSession }) {
 
 export function CoreApp({ controller }: { controller: CoreSession }) {
   const state = useSyncExternalStore(controller.subscribe, controller.getSnapshot, controller.getSnapshot);
+  const [drafts] = useState(() => new MemoryDrafts());
+  drafts.guard(state.accountId,state.phase,state.identityId,JSON.stringify(state.entries),state.discardDrafts);
   const location = useLocation();
   const callbackHandled = useRef(false);
   useEffect(() => controller.start(), [controller]);
@@ -97,7 +100,7 @@ export function CoreApp({ controller }: { controller: CoreSession }) {
     {state.phase === 'ERROR' && <section className="core-card" role="alert"><h2>目前無法確認資料</h2><p>{state.message}</p><button onClick={controller.refresh}>重試</button></section>}
     {state.phase === 'LOCKED' && <section className="core-card" role="alert"><h2>受保護畫面已清除</h2><p>{state.message ?? '正在登出…'}</p><button disabled={state.busy} onClick={() => void controller.signOut()}>重試登出</button></section>}
     {state.phase === 'PASSWORD_RECOVERY' && <RecoveryForm controller={controller} />}
-    {state.phase === 'READY' && state.identityId && <CollaborationWorkspace key={`${state.accountId}:${state.identityId}:${caseId ?? ''}`} identityId={state.identityId} caseId={caseId} />}
+    {state.phase === 'READY' && state.identityId && <CollaborationWorkspace draftStore={drafts} key={`${state.accountId}:${state.identityId}:${caseId ?? ''}`} identityId={state.identityId} caseId={caseId} />}
     </div>
     <footer className="core-footer"><p>照顧有來源，協作有回應。</p><Link to="/v2/prototype">返回展示入口</Link></footer>
   </main>;

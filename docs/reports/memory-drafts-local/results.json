@@ -1,0 +1,12 @@
+{
+  "result": "PASS",
+  "test_files": 71,
+  "tests": 989,
+  "passed": 989,
+  "failed": 0,
+  "build": "PASS: tsc --noEmit and vite build",
+  "new_draft_cases": 10,
+  "preserved_background_poll_case": 1,
+  "environment": "Vitest jsdom and production build; no new browser or physical-device acceptance",
+  "database_migrations_changed": false
+}

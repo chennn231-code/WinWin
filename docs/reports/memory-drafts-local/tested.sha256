@@ -1,0 +1,6 @@
+60ba83580c9fa6a3dec51f7d5bf5fc9d1d555e39b1a7518de1d40fb0c9a1f21d  app/src/core-mvp/CollaborationWorkspace.tsx
+46e10c9ec0abb38bcecd350ceef4b7706a4b5181c36a2c77f57c93becf63718e  app/src/core-mvp/CoreRoutes.tsx
+fe7e15a054dee486d08efdaa6c33fb75c7d3ca59bdd8bc3a1cc77e29d977eb43  app/src/core-mvp/session.ts
+e9208aeba1feaf538373f645db54799bdaefad0f9d9850f1696b159f4daa1bb6  app/src/core-mvp/memoryDrafts.tsx
+72926acb4bd7f5cf631b7315df1acfe6307df786a72c559ef851121d99f63828  app/tests/coreMemoryDrafts.test.tsx
+e7abe584ae44af8afe16df1c99e7ab410ce1d57578484e9e862d8c64009d9bf7  app/tests/coreBackgroundFocus.test.tsx

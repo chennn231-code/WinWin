@@ -11,6 +11,7 @@ export interface CoreState {
   message: string | null;
   busy: boolean;
   canResetPassword?: boolean;
+  discardDrafts?: boolean;
 }
 const sessionMarker = (session: Session) => {
   try { const part=session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'); return { userId:session.user.id, sessionId:JSON.parse(atob(part)).session_id as string }; } catch { return null; }
@@ -226,7 +227,7 @@ export class CoreSession {
     this.invalidate();
     this.set({ ...empty(error instanceof CoreError && error.code === 'AUTH' ? 'SIGNED_OUT' : 'ERROR'),
       accountId: error instanceof CoreError && error.code === 'AUTH' ? null : accountId,
-      email: error instanceof CoreError && error.code === 'AUTH' ? null : email, message: coreErrorMessage(error) });
+      email: error instanceof CoreError && error.code === 'AUTH' ? null : email, discardDrafts: error instanceof CoreError && ['AUTH','INELIGIBLE'].includes(error.code), message: coreErrorMessage(error) });
   }
   private async loadIdentity(token: number) {
     try {
