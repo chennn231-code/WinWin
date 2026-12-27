@@ -4,7 +4,7 @@ import { canCreateProfessionalRecord, currentActorProfessionalRecordProjection, 
 
 export function PrototypeProfessionalRecordsPage() {
   const { caseId = 'demo-case' } = useParams();
-  const { state, selectActor } = usePrototype();
+  const { state } = usePrototype();
   const workspaceCase = state.workspaceCases.find((item) => item.id === caseId);
   const records = visibleProfessionalRecordVersions(state, caseId);
   const familyRecords = records.flatMap((record) => {
@@ -14,8 +14,8 @@ export function PrototypeProfessionalRecordsPage() {
   const canCreate = canCreateProfessionalRecord(state, caseId);
   return (
     <section className="v2-page">
-      <header className="v2-page-heading v2-heading-actions"><div><p className="eyebrow">{workspaceCase?.displayName}｜{PROFESSIONAL_RECORD_DEMO_LABEL}</p><h1>專業照顧紀錄</h1><p>本頁以日照護理師的虛構流程證明共同紀錄骨架，不代表所有專業職類已有正式模板，也不是正式病歷、護理紀錄或法定機構紀錄。</p></div>{canCreate && <Link className="primary-button" to={`/v2/prototype/cases/${caseId}/records/new`}>新增專業照顧紀錄</Link>}</header>
-      {!canCreate && <section className="v2-card v2-record-acting-context"><h2>目前不是專業紀錄操作情境</h2><p>建立紀錄必須使用已驗證且具有效個案關係的具名參與者，不能與家庭權限合併使用。</p>{state.members.filter((member) => member.caseId === caseId && member.status === 'ACTIVE').map((member) => <button className="secondary-button" type="button" onClick={() => selectActor(caseId, member.participant, member.role)} key={member.participant.membershipId}>以 {member.name} 檢視</button>)}</section>}
+      <header className="v2-page-heading v2-heading-actions"><div><p className="eyebrow">{workspaceCase?.displayName}｜{PROFESSIONAL_RECORD_DEMO_LABEL}</p><h1>專業照顧紀錄</h1><p>日照護理師的展示用紀錄，不是正式病歷、護理紀錄或法定機構紀錄。</p></div>{canCreate && <Link className="primary-button" to={`/v2/prototype/cases/${caseId}/records/new`}>新增專業照顧紀錄</Link>}</header>
+      {!canCreate && <section className="v2-card v2-record-acting-context"><h2>目前不是專業紀錄操作情境</h2><p>建立紀錄必須使用已驗證且具有效個案關係的具名參與者，不能與家庭權限合併使用。</p></section>}
       <div className="v2-record-list">{records.map((record) => {
         const access = professionalRecordAccess(state, record.recordId);
         const projection = familyRecords.find((item) => item.recordId === record.recordId);

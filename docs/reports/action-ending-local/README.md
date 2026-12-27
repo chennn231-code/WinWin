@@ -61,4 +61,8 @@ WITHDRAWN 後名單及直接重派都可明選同一精確承接者；DECLINED �
 
 沿用前輪私有 V2 fixture，設定 `WINWIN_V2_STATE`，新設 `WINWIN_ENDING_EVIDENCE` 指向未使用的證據目錄，分別執行 `node app/integration/actionEnding.local.mjs` 與 `node app/integration/actionEnding.managerPrivacy.mjs`。不要公開私有 state 或原始 Session 資料。全新套用使用 `verify-winwin-invitation-v2-fresh.py --latest-migration 20261226110000_winwin_action_decline_withdraw.sql --evidence <新的證據目錄>`，manifest 名單及雜湊必須相符。
 
-這是資料庫交付，前端操作、V2 邀請畫面、草稿保留體驗及新功能手機／鍵盤／讀屏整合驗收尚未完成；也未部署正式環境。未重跑未修改的前端 979 項或舊 16＋5 組瀏覽器驗收，不能將舊結果冒稱為本輪新功能結果。剩餘工作見 `docs/winwin/REMAINING_WORK.md`。Claude 最終交付複核待補記錄。
+此處記錄資料庫交付時點：當時前端操作、V2 邀請畫面、草稿保留體驗及新功能手機／鍵盤／讀屏整合驗收尚未完成；也未部署正式環境。未重跑未修改的前端 979 項或舊 16＋5 組瀏覽器驗收，不能將舊結果冒稱為本輪新功能結果。剩餘工作見 `docs/winwin/REMAINING_WORK.md`。Claude 最終交付證據複核已完成，見下一節。
+
+## Claude 交付證據複核
+
+Claude 已確認此資料庫交付沒有阻擋項，核對 SQL、31 檔 manifest、七份驗收來源雜湊與 22＋2 組結果。這次是證據複核，未重跑本機測試；SQL 作者為 Claude，獨立讀碼與本機驗收由 Codex 執行。仍保留兩項補強：承接者／管理者的一般個案 API 尚未做本機完整原因掃描，以及另外三個回滾寫入點只有雲端證據。這些不是本輪介面修改的已完成驗收。

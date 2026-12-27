@@ -337,8 +337,8 @@ describe('v2 frontend prototype state', () => {
       createElement(PrototypeProvider, null, createElement(PrototypeShell))
     ));
 
-    expect(landingMarkup).toContain(V2_PRODUCT_TAGLINE);
-    expect(landingMarkup).toContain('今天想先處理什麼呢？');
+    expect(landingMarkup).toContain('一起照顧，');
+    expect(landingMarkup).toContain('從這裡開始');
     expect(landingMarkup).not.toContain('winwin-wordmark.png');
     expect(shellMarkup).toContain('winwin-wordmark.png');
     expect(shellMarkup).toContain('返回 WinWin 首頁');

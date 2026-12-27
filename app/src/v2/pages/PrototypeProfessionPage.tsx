@@ -10,12 +10,13 @@ export function PrototypeProfessionPage() {
 
   return (
     <section className="v2-page v2-register-page">
-      <header className="v2-page-heading"><p className="eyebrow">專業身分類型</p><h1>選擇你的專業身分</h1><p>本 Prototype 不收集證照、身分證、機構文件或其他真實個人資料</p></header>
+      <header className="v2-page-heading"><p className="eyebrow">專業身分類型</p><h1>選擇你的專業身分</h1><p>請選擇職稱。這裡不收集證照、身分證或機構文件。</p></header>
+      <p className="v2-scope-note">{PROFESSIONAL_VERIFICATION_HINT}</p>
       <div className="v2-profession-groups">
         {categories.map((category) => <fieldset key={category}><legend>{category}</legend><div className="v2-profession-grid">
           {PROFESSIONAL_TYPE_OPTIONS.filter((option) => option.category === category).map((option) => <label className={`v2-profession-card ${selected === option.value ? 'selected' : ''}`} key={option.value}>
             <input type="radio" name="profession" value={option.value} checked={selected === option.value} onChange={() => chooseProfessionalType(option.value)} />
-            <strong>{option.label}</strong><small>{PROFESSIONAL_VERIFICATION_HINT}</small>
+            <strong>{option.label}</strong>
           </label>)}
         </div></fieldset>)}
       </div>

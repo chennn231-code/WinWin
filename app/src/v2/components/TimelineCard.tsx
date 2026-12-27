@@ -16,13 +16,14 @@ export function TimelineCard({ entry }: { entry: CaseActivityItem }) {
       <div className="v2-card-heading">
         <div><StatusPill tone="active">{sourceLabels[entry.sourceType]}</StatusPill><h2>{entry.summary}</h2></div>
       </div>
-      <dl className="v2-meta-grid">
+      <p className="v2-timeline-byline">{formatTime(entry.displayTimestamp)} · {entry.actorLabel}</p>
+      <details className="v2-action-details"><summary>來源與分享範圍</summary><dl className="v2-meta-grid">
         <div><dt>活動時間</dt><dd>{formatTime(entry.displayTimestamp)}</dd></div>
         <div><dt>執行者</dt><dd>{entry.actorLabel}（{DEMO_ROLE_LABELS[entry.actorDisplayRole]}）</dd></div>
         <div><dt>來源類型</dt><dd>{sourceLabels[entry.sourceType]}</dd></div>
         <div><dt>來源資訊</dt><dd>{entry.sourceLabel}</dd></div>
         <div><dt>誰可以查看</dt><dd>{UX_SHARING_SCOPE_LABELS[entry.sharingScope]}</dd></div>
-      </dl>
+      </dl></details>
       {(entry.linkedQuestionId || entry.linkedActionId) && <div className="v2-timeline-links">
         {entry.linkedQuestionId && entry.linkedQuestionStatus && <div><span>相關問題：<strong>{QUESTION_STATUS_LABELS[entry.linkedQuestionStatus]}</strong></span>{entry.linkedActionId ? <Link className="text-button" to={`/v2/prototype/cases/${entry.caseId}/actions#question-${entry.linkedQuestionId}`}>查看相關問題與事項</Link> : <small>原始問題已記錄，獨立回覆與分流尚未提供</small>}</div>}
         {entry.linkedActionId && entry.linkedActionStatus && <div><span>處理事項：<strong>{UX_ACTION_STATUS_LABELS[entry.linkedActionStatus]}</strong></span><Link className="text-button" to={`/v2/prototype/cases/${entry.caseId}/actions#action-${entry.linkedActionId}`}>查看處理事項</Link></div>}

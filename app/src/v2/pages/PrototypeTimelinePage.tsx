@@ -10,8 +10,8 @@ export function PrototypeTimelinePage() {
   const workspaceCase = state.workspaceCases.find((item) => item.id === caseId);
   const entries = caseActivityForCurrentActor(state, caseId);
   return (
-    <section className="v2-page">
-      <header className="v2-page-heading v2-heading-actions"><div><p className="eyebrow">{workspaceCase?.displayName}｜虛構展示個案</p><h1>照顧動態</h1><p>先保留誰在什麼時間看到什麼，再把需要處理的事情接下去</p></div><Link className="primary-button" to={`/v2/prototype/cases/${caseId}/updates/new?task=record&returnTo=timeline`}>記錄照顧情況</Link></header>
+    <section className="v2-page v2-timeline-page">
+      <header className="v2-page-heading v2-heading-actions"><div><p className="eyebrow">{workspaceCase?.displayName}｜虛構展示個案</p><h1>照顧動態</h1><p>依時間查看近況、處理紀錄與後續回應。</p></div><Link className="primary-button" to={`/v2/prototype/cases/${caseId}/updates/new?task=record&returnTo=timeline`}>記錄照顧情況</Link></header>
       {state.successMessage && <div className="v2-toast" role="status"><span>{operationFeedback(state.successMessage)}</span><button type="button" onClick={clearSuccess}>關閉提示</button></div>}
       <p className="v2-scope-note">目前只顯示這個模擬角色依單一分享路徑可見的虛構紀錄，不顯示被隱藏資料的數量</p>
       <div className="v2-timeline">{entries.map((entry) => <TimelineCard entry={entry} key={entry.id} />)}</div>

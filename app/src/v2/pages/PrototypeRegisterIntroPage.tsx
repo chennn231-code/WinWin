@@ -6,13 +6,13 @@ export function PrototypeRegisterIntroPage() {
     <section className="v2-page v2-register-page">
       <header className="v2-page-heading">
         <p className="eyebrow">Prototype 註冊流程</p>
-        <h1>先登錄一個主要身分</h1>
-        <p>主要身分描述帳號使用者與照顧的主要關係，不等於身分已驗證，也不會自動取得任何長者個案資料</p>
+        <h1>先選擇你的身分</h1>
+        <p>讓協作者知道你是誰。選完後仍需完成相應驗證，並收到邀請、同意加入，才看得到個案資料。</p>
       </header>
-      <div className="v2-boundary-stack" aria-label="四層權限說明">
-        {REGISTRATION_BOUNDARY_LABELS.map((item, index) => <div key={item.title}><strong>{index + 1}　{item.title}</strong><span>{item.description}（{item.english}）</span></div>)}
+      <div className="v2-registration-steps" aria-label="四層權限說明">
+        {REGISTRATION_BOUNDARY_LABELS.map((item) => <div key={item.title}><strong>{item.title}</strong><span>{item.description}</span></div>)}
       </div>
-      <p className="v2-logic-note">註冊選擇身分 ≠ 身分已驗證 ≠ 已加入個案 ≠ 已取得資料權限</p>
+      <p className="v2-logic-note">完成註冊不代表可以查看所有個案；每個個案都有各自的參與範圍與期限。</p>
       <div className="v2-form-actions"><Link className="primary-button" to="/v2/prototype/register/identity">開始選擇主要身分</Link><Link className="text-button" to="/v2/prototype">返回體驗入口</Link></div>
     </section>
   );

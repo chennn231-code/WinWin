@@ -1,0 +1,33 @@
+{
+  "result": "PASS",
+  "test_files": 73,
+  "tests": 1009,
+  "passed": 1009,
+  "failed": 0,
+  "build": "PASS: TypeScript and Vite",
+  "responsive_checks": {
+    "phone_pages": 14,
+    "primary_width_css_px": 393,
+    "additional_width_css_px": 320,
+    "desktop_width_css_px": 1280,
+    "page_horizontal_overflow_observed": false,
+    "record_sticky_height_css_px": 75.6875,
+    "sampled_text_fields_font_css_px": 16,
+    "sampled_action_buttons_min_height_css_px": 44,
+    "action_page_height_at_393_css_px": 5112,
+    "timeline_page_height_at_320_css_px": 3159,
+    "role_panel_auto_collapse": true,
+    "linked_question_details_auto_open": true
+  },
+  "record_flow_checks": [
+    "preview requires separate publication click",
+    "invalid preview focuses error summary",
+    "preview focuses preview region (component test)",
+    "unsaved exit confirmation remains",
+    "same-page section navigation preserves draft (component test)"
+  ],
+  "physical_iphone_tested": false,
+  "production_deployed": false,
+  "database_migrations_changed": false,
+  "claude_final_review": "requested; pending"
+}
