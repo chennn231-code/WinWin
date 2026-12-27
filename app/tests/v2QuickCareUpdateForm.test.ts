@@ -154,3 +154,28 @@ describe('S2 single-page quick care recording', () => {
     expect(page.draft.careTime?.timeWindow).toBeUndefined();
   });
 });
+
+describe('choice-first care entry',()=>{
+ it('fills a common assistance request only after an explicit choice without choosing a recipient or source',()=>{
+  const page=mount('task=help'),before=structuredClone(page.draft);expect(page.draft.content).toBe('');
+  page.click('單次餐點協調');expect(page.draft.content).toBe('請協助聯絡並確認這次的餐點安排。');expect(page.draft.responsibilityKind).toBe('COORDINATION');expect(page.draft.activityCategory).toBe('MEALS');
+  expect(page.draft.temporalPattern).toEqual({recurrence:'ONE_TIME',date:before.occurredDate});expect(page.draft.assignee).toBeUndefined();expect(page.draft.source).toBe('');
+  expect(page.draft.actor).toEqual(before.actor);expect(page.draft.purpose).toBe(before.purpose);expect(page.draft.sharingScope).toBe(before.sharingScope);expect(page.addUpdate).not.toHaveBeenCalled();
+ });
+ it('keeps custom words and an explicitly selected recipient when changing the request preset',()=>{
+  const page=mount('task=help');page.change('內容','自訂的協助說明');page.change('邀請哪位展示成員幫忙',recipient.identityId+'|'+recipient.membershipId);page.click('單次外出陪同');
+  expect(page.draft.content).toBe('自訂的協助說明');expect(page.draft.assignee).toEqual(recipient);expect(page.draft.responsibilityKind).toBe('CARE_EXECUTION');expect(page.draft.activityCategory).toBe('OUTING_TRANSPORT');expect(page.addUpdate).not.toHaveBeenCalled();
+ });
+ it('distinguishes daily assistance from a single occurrence and preserves an edited single date',()=>{
+  const page=mount('task=help');page.click('單次餐點協調');page.byName('needDate').props.onChange!({target:{value:'2026-09-20'}});page.click('單次外出陪同');expect(page.draft.temporalPattern).toEqual({recurrence:'ONE_TIME',date:'2026-09-20'});
+  page.click('每天陪伴');expect(page.draft.temporalPattern).toEqual({recurrence:'DAILY'});expect(page.draft.activityCategory).toBe('COMPANIONSHIP');
+ });
+ it('still requires an explicit source and member before a common assistance request is sent',()=>{
+  const page=mount('task=help');page.click('單次餐點協調');page.submit();expect(page.addUpdate).not.toHaveBeenCalled();expect(page.byName('source').props['aria-invalid']).toBe(true);expect(page.byName('assignee').props['aria-invalid']).toBe(true);
+  page.click('我親自觀察');page.change('邀請哪位展示成員幫忙',recipient.identityId+'|'+recipient.membershipId);page.submit();expect(page.addUpdate).toHaveBeenCalledOnce();expect(page.state.actions.at(-1)?.status).toBe('PENDING_ACCEPTANCE');
+ });
+ it('uses record and question shortcuts without creating work or submitting automatically',()=>{
+  const record=mount('task=record');record.click('補充交接事項');expect(record.draft.needsAction).toBe(false);expect(record.addUpdate).not.toHaveBeenCalled();
+  hooks.values=[];const question=mount('task=question');question.click('確認用餐安排');expect(question.draft.kind).toBe('QUESTION');expect(question.draft.needsAction).toBe(false);expect(question.addUpdate).not.toHaveBeenCalled();
+ });
+});

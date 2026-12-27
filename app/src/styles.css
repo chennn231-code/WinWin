@@ -916,3 +916,17 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .v2-action-details > summary { min-height:2.75rem; padding:.65rem 0; color:var(--mist-700); cursor:pointer; font-weight:600; }
 .v2-action-details > summary:focus-visible { outline:3px solid var(--mist-700); outline-offset:3px; }
 .v2-timeline-page .v2-timeline-card h2 { font-size:1.125rem; line-height:1.6; font-weight:600; }
+
+/* Choose first; custom details remain optional to open, never auto-submitted. */
+.v2-prototype .v2-quick-presets { display:grid; gap:.75rem; margin:0; padding:1rem 0; border:0; border-block:1px solid #dcded7; border-radius:0; }
+.v2-prototype .v2-quick-presets legend { font-weight:600; }
+.v2-prototype .v2-quick-presets small { color:var(--muted); }
+.v2-prototype .v2-quick-source-options { display:flex; flex-wrap:wrap; gap:.5rem; }
+.v2-prototype .v2-quick-source-options button[aria-pressed=true] { border-color:var(--mist-700); color:#fff; background:var(--mist-700); }
+.v2-prototype .v2-quick-invitation > details { grid-column:1 / -1; }
+.v2-prototype .v2-quick-details > summary { min-height:2.75rem; padding:.75rem 0; cursor:pointer; line-height:1.7; }
+.v2-prototype .v2-quick-update { padding:0; border:0; background:transparent; }
+.v2-prototype .v2-quick-update .v2-quick-details { margin:.5rem 0; padding:0; border:0; border-bottom:1px solid #dcded7; border-radius:0; background:transparent; }
+.v2-prototype .v2-quick-invitation,.v2-prototype .v2-quick-review { padding:1rem 0; border:0; border-top:1px solid #dcded7; border-radius:0; background:transparent; }
+.v2-prototype .v2-quick-invitation { grid-template-columns:1fr; }
+.v2-prototype .v2-quick-source-options button { flex:1 1 8rem; width:auto; }

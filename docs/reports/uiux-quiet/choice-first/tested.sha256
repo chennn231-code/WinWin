@@ -1,0 +1,4 @@
+48be44b01a2e551f13d5e089749d71d9e5dd36f0144d20c17e56cb2bb8e25ebb  app/src/v2/data/quickEntryPresets.ts
+bc76532ef5d2b864a3858b8df7fddfbc3d7048df1b8950aedf452665eb1a51ec  app/src/v2/pages/PrototypeNewUpdatePage.tsx
+95d1b58b4e279d7d0fffb98593ccbae9cc01147217030151160350c1f9c6ca45  app/src/styles.css
+dc70e38834e756eaa878a94099fce29797fc8eee8eb778ee2fa3d2cd3600831b  app/tests/v2QuickCareUpdateForm.test.ts

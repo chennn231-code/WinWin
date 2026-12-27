@@ -1,0 +1,19 @@
+{
+  "result": "PASS",
+  "test_files": 73,
+  "tests": 1014,
+  "passed": 1014,
+  "failed": 0,
+  "quick_entry_tests": 14,
+  "new_choice_first_cases": 5,
+  "build": "PASS: TypeScript and Vite",
+  "browser_checks": [
+    "393px assistance: choose preset, source and exact recipient then submit",
+    "320px record: choose content and source then submit",
+    "no horizontal overflow at tested widths",
+    "assistance remains pending acceptance"
+  ],
+  "backend_or_database_changed": false,
+  "physical_iphone_tested": false,
+  "claude_review": "requested for earlier field fixes; choice-first follow-up pending"
+}
