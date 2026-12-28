@@ -11,3 +11,5 @@ Google 收錄不是部署成功的保證；網站所有權驗證與 Search Conso
 Claude 本輪複核暫未取得：桌面 AX 視窗可讀外框但輸入失敗，網頁版停在登入頁。保留複核請求，未將此寫成 Claude 已通過。
 
 公開 Sites v2 已驗證：護理人員自行保存平日 09:00–17:00，週五 20:00 延至週一 09:00，恢復時段仍未自動接受，明確按下接受後移出待接受提醒。320px 無水平溢出；個案頁 robots 為 noindex。首次 GitHub CI 因缺少獨立測試環境值停止，已在測試步驟加入 localhost 與虛構公開 fixture，未把測試環境放入部署設定。
+
+GitHub Actions 修正版已成功：run 52405249721 完成測試、Pages 建置與發布，提交 4ac8450390b3ac0547b5fdafc75d2edd1d328264。Google Search Console 網址前置字元資源已建立，公開驗證檔加入 app/public；驗證與網站地圖送出結果另行記錄。
