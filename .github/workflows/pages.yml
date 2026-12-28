@@ -26,6 +26,9 @@ jobs:
         working-directory: app
       - run: npm test
         working-directory: app
+        env:
+          VITE_SUPABASE_URL: http://127.0.0.1:1
+          VITE_SUPABASE_PUBLISHABLE_KEY: synthetic-public-fixture
       - run: npm run build:pages
         working-directory: app
       - uses: actions/configure-pages@v5

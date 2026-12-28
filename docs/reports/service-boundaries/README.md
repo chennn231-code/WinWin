@@ -9,3 +9,5 @@ GitHub Pages 已啟用 Actions 發布，工作流程先跑測試再建置並部�
 Google 收錄不是部署成功的保證；網站所有權驗證與 Search Console 送出要求仍須另外完成，不能聲稱已收錄。參考：https://developers.google.com/search/docs/fundamentals/get-on-google
 
 Claude 本輪複核暫未取得：桌面 AX 視窗可讀外框但輸入失敗，網頁版停在登入頁。保留複核請求，未將此寫成 Claude 已通過。
+
+公開 Sites v2 已驗證：護理人員自行保存平日 09:00–17:00，週五 20:00 延至週一 09:00，恢復時段仍未自動接受，明確按下接受後移出待接受提醒。320px 無水平溢出；個案頁 robots 為 noindex。首次 GitHub CI 因缺少獨立測試環境值停止，已在測試步驟加入 localhost 與虛構公開 fixture，未把測試環境放入部署設定。
