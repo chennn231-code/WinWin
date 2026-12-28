@@ -1,5 +1,7 @@
 # WinWin（高齡支持照顧系統）
 
+公開展示版：[開啟 WinWin](https://winwin-care-demo.m6rj56mqwj.chatgpt.site)。無須登入，使用虛構資料，重整後重置；[展示範圍與部署驗收](docs/reports/public-demo/README.md)。
+
 WinWin 是以高齡者／個案為中心的照顧資訊與責任協作平台。它讓照顧資訊有來源、責任有狀態、協作過程可追蹤，並能確認問題的後續處理結果。
 
 現行產品邊界依 [2026-10-09 Product Boundary Decision Record](docs/winwin/WINWIN_PRODUCT_BOUNDARY_DECISION_RECORD_2026-10-09.md) 為準。最新實作與驗收以本頁「目前可操作版本」及接續報告為準。

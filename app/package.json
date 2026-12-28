@@ -7,7 +7,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit --pretty false",
-    "test": "vitest run"
+    "test": "vitest run",
+    "build:demo": "tsc --noEmit && vite build --config vite.demo.config.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",

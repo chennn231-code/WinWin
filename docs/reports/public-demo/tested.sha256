@@ -1,0 +1,7 @@
+8c9e7e5faf0dffa6483dd411d4d6c555fd80fb6301a9cdef4efbc37aaf36cb14  app/src/App.tsx
+73ba53b9e968fe52860a3d8de9acc9e2008b70ef0f5e10142c93fe1a6a2edb4a  app/src/vite-env.d.ts
+710afe922a47460794408db8d0c64b90a9c756a98be2c4b757636cd6660db9c8  app/src/v2/components/PrototypeShell.tsx
+d79e2823d44befdbfe6d94d9463bda80ba73bc98ec28c79066321238de6e499c  app/vite.demo.config.ts
+91888152b0bdd9fcdf9b61e4d1c1de1bdb4760b630dac1316e2dc302e8f22811  app/package.json
+5e0004a11cc33ed50eae69d322c73e64236598110384d6fa9d88aa5a9c8a2c50  app/tests/legacyEntryRouting.test.ts
+f6c1202d9a45e1ca90b51e6f2badf1aa811386f4769e23565458e03595e86aed  app/.openai/hosting.json

@@ -156,3 +156,20 @@ describe('Legacy lazy layout, singleton and existing guard', () => {
     expect(failed).not.toContain('fixture');
   });
 });
+
+
+describe('public demo route isolation', () => {
+  it.each(['/', '/?code=fixture', '/auth', '/auth/confirm#access_token=fixture', '/winwin/core', '/app', '/experimental/care-updates'])('redirects %s without initializing a backend client', async (path) => {
+    vi.stubEnv('VITE_WINWIN_DEMO_ONLY', 'true');
+    await renderRoute(path);
+    expect(probe.redirects).toEqual([{ to: '/v2/prototype', replace: true }]);
+    expect(probe.clientInitializations).toBe(0);
+  });
+  it('keeps the sample workflow available with a clear data notice', async () => {
+    vi.stubEnv('VITE_WINWIN_DEMO_ONLY', 'true');
+    const markup = await renderRoute('/v2/prototype/cases/demo-case');
+    expect(markup).toContain('請勿輸入真實個資或照顧資料');
+    expect(probe.redirects).toHaveLength(0);
+    expect(probe.clientInitializations).toBe(0);
+  });
+});

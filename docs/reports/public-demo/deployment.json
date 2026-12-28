@@ -1,0 +1,14 @@
+{
+  "url": "https://winwin-care-demo.m6rj56mqwj.chatgpt.site",
+  "project_id": "appgprj_6b32e6dea4e08191b6ebca75aff7a312",
+  "hosting": "cloudflare",
+  "audience": "public",
+  "status": "succeeded",
+  "version": 1,
+  "site_source_commit": "878b23c36eb936dd4dd500d35db2ee8317c40139",
+  "deployment_id": "appgdep_6b32e78fdd0c81919f4cd5c1c0f1aa61",
+  "published_at": "2026-12-28T22:50:05.569481+00:00",
+  "tests": 1022,
+  "passed": 1022,
+  "physical_iphone_tested": false
+}

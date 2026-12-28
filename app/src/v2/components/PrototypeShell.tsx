@@ -42,7 +42,7 @@ export function PrototypeShell() {
         <Link className="text-button" to="/v2/prototype/workspace">我的個案</Link>
         {showAccountSummary && <Link className="v2-account-summary" to="/v2/prototype/profile/identities"><span>主要身分</span><strong>{primaryIdentity ? IDENTITY_TYPE_LABELS[primaryIdentity.identityType] : '尚未登錄'}</strong><small>{primaryIdentity ? VERIFICATION_STATUS_LABELS[primaryIdentity.verificationStatus] : '前往體驗註冊'}</small></Link>}
       </header>
-      <div className="v2-prototype-notice" role="note" title={`${V2_PROTOTYPE_NOTICE}；尚未提供正式身分、個案關係或權限驗證`}><strong>虛構資料 · 非正式身分／權限驗證 · 重整後重置</strong></div>
+      <div className="v2-prototype-notice" role="note" title={`${V2_PROTOTYPE_NOTICE}；尚未提供正式身分、個案關係或權限驗證`}><strong>虛構資料 · 非正式身分／權限驗證 · 重整後重置</strong>{import.meta.env.VITE_WINWIN_DEMO_ONLY === 'true' && <span> · 請勿輸入真實個資或照顧資料</span>}</div>
       {isCaseRoute && caseActorContext && <><div className="v2-case-context"><span>目前個案關係：{caseActorContext.relationshipLabel}</span><span>身分狀態：已驗證</span><span>可使用權限：依目前身分與個案關係</span></div><details ref={rolePanel} className="v2-permission-preview"><summary>展示角色：{DEMO_ROLE_LABELS[state.activeRole]} · 切換</summary>
         <h2 id="demo-role-heading">切換展示角色</h2>
         <p>Prototype 展示用：切換不同虛構角色，查看各角色可執行的操作。這不是正式帳號登入或使用者切換。</p>

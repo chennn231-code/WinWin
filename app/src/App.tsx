@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { lazy, Suspense, type ReactNode } from 'react';
 import { RootEntryRoute } from './auth/RootEntryRoute';
 import { LegacyLoadBoundary, LegacyLoading } from './auth/LegacyLoadBoundary';
@@ -77,6 +77,12 @@ const v2CaseRouteElements: Record<V2GuardedCaseRouteSuffix, ReactNode> = {
 export const DEFAULT_PRODUCT_PATH = '/v2/prototype';
 
 export function App() {
+  const { pathname } = useLocation();
+  // The public demo never mounts account, callback or database-backed routes.
+  const demoOnly = import.meta.env.VITE_WINWIN_DEMO_ONLY === 'true';
+  if (demoOnly && pathname !== DEFAULT_PRODUCT_PATH && !pathname.startsWith(`${DEFAULT_PRODUCT_PATH}/`)) {
+    return <Navigate to={DEFAULT_PRODUCT_PATH} replace />;
+  }
   const slice1BEnabled = import.meta.env.VITE_ENABLE_WINWIN_SLICE_1B === 'true';
   return (
     <Routes>
