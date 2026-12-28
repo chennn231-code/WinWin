@@ -13,8 +13,11 @@ const detail={label:'虛構個案',can_publish:true,can_ask:false,can_invite:fal
 const button=(text:string)=>[...host.querySelectorAll('button')].find(b=>b.textContent===text)!;
 async function render(identityId="owner"){await act(async()=>root.render(<MemoryRouter><CollaborationWorkspace identityId={identityId} caseId="case"/></MemoryRouter>));}
 async function settled(){
- for(let n=0;n<100&&button('處理中…');n++)await act(async()=>{await new Promise(resolve=>setTimeout(resolve,2));});
+ // Retry runs while the form may be hidden, so its processing label is absent.
+ // The navigation refresh button remains mounted and reflects busy/loading.
+ for(let n=0;n<1000&&(button('處理中…')||button('更新資料')?.disabled);n++)await act(async()=>{await new Promise(resolve=>setTimeout(resolve,2));});
  expect(button('處理中…')).toBeUndefined();
+ expect(button('更新資料')?.disabled).toBe(false);
 }
 async function publish(text="重複內容的虛構觀察"){
  const content=host.querySelector<HTMLTextAreaElement>('[name=content]')!;
