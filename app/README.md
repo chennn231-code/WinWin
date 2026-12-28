@@ -1,5 +1,7 @@
 # WinWin App
 
+對外唯一展示入口：[WinWin](https://chennn231-code.github.io/WinWin/)。推送 main 後由 GitHub Actions 測試、建置並發布。
+
 本目錄包含 WinWin（高齡支持照顧系統）的 React／Vite／TypeScript Prototype，以及為 migration history 與相容性保留的 legacy runtime。
 
 ## Canonical Prototype

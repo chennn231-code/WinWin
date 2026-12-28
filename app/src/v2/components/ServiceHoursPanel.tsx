@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePrototype } from '../state/PrototypeProvider';
 import { currentActorGrantPaths } from '../state/prototypeState';
 import { DEFAULT_SERVICE_HOURS, SERVICE_PREVIEW_TIMES, ownPendingReminders, reminderDecision, serviceHoursKey, type ServiceHours } from '../workload/serviceProtection';
@@ -19,6 +19,10 @@ function OwnServiceHours({ caseId, ownerKey, participant, state, save, setTime }
   const saved = state.serviceHours?.[ownerKey];
   const [draft, setDraft] = useState<ServiceHours>(() => structuredClone(saved ?? DEFAULT_SERVICE_HOURS));
   const [message, setMessage] = useState('');
+  const [saveFailed, setSaveFailed] = useState(false);
+  const editor = useRef<HTMLDetailsElement>(null);
+  const feedback = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { if (message) feedback.current?.focus(); }, [message, saveFailed]);
   const now = new Date(state.servicePreviewTime ?? SERVICE_PREVIEW_TIMES[0].value);
   const decision = reminderDecision(saved, now);
   const pending = ownPendingReminders(state, caseId);
@@ -30,20 +34,20 @@ function OwnServiceHours({ caseId, ownerKey, participant, state, save, setTime }
     <p>下班與休息日不催回覆。收到邀請不算承接，接受後才成立工作責任。</p>
     {saved && <p>每週{saved.days.map(day => DAY_LABELS[day]).join('、')} {saved.start}–{saved.end}</p>}
     {decision.nextAt && <p>下次釋出站內提醒：{new Date(decision.nextAt).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei' })}</p>}
-    <details className="v2-quick-details"><summary>{saved ? '調整我的服務時段' : '設定我的服務時段'}</summary>
-      <form className="form-stack" onSubmit={event => { event.preventDefault(); setMessage(save(caseId, participant, draft) ? '已保存本次展示設定；重新整理後重置' : '請至少選一天，結束時間須晚於開始時間，並確認目前身分仍有效'); }}>
+    <details ref={editor} className="v2-quick-details"><summary>{saved ? '調整我的服務時段' : '設定我的服務時段'}</summary>
+      <form className="form-stack" onChange={() => setMessage('')} onSubmit={event => { event.preventDefault(); const ok = save(caseId, participant, draft); setSaveFailed(!ok); setMessage(ok ? '已保存本次展示設定；重新整理後重置' : '請至少選一天，結束時間須晚於開始時間，並確認目前身分仍有效'); if (ok && editor.current) editor.current.open = false; }}>
         <fieldset><legend>常用班別</legend><div className="v2-source-choices">
-          <button type="button" className="secondary-button" onClick={() => setDraft({ days: [1, 2, 3, 4, 5], start: '09:00', end: '17:00', paused: false })}>平日 09:00–17:00</button>
-          <button type="button" className="secondary-button" onClick={() => setDraft({ days: [1, 2, 3, 4, 5], start: '13:00', end: '21:00', paused: false })}>平日 13:00–21:00</button>
+          <button type="button" className="secondary-button" aria-pressed={draft.start === '09:00' && draft.end === '17:00' && JSON.stringify(draft.days) === '[1,2,3,4,5]'} onClick={() => { setMessage(''); setDraft(current => ({ ...current, days: [1, 2, 3, 4, 5], start: '09:00', end: '17:00' })); }}>平日 09:00–17:00</button>
+          <button type="button" className="secondary-button" aria-pressed={draft.start === '13:00' && draft.end === '21:00' && JSON.stringify(draft.days) === '[1,2,3,4,5]'} onClick={() => { setMessage(''); setDraft(current => ({ ...current, days: [1, 2, 3, 4, 5], start: '13:00', end: '21:00' })); }}>平日 13:00–21:00</button>
         </div></fieldset>
         <fieldset><legend>服務日</legend><div className="v2-service-days">{DAY_LABELS.map((label, day) => <label key={day}><input type="checkbox" checked={draft.days.includes(day)} onChange={event => setDraft(current => ({ ...current, days: event.target.checked ? [...current.days, day].sort() : current.days.filter(value => value !== day) }))} />週{label}</label>)}</div></fieldset>
         <div className="v2-form-row"><label>開始時間<input type="time" required value={draft.start} onChange={event => setDraft(current => ({ ...current, start: event.target.value }))} /></label><label>結束時間<input type="time" required value={draft.end} onChange={event => setDraft(current => ({ ...current, end: event.target.value }))} /></label></div>
         <label><input type="checkbox" checked={draft.paused} onChange={event => setDraft(current => ({ ...current, paused: event.target.checked }))} />休假中，暫停所有站內提醒</label>
         <p>僅設定目前個案關係下自己的時段，不修改其他人的班表。此版支援同一天內的班別；跨夜或多段班仍待支援。</p>
         <button className="primary-button" type="submit">保存服務時段</button>
-        {message && <p role="status">{message}</p>}
       </form>
     </details>
+    {message && <p ref={feedback} role={saveFailed ? 'alert' : 'status'} tabIndex={-1}>{message}</p>}
     <details className="v2-quick-details"><summary>查看提醒排程展示</summary>
       <label>模擬台北時間<select value={state.servicePreviewTime ?? SERVICE_PREVIEW_TIMES[0].value} onChange={event => setTime(event.target.value)}>{SERVICE_PREVIEW_TIMES.map(time => <option value={time.value} key={time.value}>{time.label}</option>)}</select></label>
       <p>只模擬提醒時段，不改變授權、期限、邀請或工作狀態。</p>

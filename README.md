@@ -2,7 +2,7 @@
 
 GitHub Pages 自動發布入口：[開啟 WinWin](https://chennn231-code.github.io/WinWin/)。已由 main 的 Actions 完成測試、建置與發布；服務時段制度及 Google 設定見[最新驗收報告](docs/reports/service-boundaries/README.md)。
 
-公開展示版：[開啟 WinWin](https://winwin-care-demo.m6rj56mqwj.chatgpt.site)。無須登入，使用虛構資料，重整後重置；[展示範圍與部署驗收](docs/reports/public-demo/README.md)。
+展示版無須登入，使用虛構資料，重整後重置；[展示範圍與部署驗收](docs/reports/public-demo/README.md)。
 
 WinWin 是以高齡者／個案為中心的照顧資訊與責任協作平台。它讓照顧資訊有來源、責任有狀態、協作過程可追蹤，並能確認問題的後續處理結果。
 

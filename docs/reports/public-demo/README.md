@@ -1,6 +1,8 @@
 # WinWin 公開展示版
 
-公開網址：https://winwin-care-demo.m6rj56mqwj.chatgpt.site
+目前對外網址：https://chennn231-code.github.io/WinWin/
+
+以下為最初部署的歷史驗收；歷史站點識別資料見 deployment.json。
 
 2026-12-28 已透過 Sites／Cloudflare 發布成功。此網址可直接繳交；後續可更新同一個 Site，不必更換連結。
 

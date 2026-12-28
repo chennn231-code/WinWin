@@ -1,7 +1,7 @@
 # 服務界線與 GitHub Pages 交付
 
 主展示網址：https://chennn231-code.github.io/WinWin/
-保留網址：https://winwin-care-demo.m6rj56mqwj.chatgpt.site
+對外連結統一使用以上 GitHub Pages 網址；先前部署資訊僅保留於歷史 JSON 紀錄。
 
 ## 已交付
 
