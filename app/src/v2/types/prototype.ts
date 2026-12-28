@@ -387,6 +387,9 @@ export interface PrototypeResponsibilityCycle {
 }
 
 export interface PrototypeState {
+  /** Demo-only self-managed schedule; never confers authorization. */
+  serviceHours?: Record<string, import('../workload/serviceProtection').ServiceHours>;
+  servicePreviewTime?: string;
   currentAccountId: string;
   /** Exact demo session selection by Case; role labels never select authority paths. */
   demoActorSelections: Record<string, { participant: CaseParticipantRef; displayRole: DemoRole }>;

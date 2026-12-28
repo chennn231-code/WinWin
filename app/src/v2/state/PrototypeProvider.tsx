@@ -1,3 +1,4 @@
+import { saveOwnServiceHours, SERVICE_PREVIEW_TIMES, type ServiceHours } from '../workload/serviceProtection';
 import { createContext, useContext, useMemo, useRef, useState, type PropsWithChildren } from 'react';
 import { submitPrototypeCareUpdate, type CareUpdateFormContext, type CareUpdateSubmitResult, advanceDemoReadCursor, beginIdentityRegistration, completeIdentityRegistration, createInitialPrototypeState, resolveQuestion, selectDemoActor, selectIdentityType, selectProfessionalType } from './prototypeState';
 import { submitScenarioBackup, type ScenarioBackupContext, type ScenarioBackupResult, recordCareContinuityAnalysis, saveCareInterruptionScenario, transitionCompetitionAction } from '../scenario/applicationState';
@@ -36,6 +37,8 @@ interface PrototypeContextValue {
   createScenarioBackup: (input: ScenarioBackupInput, context: ScenarioBackupContext) => ScenarioBackupResult;
   analyzeInterruptionScenario: (scenarioId: string) => void;
   clearSuccess: () => void;
+  saveServiceHours: (caseId: string, participant: CaseParticipantRef, hours: ServiceHours) => boolean;
+  setServicePreviewTime: (value: string) => void;
 }
 
 const PrototypeContext = createContext<PrototypeContextValue | null>(null);
@@ -52,6 +55,14 @@ export function PrototypeProvider({ children, initialState }: PropsWithChildren<
   const value = useMemo<PrototypeContextValue>(() => ({
     adapterKind: 'DEMO_NON_AUTHORITATIVE',
     state,
+    saveServiceHours: (caseId, participant, hours) => {
+      const next = saveOwnServiceHours(stateRef.current, caseId, participant, hours);
+      if (next === stateRef.current) return false;
+      updateState(() => next); return true;
+    },
+    setServicePreviewTime: (value) => {
+      if (SERVICE_PREVIEW_TIMES.some(time => time.value === value)) updateState(current => ({ ...current, servicePreviewTime: value }));
+    },
     selectActor: (caseId, participant, displayRole) => updateState((current) => selectDemoActor(current, caseId, participant, displayRole)),
     beginRegistration: (mode) => updateState((current) => beginIdentityRegistration(current, mode)),
     chooseIdentityType: (identityType) => updateState((current) => selectIdentityType(current, identityType)),

@@ -1,3 +1,4 @@
+import { ServiceHoursPanel } from '../components/ServiceHoursPanel';
 import { PrototypeNote } from '../components/PrototypeNote';
 import { UX_ACTION_STATUS_LABELS, operationFeedback } from '../data/uxCopy';
 import { BACKUP_ACCEPTANCE_REANALYSIS_MESSAGE } from '../scenario/applicationState';
@@ -29,7 +30,7 @@ import { currentActorCanViewQuestion, visibleActionsForCurrentActor } from '../s
 import { demoActionOperationAvailability, demoQuestionOperationAvailability, prototypeActionAssigneeProjection } from '../state/prototypeState';
 
 const nextStep: Partial<Record<ActionStatus, { status: ActionStatus; label: string }>> = {
-  PENDING_ACCEPTANCE: { status: 'ACCEPTED', label: '接受這項協助邀請' },
+  PENDING_ACCEPTANCE: { status: 'ACCEPTED', label: '確認接受並承接這項工作' },
   ACCEPTED: { status: 'IN_PROGRESS', label: '開始處理' },
   IN_PROGRESS: { status: 'COMPLETED', label: '標示處理完成' }
 };
@@ -50,6 +51,7 @@ export function PrototypeActionsPage() {
       {state.successMessage && <div className="v2-toast" role="status"><span>{operationFeedback(state.successMessage)}</span><button type="button" onClick={clearSuccess}>關閉提示</button></div>}
       {state.successMessage === BACKUP_ACCEPTANCE_REANALYSIS_MESSAGE && <div className="v2-form-actions"><Link className="primary-button" to={`/v2/prototype/cases/${caseId}/coverage-scenario`}>重新分析照顧安排</Link><Link className="secondary-button" to={`/v2/prototype/cases/${caseId}/timeline`}>查看照顧動態</Link></div>}
       <PrototypeNote label="接手與完成有什麼不同？"><ul><li>邀請不等於接受</li><li>接受不等於開始處理</li><li>事項完成不會自動解決問題</li></ul></PrototypeNote>
+      <ServiceHoursPanel caseId={caseId} />
       <Link className="secondary-button" to={`/v2/prototype/cases/${caseId}/updates/new?task=help&returnTo=actions`}>請人幫忙</Link>
       <div className="v2-action-list">{caseActions.map((action) => {
         const step = nextStep[action.status];
@@ -60,9 +62,11 @@ export function PrototypeActionsPage() {
         const selectedRecovery = recoverySelections[action.id];
         return <article className="v2-card v2-action-card" id={`action-${action.id}`} key={action.id}>
           <div className="v2-card-heading"><div><StatusPill tone={action.status === 'COMPLETED' ? 'complete' : action.status === 'PENDING_ACCEPTANCE' ? 'pending' : 'active'}>{UX_ACTION_STATUS_LABELS[action.status]}</StatusPill><h2>{action.title}</h2></div>{assignee?.displayRole && <strong>{DEMO_ROLE_LABELS[assignee.displayRole]}</strong>}</div>
-          <p className="v2-action-at-a-glance">承接者：{assignee?.displayName ?? '尚未有人確認接手'} · 期限：{formatPrototypeDateTime(action.dueAt)}</p>
+          <p className="v2-action-at-a-glance">{action.status === 'PENDING_ACCEPTANCE' ? '受邀者（尚未承接）' : '承接者'}：{assignee?.displayName ?? '尚未有人確認接手'} · {action.status === 'PENDING_ACCEPTANCE' ? '希望完成時間（尚未承諾）' : '期限'}：{formatPrototypeDateTime(action.dueAt)}</p>
           {action.status === 'COMPLETED' && <p className="v2-scope-note">{operationFeedback(ACTION_COMPLETION_EXPLANATION)}</p>}
           {step?.status === 'COMPLETED' && canAct && <label>完成補充（選填）<textarea rows={3} maxLength={300} value={completionNotes[action.id] ?? ''} onChange={(event) => setCompletionNotes((current) => ({ ...current, [action.id]: event.target.value }))} placeholder="例如：已和妹妹確認週六可協助" /></label>}
+          {action.status === 'PENDING_ACCEPTANCE' && <p>尚未有人承接，不列為受邀者的逾期工作；希望回覆與完成時間需由對方確認。請勿視為已安排完成。</p>}
+          {action.status === 'PENDING_ACCEPTANCE' && demoActionOperationAvailability(state, action.id, 'DECLINED').allowed && <button type="button" className="secondary-button" onClick={() => { const result = moveAction(action.id, 'DECLINED'); setOperationError(result.ok ? null : result.message); }}>目前無法承接</button>}
           {step && (canAct ? <button className="primary-button" type="button" onClick={() => { const result = moveAction(action.id, step.status, step.status === 'COMPLETED' ? completionNotes[action.id] : undefined); setOperationError(result.ok ? null : result.message); }}>{step.label}</button> : <p className="v2-scope-note">目前使用身分無法執行這一步</p>)}
           <details className="v2-action-details" open={location.hash===`#action-${action.id}` || Boolean(question && location.hash===`#question-${question.id}`)}><summary>查看工作詳情{question ? '與相關問題' : ''}</summary>
           <p>{action.detail}</p><dl className="v2-meta-grid"><div><dt>照顧活動</dt><dd>{action.activityCategory ? CARE_ACTIVITY_CATEGORY_LABELS[action.activityCategory] : '既有紀錄未分類'}</dd></div><div><dt>責任類型</dt><dd>{RESPONSIBILITY_KIND_LABELS[action.responsibilityKind]}</dd></div><div><dt>目前邀請或接手成員</dt><dd>{assignee?.displayName ?? '尚未有人確認接手'}</dd></div><div><dt>照顧時間</dt><dd>{careTimeDetail(action.careTime) ?? '尚未設定時段'}{action.careTime?.flexibility ? `｜${TIME_FLEXIBILITY_LABELS[action.careTime.flexibility]}` : ''}</dd></div><div><dt>處理事項期限</dt><dd>{formatPrototypeDateTime(action.dueAt)}</dd></div></dl>

@@ -930,3 +930,14 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .v2-prototype .v2-quick-invitation,.v2-prototype .v2-quick-review { padding:1rem 0; border:0; border-top:1px solid #dcded7; border-radius:0; background:transparent; }
 .v2-prototype .v2-quick-invitation { grid-template-columns:1fr; }
 .v2-prototype .v2-quick-source-options button { flex:1 1 8rem; width:auto; }
+
+/* Self-managed service boundaries remain readable on narrow screens. */
+.v2-service-hours { border-block: 1px solid #d3d9d5; padding-block: 1rem; margin-block: 1rem; }
+.v2-service-hours h2 { font-size: 1.15rem; }
+.v2-service-hours form { padding-block: .75rem; }
+.v2-service-days { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.v2-service-days label { display: inline-flex; align-items: center; min-height: 44px; gap: .4rem; }
+.v2-service-hours input[type=checkbox] { width: 1.2rem; min-height: 1.2rem; }
+.v2-service-hours .v2-form-row { display: flex; flex-wrap: wrap; gap: 1rem; }
+.v2-service-hours .v2-form-row label { flex: 1 1 8rem; min-width: 0; }
+.v2-service-hours small { display: block; line-height: 1.6; }

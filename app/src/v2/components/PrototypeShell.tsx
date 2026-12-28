@@ -28,11 +28,17 @@ export function PrototypeShell() {
   }, [location.pathname, location.search]);
 
   useEffect(() => {
-    document.title = V2_DOCUMENT_TITLE;
+    document.title = import.meta.env.VITE_WINWIN_DEMO_ONLY === 'true' ? BASE_DOCUMENT_TITLE : V2_DOCUMENT_TITLE;
     return () => {
       document.title = BASE_DOCUMENT_TITLE;
     };
   }, []);
+
+  useEffect(() => {
+    if (import.meta.env.VITE_WINWIN_DEMO_ONLY !== 'true') return;
+    const robots = document.querySelector<HTMLMetaElement>('meta[name=robots]');
+    if (robots) robots.content = /^\/v2\/prototype\/?$/.test(location.pathname) ? 'index,follow' : 'noindex,follow';
+  }, [location.pathname]);
 
   return (
     <div className="v2-prototype">

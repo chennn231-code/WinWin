@@ -1,3 +1,4 @@
+import { recipientReminderMessage, SERVICE_PREVIEW_TIMES } from '../workload/serviceProtection';
 import { QUICK_ENTRY_PRESETS, applyQuickEntryPreset } from '../data/quickEntryPresets';
 import { PURPOSE_EXPLANATION, DIRECT_PARTICIPANTS_EXPLANATION, UX_SHARING_SCOPE_LABELS } from '../data/uxCopy';
 import { useState, type FormEvent } from 'react';
@@ -168,6 +169,7 @@ export function PrototypeNewUpdatePage() {
           <label>處理事項期限（不是希望回覆時間）<input type="datetime-local" name="dueAt" aria-invalid={Boolean(fieldErrors.dueAt)} aria-describedby={fieldErrors.dueAt ? "update-error-dueAt" : undefined} value={form.dueAt} onChange={(event) => update('dueAt', event.target.value)} />{hint("dueAt")}</label></div></details><p>建立後會顯示「等待對方接手」，對方接受前尚未接手責任</p></div>}
         <section className="v2-quick-review" aria-label="送出前確認">
           <h2>送出前確認</h2>
+          {form.needsAction && form.assignee && <p role="note">{recipientReminderMessage(state, caseId, form.assignee, new Date(state.servicePreviewTime ?? SERVICE_PREVIEW_TIMES[0].value))}</p>}
           <p>誰可以查看：{UX_SHARING_SCOPE_LABELS[form.sharingScope]}</p>
           <p>{form.needsAction ? '這次會建立照顧紀錄並送出協助邀請，對方尚未接受' : form.kind === 'QUESTION' ? '這次只記錄問題，不會自動通知或指定回覆者' : '這次只建立照顧紀錄，不會送出協助邀請'}</p>
         </section>
