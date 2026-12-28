@@ -28,3 +28,5 @@ V2 審查補強已完成：六類並行各測兩種先後並記錄錯誤碼，�
 公開展示版已發布：https://winwin-care-demo.m6rj56mqwj.chatgpt.site 。1022 項測試、展示建置與公開瀏覽器檢查通過。這是虛構資料展示；正式部署與實體 Safari 仍待完成。
 
 服務界線第一階段已加入展示：本人服務時段、下班延後站內提醒、休假暫停、未設定不提醒，以及接受後才承接。外部通知與設定持久化尚未串接，見 SERVICE_BOUNDARIES.md。GitHub Pages 自動發布與搜尋發現基礎本輪加入；Google 收錄需後續驗證。
+
+GitHub Pages 自動發布已成功，原 Sites 網址保留並更新至 v3。Search Console 所有權已驗證，首頁索引要求已進入優先佇列，尚未收錄；Sitemap 首次擷取失敗待後續檢查。使用者已同意 Claude 複核稍後補。

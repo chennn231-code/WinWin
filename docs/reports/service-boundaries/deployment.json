@@ -1,0 +1,19 @@
+{
+  "pages_url": "https://chennn231-code.github.io/WinWin/",
+  "pages_workflow_run": 52406449183,
+  "pages_source_commit": "567b4d97c37f17270efefd87acc6cb88c8256fe2",
+  "pages_status": "success",
+  "retained_url": "https://winwin-care-demo.m6rj56mqwj.chatgpt.site",
+  "sites_version": 3,
+  "sites_source_commit": "ab99ca101b9924f76c1210f063fd6bc706df0394",
+  "sites_deployment_id": "appgdep_6b32eddbeaa08191b9aa389418f9bfe0",
+  "sites_status": "succeeded",
+  "tests": 1042,
+  "passed": 1042,
+  "google_ownership": "verified",
+  "google_sitemap": "submitted; initial fetch unsuccessful, recheck pending",
+  "google_index_request": "accepted into priority crawl queue",
+  "google_indexed": false,
+  "claude_review": "deferred per user",
+  "physical_iphone_tested": false
+}

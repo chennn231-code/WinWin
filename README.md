@@ -1,6 +1,6 @@
 # WinWin（高齡支持照顧系統）
 
-GitHub Pages 自動發布入口：https://chennn231-code.github.io/WinWin/ （由 main 的 Actions 測試、建置與發布；部署紀錄以 GitHub Actions 為準）。
+GitHub Pages 自動發布入口：[開啟 WinWin](https://chennn231-code.github.io/WinWin/)。已由 main 的 Actions 完成測試、建置與發布；服務時段制度及 Google 設定見[最新驗收報告](docs/reports/service-boundaries/README.md)。
 
 公開展示版：[開啟 WinWin](https://winwin-care-demo.m6rj56mqwj.chatgpt.site)。無須登入，使用虛構資料，重整後重置；[展示範圍與部署驗收](docs/reports/public-demo/README.md)。
 
