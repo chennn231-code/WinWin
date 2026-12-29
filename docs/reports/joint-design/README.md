@@ -1,6 +1,6 @@
 # Codex 與 Claude 共同設計首輪
 
-狀態：方案與首輪實作已由 Claude 複核，阻擋問題修正並驗收通過，準備同步 main 與 GitHub Pages
+狀態：方案與首輪實作已由 Claude 複核，阻擋問題修正並驗收通過，已同步 main，GitHub Pages 自動驗收與發布成功
 
 Claude 在原 WinWin 協作對話讀 ccfd587、走查公開站與雲端 390 寬流程後提出斷點與逐項方案；Codex 確認方案並實作。使用者另明確同意受邀者可不填原因按「這次沒辦法」，Claude 再確認精確路徑、週期結束與結果位置
 
@@ -40,3 +40,11 @@ Claude 獨立讀 c47211b、執行 7 個相關測試檔共 69 項、型別檢查�
 - 重新檢視動態連往失去可見性卡片的導覽提示，不放寬權限
 
 正式資料庫婉拒整合、實體 iPhone Safari 與讀屏驗收仍未完成，不以本輪桌面響應式或展示操作取代
+
+## 發布驗證
+
+實作 commit：d908a6cb3adb2a94c2b68dbacd8581315a0d9a14
+
+[GitHub Actions 52518389088](https://github.com/chennn231-code/WinWin/actions/runs/52518389088) 的 build 與 deploy 均成功；已逐一核對 29 個本輪檔案，遠端與本機完全一致
+
+[公開展示版](https://chennn231-code.github.io/WinWin/) 已直接驗證 390 寬連續三次婉拒，結果均移焦且頂部 72.21px，按鈕 173×48.5px、間距 12px，無水平溢出。補驗本機 320 寬三次結果皆 71.80px。已將精確 commit、CI 結果與尺寸回報 Claude，請其只補核公開站的兩項，不重跑其他測試
