@@ -1,3 +1,4 @@
+import { PrototypeQuestionsPage } from './v2/pages/PrototypeQuestionsPage';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { lazy, Suspense, type ReactNode } from 'react';
 import { RootEntryRoute } from './auth/RootEntryRoute';
@@ -63,6 +64,7 @@ const v2CaseRouteElements: Record<V2GuardedCaseRouteSuffix, ReactNode> = {
   'updates/new': <PrototypeNewUpdatePage />,
   'ai-care-draft': <PrototypeAICareDraftPage />,
   actions: <PrototypeActionsPage />,
+  questions: <PrototypeQuestionsPage />,
   'coverage-scenario': <PrototypeCoverageScenarioPage />,
   'care-structure': <PrototypeCareStructurePage />,
   'backup-plan': <PrototypeBackupPlanPage />,

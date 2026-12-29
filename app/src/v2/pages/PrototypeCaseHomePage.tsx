@@ -2,10 +2,9 @@ import { visibleActionGroups } from '../state/actionGroups';
 import { Link, useParams } from 'react-router-dom';
 import { DEMO_ROLE_LABELS } from '../data/mockData';
 import { usePrototype } from '../state/PrototypeProvider';
-import { caseActivityResponseForCurrentActor, currentCaseActorContext, visibleActionsForCurrentActor, visibleCareCircleForCurrentActor, visibleQuestionsForCurrentActor } from '../state/caseCollaborationSelectors';
+import { caseActivityResponseForCurrentActor, currentCaseActorContext, visibleCareCircleForCurrentActor, visibleQuestionsForCurrentActor } from '../state/caseCollaborationSelectors';
 import { StatusPill } from '../components/PrototypeShell';
 import { canCreateProfessionalRecord } from '../state/professionalRecordState';
-import { demoActionOperationAvailability } from '../state/prototypeState';
 import { RESPONSIBILITY_KIND_LABELS } from '../data/actionPresentation';
 import { caseTaskEntries } from '../data/taskEntryPresentation';
 import { updateGrantPaths } from '../state/caseCollaborationSelectors';
@@ -34,14 +33,14 @@ export function PrototypeCaseHomePage() {
       {waiting.length > 0 && <section className="v2-card" aria-label="等你回覆的邀請"><h2>等你回覆 · {waiting.length} 項</h2><p>{waiting[0].title}</p><Link className="primary-button" to={`/v2/prototype/cases/${caseId}/actions#action-${waiting[0].id}`}>查看這項邀請</Link></section>}
       <section className="v2-task-section" aria-labelledby="task-entry-heading"><h2 id="task-entry-heading">今天想先處理什麼呢？</h2><div className="v2-choice-grid v2-task-grid">{caseTaskEntries(caseId).map((entry) => {
         const available = entry.task === 'progress' || (entry.task === 'help' ? canInviteHelp : canRecord);
-        return available ? <Link className="v2-task-entry" to={entry.to} key={entry.task}><strong>{entry.label}</strong><span>{entry.description}</span>{entry.task === 'question' && <small>目前提供問題記錄，獨立回覆與分流尚未提供</small>}</Link> : <div className="v2-task-entry" key={entry.task}><strong>{entry.label}</strong><p>目前使用身分沒有這項操作權限</p></div>;
+        return available ? <Link className="v2-task-entry" to={entry.to} key={entry.task}><strong>{entry.label}</strong><span>{entry.description}</span>{entry.task === 'question' && <small>不必指定回覆者，有權查看的成員可以自願回覆</small>}</Link> : <div className="v2-task-entry" key={entry.task}><strong>{entry.label}</strong><p>目前使用身分沒有這項操作權限</p></div>;
       })}</div></section>
       <section className="v2-new-summary" aria-labelledby="new-summary-heading"><div><span>目前可見</span><strong>{activities.length}</strong><span>筆個案活動</span></div><div><h2 id="new-summary-heading">先看發生了什麼</h2><p>查看有權參與的照顧近況與協助進度</p></div><Link className="secondary-button" to={`/v2/prototype/cases/${caseId}/timeline`}>查看個案活動</Link></section>
       <div className="v2-dashboard-grid">
         <section className="v2-card"><div className="v2-section-title"><h2>最近一次可見活動</h2>{latest && <StatusPill tone="active">有活動</StatusPill>}</div>{latest ? <><p className="v2-card-copy">{latest.summary}</p><small>{latest.actorLabel}｜{new Date(latest.displayTimestamp).toLocaleString('zh-TW')}</small></> : <p>目前沒有可見活動；這不代表沒有其他未授權資料</p>}</section>
 
         <section className="v2-card"><div className="v2-section-title"><h2>處理中的事項</h2><strong>{active.length}</strong></div><p>{active[0]?.title ?? '目前沒有進行中的事項'}</p>{active[0] && <small>{active[0].activityCategory ? `${CARE_ACTIVITY_CATEGORY_LABELS[active[0].activityCategory]}｜` : ''}責任類型：{RESPONSIBILITY_KIND_LABELS[active[0].responsibilityKind]}</small>}<Link className="text-button" to={`/v2/prototype/cases/${caseId}/actions`}>前往處理</Link></section>
-        <section className="v2-card"><div className="v2-section-title"><h2>尚未解決的問題</h2><strong>{unresolved.length}</strong></div><p>{unresolved[0]?.text ?? '目前沒有可見且尚未解決的問題'}</p><small>有人回覆或完成事項，不會自動代表問題已解決</small><Link className="text-button" to={`/v2/prototype/cases/${caseId}/timeline`}>查看原始問題紀錄</Link></section>
+        <section className="v2-card"><div className="v2-section-title"><h2>尚未解決的問題</h2><strong>{unresolved.length}</strong></div><p>{unresolved[0]?.text ?? '目前沒有可見且尚未解決的問題'}</p><small>有人回覆或完成事項，不會自動代表問題已解決</small><Link className="text-button" to={`/v2/prototype/cases/${caseId}/questions`}>查看問題與回覆</Link></section>
         <section className="v2-card v2-circle-summary"><div className="v2-section-title"><h2>照顧圈成員</h2><strong>{members.length}</strong></div><div>{members.map((member) => <span key={member.id}>{member.name}<small>{DEMO_ROLE_LABELS[member.role]}</small></span>)}</div><Link className="text-button" to={`/v2/prototype/cases/${caseId}/circle`}>查看角色與期間</Link></section>
       </div>
       <Link className="secondary-button" to={`/v2/prototype/cases/${caseId}/care-structure`}>查看平常照顧安排</Link>

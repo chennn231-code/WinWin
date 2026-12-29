@@ -113,13 +113,13 @@ export function PrototypeNewUpdatePage() {
     if (!activePath || !scopeOptions.includes(form.sharingScope) || (form.needsAction && !assigneeOptions.some(({ participant }) => participant.identityId === form.assignee?.identityId && participant.membershipId === form.assignee?.membershipId))) { setError('目前無法用這個身分、資料用途、查看範圍或協助對象送出'); return; }
     const result = addUpdate(form, context);
     if (!result.ok) { setError(result.message); return; }
-    navigate(result.actionId ? `/v2/prototype/cases/${caseId}/actions#action-${result.actionId}` : `/v2/prototype/cases/${caseId}/timeline`);
+    navigate(result.actionId ? `/v2/prototype/cases/${caseId}/actions#action-${result.actionId}` : result.questionId ? `/v2/prototype/cases/${caseId}/questions#question-${result.questionId}` : `/v2/prototype/cases/${caseId}/timeline`);
   };
   return (
     <section className="v2-page v2-form-page">
-      <header className="v2-page-heading"><p className="eyebrow">{workspaceCase?.displayName ?? '虛構展示個案'}｜虛構展示個案</p><h1>{TASK_LABELS[task]}</h1><p>{task === 'question' ? '先記下想確認的問題，尚不提供獨立回覆或分流' : task === 'help' ? '說明需要什麼協助，再確認邀請對象與安排' : '先記下重要變化，再確認來源與誰可以查看'}</p></header>
-      <Link className="text-button" to={returnPath}>返回{search.get('returnTo') === 'actions' ? '協助進度' : search.get('returnTo') === 'timeline' ? '照顧動態' : '個案首頁'}</Link>
-      {(task === 'question' || form.kind === 'QUESTION') && <section className="v2-card" role="note"><h2>目前可以先記錄問題</h2><p>不必指定專業人員，送出後可在照顧動態查看原始問題</p><p>獨立回覆、分流與回覆歷史尚未提供，這次不會自動通知他人，也不代表有人必須立即回答</p></section>}
+      <header className="v2-page-heading"><p className="eyebrow">{workspaceCase?.displayName ?? '虛構展示個案'}｜虛構展示個案</p><h1>{TASK_LABELS[task]}</h1><p>{task === 'question' ? '記下想確認的問題，有權查看的成員可以自願回覆' : task === 'help' ? '說明需要什麼協助，再確認邀請對象與安排' : '先記下重要變化，再確認來源與誰可以查看'}</p></header>
+      <Link className="text-button" to={returnPath}>返回{search.get('returnTo') === 'actions' ? '協助進度' : search.get('returnTo') === 'timeline' ? '照顧動態' : search.get('returnTo') === 'questions' ? '問題與回覆' : '個案首頁'}</Link>
+      {(task === 'question' || form.kind === 'QUESTION') && <section className="v2-card" role="note"><h2>不必指定誰回答</h2><p>不必指定專業人員，送出後可在問題頁查看與回覆</p><p>系統不會催回覆，急事請直接聯絡；提出問題不代表有人必須立即回答</p></section>}
       {task === 'help' && <p role="note">這會記錄照顧安排並建立協助邀請，對方明確接受前，尚未接手責任</p>}
       {contextChanged && <div className="form-message error" role="alert"><p>個案、使用身分或任務已改變，原填寫內容尚未送出</p><button className="secondary-button" type="button" onClick={restart}>清除草稿並使用目前個案與身分</button></div>}
       {!activePath && <p role="alert">目前沒有可用的記錄權限，請返回個案首頁確認使用身分</p>}

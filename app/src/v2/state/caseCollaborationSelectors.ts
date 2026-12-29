@@ -1,3 +1,4 @@
+import { prototypeActorCanViewAnswerEntry } from './questionReplies';
 import type {
   CareCircleMember,
   CaseActivityItem,
@@ -60,6 +61,7 @@ export function currentActorCanViewScope(
 }
 
 export function currentActorCanViewTimelineEntry(state: PrototypeState, entry: TimelineEntry) {
+  if (entry.kind === 'ANSWER') return prototypeActorCanViewAnswerEntry(state, entry);
   return currentActorCanViewScope(state, entry.caseId, entry.sharingScope, entry.author, entry.participantRefs);
 }
 
@@ -187,9 +189,9 @@ export function caseActivityResponseForCurrentActor(state: PrototypeState, caseI
   // including for scenario-creation metadata. Current sources, actor, scenarioId
   // and triggerActionId cannot prove historical visibility or replace snapshots.
   const timelineActivities: CaseActivityItem[] = state.timeline
-    .filter((entry) => entry.caseId === caseId)
+    .filter((entry) => entry.caseId === caseId && (entry.kind !== 'ANSWER' || prototypeActorCanViewAnswerEntry(state, entry)))
     .map((entry) => {
-      const readableQuestions = state.questions.filter(question => question.sourceTimelineEntryId === entry.id
+      const readableQuestions = state.questions.filter(question => (question.sourceTimelineEntryId === entry.id || (entry.kind === 'ANSWER' && entry.answersQuestionId === question.id))
         && question.caseId === caseId && currentActorCanViewQuestion(state, question));
       const linkedQuestion = readableQuestions.length === 1 ? readableQuestions[0] : null;
       const linkedAction = linkedQuestion

@@ -122,7 +122,7 @@ describe('cancelled invitation UI privacy', () => {
     expect(currentActorCanViewTimelineEntry(selectDemoActor(page.state, 'demo-case', recipient, 'DAY_CARE'), entry)).toBe(false);
     expect(currentActorCanViewTimelineEntry(page.state, entry)).toBe(true);
     if (task === 'question') expect(page.state.questions.at(-1)?.status).toBe('OPEN');
-    expect(hooks.navigate).toHaveBeenCalledWith('/v2/prototype/cases/demo-case/timeline');
+    expect(hooks.navigate).toHaveBeenCalledWith(task === 'question' ? `/v2/prototype/cases/demo-case/questions#question-${page.state.questions.at(-1)?.id}` : '/v2/prototype/cases/demo-case/timeline');
   });
 
   it('requires a new selection after re-enabling an invitation', () => {

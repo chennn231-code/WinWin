@@ -1,3 +1,4 @@
+import { answerQuestion } from './questionReplies';
 import { saveOwnServiceHours, SERVICE_PREVIEW_TIMES, type ServiceHours } from '../workload/serviceProtection';
 import { createContext, useContext, useMemo, useRef, useState, type PropsWithChildren } from 'react';
 import { submitPrototypeCareUpdate, type CareUpdateFormContext, type CareUpdateSubmitResult, advanceDemoReadCursor, beginIdentityRegistration, completeIdentityRegistration, createInitialPrototypeState, resolveQuestion, selectDemoActor, selectIdentityType, selectProfessionalType } from './prototypeState';
@@ -21,6 +22,7 @@ interface PrototypeContextValue {
   completeRegistration: () => void;
   addUpdate: (input: NewUpdateInput, context: CareUpdateFormContext) => CareUpdateSubmitResult;
   moveAction: (actionId: string, status: ActionStatus, completionNote?: string) => OperationResult;
+  answerQuestion: (questionId: string, text: string, context: string) => OperationResult;
   markQuestionResolved: (questionId: string) => OperationResult;
   createInvitation: (input: PrototypeInvitationInput) => void;
   acceptInvitation: (invitationId: string) => void;
@@ -79,6 +81,13 @@ export function PrototypeProvider({ children, initialState }: PropsWithChildren<
       if (next === current) return { ok: false, message: '目前無法執行這一步，請確認使用身分、權限與事項狀態' };
       updateState(() => ({ ...next, successActionId: status === 'DECLINED' ? undefined : actionId, successSequence: (current.successSequence ?? 0) + 1 }));
       return { ok: true };
+    },
+    answerQuestion: (questionId, text, context) => {
+      const current = stateRef.current;
+      const next = answerQuestion(current, questionId, text, context);
+      if (next === current) return { ok:false, message:'尚未送出，請確認內容、使用身分與問題目前是否仍可回覆' };
+      updateState(() => ({ ...next, successSequence:(current.successSequence ?? 0)+1 }));
+      return { ok:true };
     },
     markQuestionResolved: (questionId) => {
       const current = stateRef.current;

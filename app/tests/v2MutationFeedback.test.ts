@@ -121,12 +121,12 @@ function mount(query = '') {
 beforeEach(() => { hooks.values = []; hooks.cursor = 0; hooks.caseId = 'demo-case'; hooks.query = ''; hooks.navigate.mockReset(); });
 
 describe('real form handlers', () => {
-  it('uses the existing Question recording path and explains unavailable features', () => {
+  it('records a question and navigates to its exact reply thread', () => {
     const page = mount('task=question');
-    expect(page.content()).toContain('獨立回覆、分流與回覆歷史尚未提供');
+    expect(page.content()).toContain('系統不會催回覆，急事請直接聯絡');
     page.change('內容', '新的虛構問題'); page.change('來源', '虛構家屬'); page.submit();
     expect(page.state.questions.at(-1)?.text).toBe('新的虛構問題');
-    expect(hooks.navigate).toHaveBeenCalledWith('/v2/prototype/cases/demo-case/timeline');
+    expect(hooks.navigate).toHaveBeenCalledWith(`/v2/prototype/cases/demo-case/questions#question-${page.state.questions.at(-1)?.id}`);
   });
   it('preserves input and does not navigate after malformed dates are rejected', () => {
     const page = mount();

@@ -68,6 +68,7 @@ export function PrototypeShell() {
         <NavLink to={`/v2/prototype/cases/${caseId}`} end>個案首頁</NavLink>
         <NavLink to={`/v2/prototype/cases/${caseId}/timeline`}>照顧動態</NavLink>
         <NavLink to={`/v2/prototype/cases/${caseId}/actions`}>協助進度</NavLink>
+        <NavLink to={`/v2/prototype/cases/${caseId}/questions`}>問題</NavLink>
         <NavLink to={`/v2/prototype/cases/${caseId}/circle`}>照顧圈</NavLink>
         <NavLink to={`/v2/prototype/cases/${caseId}/care-structure`}>平常照顧安排</NavLink>
         <NavLink to={`/v2/prototype/cases/${caseId}/records`}>專業紀錄</NavLink>

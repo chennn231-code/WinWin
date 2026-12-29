@@ -60,3 +60,7 @@ Codex 整理既有實作、檢查權限與狀態一致性、實作、測試與�
 ## 首輪交叉複核結果
 
 Claude 讀取 c47211b 並實測後提出成功提示序號與接受／婉拒按鈕間距兩項阻擋，以及任務摘要分行、文件按鈕名稱兩項小修。Codex 均完成修正並驗證連續三次婉拒；Claude 明確同意修正與 CI 通過後可推 main，不需再重跑雲端。完整結果與下一輪未完項見 docs/reports/joint-design/README.md
+
+## 第二輪：工作分組與自願回覆
+
+Claude 提出A五組工作分類與B獨立問題頁，Codex確認顯式QUESTION_ANSWER、同一路徑讀原問題和回覆、無指定回答義務、來源分享快照及草稿界線。Claude明確同意A/B分筆審查後一起發布。A複核指出純展示元件相容性與兩項小修，已以新commit修正；B已完成1086測試與響應式驗收，待複核。詳見 docs/reports/groups-and-questions/README.md

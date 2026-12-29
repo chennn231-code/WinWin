@@ -38,6 +38,7 @@ export interface TimelineEntry {
   id: string;
   caseId: string;
   kind: UpdateKind;
+  answersQuestionId?: string;
   summary: string;
   occurredAt: string;
   recordedAt: string;

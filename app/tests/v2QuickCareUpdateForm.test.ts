@@ -102,7 +102,7 @@ describe('S2 single-page quick care recording', () => {
     page.change('內容', '合成問題：如何確認餐點安排？'); page.click('我親自觀察'); page.submit();
     expect(page.state.questions.at(-1)?.status).toBe('OPEN');
     expect(page.state.actions).toEqual(createInitialPrototypeState().actions);
-    expect(text(page.tree)).toContain('獨立回覆、分流與回覆歷史尚未提供');
+    expect(text(page.tree)).toContain('系統不會催回覆，急事請直接聯絡');
   });
 
   it('marks the single occurrence date separately and preserves legal invitation input on failure', () => {

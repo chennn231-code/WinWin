@@ -34,7 +34,7 @@ describe('Slice 1 task destinations', () => {
     const html = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/v2/prototype/cases/demo-case'] },
       createElement(PrototypeProvider, null, createElement(Routes, null,
         createElement(Route, { path: '/v2/prototype/cases/:caseId', element: createElement(PrototypeCaseHomePage) })))));
-    for (const text of ['今天想先處理什麼呢？', '記錄照顧情況', '提出問題', '請人幫忙', '查看協助進度', '競賽情境展示', '獨立回覆與分流尚未提供']) expect(html).toContain(text);
+    for (const text of ['今天想先處理什麼呢？', '記錄照顧情況', '提出問題', '請人幫忙', '查看協助進度', '競賽情境展示', '有權查看的成員可以自願回覆']) expect(html).toContain(text);
     expect(html).toContain('/coverage-scenario');
   });
   it('does not expose creation links without a complete create path', () => {
@@ -50,7 +50,7 @@ describe('Slice 1 task destinations', () => {
     const entry = caseActivityForCurrentActor(createInitialPrototypeState(), 'demo-case').find((item) => item.linkedQuestionId)!;
     const html = renderToStaticMarkup(createElement(MemoryRouter, null,
       createElement(TimelineCard, { entry: { ...entry, linkedActionId: undefined, linkedActionStatus: undefined } })));
-    expect(html).toContain('原始問題已記錄');
+    expect(html).toContain(`/questions#question-${entry.linkedQuestionId}`);
     expect(html).not.toContain('/actions#question-');
   });
 });

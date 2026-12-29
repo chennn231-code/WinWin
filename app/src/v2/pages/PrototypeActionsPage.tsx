@@ -30,8 +30,8 @@ import { StatusPill } from '../components/PrototypeShell';
 import { usePrototype } from '../state/PrototypeProvider';
 import type { ActionStatus } from '../types/prototype';
 import { Link, useParams, useLocation } from 'react-router-dom';
-import { currentActorCanViewQuestion, visibleActionsForCurrentActor, visibleCareCircleForCurrentActor } from '../state/caseCollaborationSelectors';
-import { demoActionOperationAvailability, demoQuestionOperationAvailability, prototypeActionAssigneeProjection } from '../state/prototypeState';
+import { currentActorCanViewQuestion, visibleCareCircleForCurrentActor } from '../state/caseCollaborationSelectors';
+import { demoActionOperationAvailability, prototypeActionAssigneeProjection } from '../state/prototypeState';
 
 const nextStep: Partial<Record<ActionStatus, { status: ActionStatus; label: string }>> = {
   PENDING_ACCEPTANCE: { status: 'ACCEPTED', label: '接受並接手' },
@@ -45,7 +45,7 @@ function WorkGroup({ label, count, expanded, children }: PropsWithChildren<{ lab
 }
 
 export function PrototypeActionsPage() {
-  const { state, moveAction, markQuestionResolved, clearSuccess } = usePrototype();
+  const { state, moveAction, clearSuccess } = usePrototype();
   const [operationError, setOperationError] = useState<string | null>(null);
   const [recoverySelections, setRecoverySelections] = useState<Record<string, PrototypeRecoveryChoice | undefined>>({});
   const [completionNotes, setCompletionNotes] = useState<Record<string, string>>({});
@@ -109,7 +109,7 @@ export function PrototypeActionsPage() {
           {action.status === 'PENDING_ACCEPTANCE' && <section className="v2-linked-question"><h3>{assignee ? `等待回覆：${assignee.displayName}` : '還沒邀請成員'}</h3><dl className="v2-meta-grid"><div><dt>詢問時間</dt><dd>{action.requestedAt ? formatPrototypeDateTime(action.requestedAt) : '既有紀錄未保存'}</dd></div><div><dt>希望回覆時間</dt><dd>{action.responseRequestedBy ? `${formatPrototypeDateTime(action.responseRequestedBy)} 前` : '尚未設定'}</dd></div></dl><small>希望回覆與照顧時間不同，兩者都需要對方確認；等待回覆不代表已接手</small></section>}
           <p className="v2-scope-note">{operationFeedback(responsibilityStatusMessage(action, assignee?.displayName ?? null))}</p>
           {action.completionNote && <section className="v2-linked-question"><h3>完成補充</h3><p>{action.completionNote}</p><small>此補充只說明處理結果，不代表實際照顧一定已發生，也不是臨床紀錄</small></section>}
-          {question && <section className="v2-linked-question" id={`question-${question.id}`}><h3>相關問題</h3><p>{question.text}</p><p>問題狀態：<strong>{QUESTION_STATUS_LABELS[question.status]}</strong></p>{question.status !== 'RESOLVED' && demoQuestionOperationAvailability(state, question.id).allowed && <button className="secondary-button" type="button" onClick={() => { const result = markQuestionResolved(question.id); setOperationError(result.ok ? null : result.message); }}>標示問題已解決</button>}</section>}
+          {question && <section className="v2-linked-question" id={`question-${question.id}`}><h3>相關問題</h3><p>{question.text}</p><p>問題狀態：<strong>{QUESTION_STATUS_LABELS[question.status]}</strong></p><Link className="text-button" to={`/v2/prototype/cases/${caseId}/questions#question-${question.id}`}>查看問題與回覆</Link></section>}
           </details>
           {group.id === 'arrange' && isCreator && canInviteHelp && <Link className="secondary-button" to={`/v2/prototype/cases/${caseId}/updates/new?task=help&returnTo=actions`}>{action.status === 'DECLINED' ? '請其他人幫忙' : '請人幫忙'}</Link>}
           {needsRecovery && isCreator && <section className="v2-linked-question"><details className="v2-action-details"><summary>找不到人協助怎麼辦？</summary><h3>{recoveryHeading(action.status)}</h3><p>{NO_AVAILABILITY_GUARANTEE}</p><p>以下提供操作指引，不會自動通知、重新邀請接手或安排服務</p><div className="v2-form-actions">{PROTOTYPE_RECOVERY_CHOICES.map((choice) => <button className="secondary-button" type="button" key={choice.id} onClick={() => setRecoverySelections((current) => ({ ...current, [action.id]: choice.id }))}>查看「{choice.label}」指引</button>)}</div>{selectedRecovery && <p role="status">{recoveryGuidance(selectedRecovery)}</p>}</details></section>}

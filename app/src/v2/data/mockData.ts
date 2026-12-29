@@ -33,7 +33,7 @@ export const ACTION_STATUS_LABELS: Record<ActionStatus, string> = {
 };
 
 export const QUESTION_STATUS_LABELS: Record<QuestionStatus, string> = {
-  OPEN: '待回覆', ANSWERED: '已回覆／待確認解決', RESOLVED: '已解決'
+  OPEN: '等待回覆', ANSWERED: '已有回覆，待確認', RESOLVED: '已解決'
 };
 
 export const PROFESSIONAL_TYPE_OPTIONS: Array<{
@@ -83,15 +83,15 @@ export const INITIAL_PROTOTYPE_STATE: PrototypeState = {
   roleGrants: [
     {
       id: 'demo-grant-family', membershipId: 'demo-membership-family', actingRole: 'FAMILY', purpose: '家庭共同照顧',
-      targetScopes: ['CASE', 'RECORD'], sharingScopes: ['SHARED_CARE', 'FAMILY_ONLY', 'DIRECT_PARTICIPANTS'], capabilities: ['RECORD_VIEW', 'CARE_UPDATE_CREATE', 'QUESTION_RESOLVE', 'ACCESS_INVITE', 'ACCESS_REVOKE', 'ACTION_CREATE', 'ACTION_ASSIGN', 'ACTION_REASSIGN', 'ACTION_ACCEPT', 'ACTION_START', 'ACTION_COMPLETE'], validUntil: null
+      targetScopes: ['CASE', 'RECORD'], sharingScopes: ['SHARED_CARE', 'FAMILY_ONLY', 'DIRECT_PARTICIPANTS'], capabilities: ['QUESTION_ANSWER', 'RECORD_VIEW', 'CARE_UPDATE_CREATE', 'QUESTION_RESOLVE', 'ACCESS_INVITE', 'ACCESS_REVOKE', 'ACTION_CREATE', 'ACTION_ASSIGN', 'ACTION_REASSIGN', 'ACTION_ACCEPT', 'ACTION_START', 'ACTION_COMPLETE'], validUntil: null
     },
     {
       id: 'demo-grant-nurse', membershipId: 'demo-membership-nurse', actingRole: 'NURSE', purpose: '日照護理服務紀錄與交接', startsAt: '2026-08-01',
-      targetScopes: ['CASE', 'RECORD'], sharingScopes: ['AUTHOR_ONLY', 'SHARED_CARE', 'DIRECT_PARTICIPANTS'], capabilities: ['RECORD_VIEW', 'CARE_UPDATE_CREATE', 'CREATE_PROFESSIONAL_RECORD', 'ACTION_ACCEPT', 'ACTION_START', 'ACTION_COMPLETE'], validUntil: '2026-11-30'
+      targetScopes: ['CASE', 'RECORD'], sharingScopes: ['AUTHOR_ONLY', 'SHARED_CARE', 'DIRECT_PARTICIPANTS'], capabilities: ['QUESTION_ANSWER', 'RECORD_VIEW', 'CARE_UPDATE_CREATE', 'CREATE_PROFESSIONAL_RECORD', 'ACTION_ACCEPT', 'ACTION_START', 'ACTION_COMPLETE'], validUntil: '2026-11-30'
     },
     {
       id: 'demo-grant-day-care', membershipId: 'demo-membership-day-care', actingRole: 'DAY_CARE', purpose: '日照服務期間的照顧交接', startsAt: '2026-08-01',
-      targetScopes: ['CASE', 'RECORD'], sharingScopes: ['SHARED_CARE', 'DIRECT_PARTICIPANTS'], capabilities: ['RECORD_VIEW', 'CARE_UPDATE_CREATE', 'ACTION_ACCEPT', 'ACTION_START', 'ACTION_COMPLETE'], validUntil: '2026-11-01'
+      targetScopes: ['CASE', 'RECORD'], sharingScopes: ['SHARED_CARE', 'DIRECT_PARTICIPANTS'], capabilities: ['QUESTION_ANSWER', 'RECORD_VIEW', 'CARE_UPDATE_CREATE', 'ACTION_ACCEPT', 'ACTION_START', 'ACTION_COMPLETE'], validUntil: '2026-11-01'
     },
     {
       id: 'demo-grant-river', membershipId: 'demo-membership-river', actingRole: 'NURSE', purpose: '居家護理服務與協作管理', startsAt: '2026-08-15',
@@ -260,7 +260,7 @@ export const INITIAL_PROTOTYPE_STATE: PrototypeState = {
       isCurrentVersion: true
     },
     {
-      id: 'answer-skin',
+      id: 'answer-skin', answersQuestionId: 'skin-question',
       caseId: 'demo-case',
       kind: 'ANSWER',
       summary: '已收到，下午服務時會依目前可見狀況協助觀察並回覆家屬',
@@ -516,8 +516,7 @@ export const INITIAL_PROTOTYPE_STATE: PrototypeState = {
       text: '手臂泛紅是否需要持續觀察？',
       status: 'ANSWERED',
       askedBy: '林怡君',
-      author: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' },
-      answer: '護理人員已回覆會於服務時協助觀察'
+      author: { identityId: 'demo-identity-family', membershipId: 'demo-membership-family' }
     },
     {
       id: 'meal-question',

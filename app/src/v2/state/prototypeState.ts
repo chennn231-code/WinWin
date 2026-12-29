@@ -537,7 +537,7 @@ export function resolveQuestion(state: PrototypeState, questionId: string): Prot
 export function demoQuestionOperationAvailability(state: PrototypeState, questionId: string): DemoOperationAvailability {
   const questions = state.questions.filter((item) => item.id === questionId);
   const question = questions.length === 1 ? questions[0] : null;
-  if (!question) return { source: 'DEMO_NON_AUTHORITATIVE', allowed: false, unavailableReason: 'NO_DEMO_PATH' };
+  if (!question || question.status === 'RESOLVED') return { source: 'DEMO_NON_AUTHORITATIVE', allowed: false, unavailableReason: 'NO_DEMO_PATH' };
   const source = exactQuestionSource(state, question);
   if (!source) return { source: 'DEMO_NON_AUTHORITATIVE', allowed: false, unavailableReason: 'NO_DEMO_PATH' };
   const paths = currentActorGrantPaths(state, question.caseId).filter(path => questionReadableThroughPath(state, question, path));
@@ -708,7 +708,7 @@ export interface CareUpdateFormContext {
   purpose: string;
 }
 export type CareUpdateSubmitResult =
-  | { ok: true; updateId: string; actionId?: string }
+  | { ok: true; updateId: string; actionId?: string; questionId?: string }
   | { ok: false; code: 'CONTEXT_CHANGED' | 'INVALID_INPUT' | 'NOT_ALLOWED'; message: string };
 
 export function submitPrototypeCareUpdate(state: PrototypeState, input: NewUpdateInput, context: CareUpdateFormContext): {
@@ -745,7 +745,8 @@ export function submitPrototypeCareUpdate(state: PrototypeState, input: NewUpdat
       : input.kind === 'QUESTION' ? '已記錄問題，尚未通知或指定回覆者' : '已記錄照顧情況';
     const updateId = next.timeline[0].id;
     const actionId = input.needsAction ? next.actions.find(action => action.sourceTimelineEntryId === updateId)?.id : undefined;
-    return { state: { ...next, successMessage: message, successActionId: actionId }, result: { ok: true, updateId, ...(actionId ? { actionId } : {}) } };
+    const questionId = next.questions.find(question => question.sourceTimelineEntryId === updateId)?.id;
+    return { state: { ...next, successMessage: message, successActionId: actionId }, result: { ok: true, updateId, ...(actionId ? { actionId } : {}), ...(questionId ? { questionId } : {}) } };
   } catch {
     return rejected('NOT_ALLOWED', '目前無法確認唯一的授權路徑，資料尚未送出');
   }

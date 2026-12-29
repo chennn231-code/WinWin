@@ -25,7 +25,7 @@ export function TimelineCard({ entry, linkedActionVisible = false }: { entry: Ca
         <div><dt>誰可以查看</dt><dd>{UX_SHARING_SCOPE_LABELS[entry.sharingScope]}</dd></div>
       </dl></details>
       {(entry.linkedQuestionId || entry.linkedActionId) && <div className="v2-timeline-links">
-        {entry.linkedQuestionId && entry.linkedQuestionStatus && <div><span>相關問題：<strong>{QUESTION_STATUS_LABELS[entry.linkedQuestionStatus]}</strong></span>{linkedActionVisible ? <Link className="text-button" to={`/v2/prototype/cases/${entry.caseId}/actions#question-${entry.linkedQuestionId}`}>查看相關問題與事項</Link> : <small>原始問題已記錄，獨立回覆與分流尚未提供</small>}</div>}
+        {entry.linkedQuestionId && entry.linkedQuestionStatus && <div><span>相關問題：<strong>{QUESTION_STATUS_LABELS[entry.linkedQuestionStatus]}</strong></span><Link className="text-button" to={`/v2/prototype/cases/${entry.caseId}/questions#question-${entry.linkedQuestionId}`}>查看問題與回覆</Link></div>}
         {linkedActionVisible && entry.linkedActionStatus && <div><span>處理事項：<strong>{UX_ACTION_STATUS_LABELS[entry.linkedActionStatus]}</strong></span><Link className="text-button" to={`/v2/prototype/cases/${entry.caseId}/actions#action-${entry.linkedActionId}`}>查看處理事項</Link></div>}
       </div>}
     </article>
