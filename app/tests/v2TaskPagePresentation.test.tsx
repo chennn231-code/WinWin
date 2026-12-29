@@ -13,7 +13,7 @@ function view(hash='', initialState?: PrototypeState){
 it('keeps the current work operation visible while secondary details start closed',()=>{
  const doc=view(),card=doc.getElementById('action-action-meal-followup')!;
  expect(card).not.toBeNull();expect(card.querySelector('details')?.open).toBe(false);
- const operation=[...card.querySelectorAll('button')].find(e=>e.textContent==='標示處理完成');expect(operation).toBeDefined();expect(operation?.closest('details')).toBeNull();
+ const operation=[...card.querySelectorAll('button')].find(e=>e.textContent==='標示處理完成');expect(operation).toBeDefined();expect(operation?.closest('details')?.className).toBe('v2-work-group');expect(operation?.closest('details')?.open).toBe(true);
 });
 it('opens details for a linked question so timeline navigation remains usable',()=>{
  const doc=view('#question-skin-question');expect(doc.getElementById('question-skin-question')?.closest('details')?.open).toBe(true);

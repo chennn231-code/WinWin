@@ -1,3 +1,4 @@
+import { visibleActionGroups } from '../state/actionGroups';
 import { Link, useParams } from 'react-router-dom';
 import { DEMO_ROLE_LABELS } from '../data/mockData';
 import { usePrototype } from '../state/PrototypeProvider';
@@ -18,11 +19,9 @@ export function PrototypeCaseHomePage() {
   const activityResponse = caseActivityResponseForCurrentActor(state, caseId);
   const activities = activityResponse.items;
   const latest = activities[0];
-  const visibleActions = visibleActionsForCurrentActor(state, caseId);
-  const waiting = visibleActions.filter((item) => item.status === 'PENDING_ACCEPTANCE' && demoActionOperationAvailability(state, item.id, 'ACCEPTED').allowed);
-  const active = visibleActions.filter((item) =>
-    (item.status === 'ACCEPTED' && demoActionOperationAvailability(state, item.id, 'IN_PROGRESS').allowed)
-    || (item.status === 'IN_PROGRESS' && demoActionOperationAvailability(state, item.id, 'COMPLETED').allowed));
+  const groups = visibleActionGroups(state, caseId);
+  const waiting = groups.find(group => group.id === 'reply')!.actions;
+  const active = groups.find(group => group.id === 'active')!.actions;
   const unresolved = visibleQuestionsForCurrentActor(state, caseId).filter((item) => item.status !== 'RESOLVED');
   const members = visibleCareCircleForCurrentActor(state, caseId);
   const actorContext = currentCaseActorContext(state, caseId);
