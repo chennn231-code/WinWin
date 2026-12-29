@@ -1,3 +1,4 @@
+import { focusRouteTarget } from '../navigation/focusRouteTarget';
 import { useEffect, useRef } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { BASE_DOCUMENT_TITLE, V2_DOCUMENT_TITLE, V2_PRODUCT_LOGO, V2_PRODUCT_LOGO_ALT, V2_PRODUCT_LOGO_HEIGHT, V2_PRODUCT_LOGO_WIDTH, V2_PROTOTYPE_NOTICE } from '../data/branding';
@@ -12,10 +13,14 @@ export function shouldShowAccountSummary(pathname: string) {
 }
 
 export function PrototypeShell() {
-  const { state, selectActor } = usePrototype();
+  const { state, selectActor, clearSuccess } = usePrototype();
   const location = useLocation();
   const rolePanel=useRef<HTMLDetailsElement>(null);
   const caseId = location.pathname.match(/^\/v2\/prototype\/cases\/([^/]+)/)?.[1];
+  const previousCase = useRef(caseId);
+  useEffect(() => {
+    if (previousCase.current !== caseId) { clearSuccess(); previousCase.current = caseId; }
+  }, [caseId]);
   const isCaseRoute = Boolean(caseId && canCurrentActorAccessCase(state, caseId));
   const caseActorContext = caseId ? currentCaseActorContext(state, caseId) : null;
   const invitationId = location.pathname.match(/^\/v2\/prototype\/invitations\/(?!new$|created$)([^/]+)/)?.[1];
@@ -24,8 +29,8 @@ export function PrototypeShell() {
   const demoActors = caseId ? demoActorPreviewMembers(state, caseId) : [];
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [location.pathname, location.search]);
+    focusRouteTarget(location.hash);
+  }, [location.pathname, location.search, location.hash, location.key]);
 
   useEffect(() => {
     document.title = import.meta.env.VITE_WINWIN_DEMO_ONLY === 'true' ? BASE_DOCUMENT_TITLE : V2_DOCUMENT_TITLE;

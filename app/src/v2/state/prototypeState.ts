@@ -156,7 +156,8 @@ export function selectDemoActor(
     ...state,
     activeRole: displayRole,
     demoActorSelections: { ...state.demoActorSelections, [caseId]: { participant, displayRole } },
-    successMessage: null
+    successMessage: null,
+    successActionId: undefined
   };
 }
 
@@ -371,6 +372,7 @@ export function deriveCurrentPrototypeResponsibilityCycle(state: PrototypeState,
 
 function responsibilityStatusForAction(status: ActionStatus): PrototypeResponsibilityCycle['status'] | null {
   if (status === 'PENDING_ACCEPTANCE') return 'ASSIGNED';
+  if (status === 'DECLINED') return 'ENDED';
   if (status === 'ACCEPTED' || status === 'IN_PROGRESS' || status === 'COMPLETED') return status;
   return null;
 }
@@ -417,6 +419,9 @@ export function demoActionCreationAvailability(
 
 const ACTION_OPERATION_CAPABILITY: Partial<Record<ActionStatus, string>> = {
   ACCEPTED: 'ACTION_ACCEPT',
+  // Demo simplification: the same exact recipient may decide not to take work.
+  // Production uses a separate ACTION_DECLINE capability.
+  DECLINED: 'ACTION_ACCEPT',
   IN_PROGRESS: 'ACTION_START',
   COMPLETED: 'ACTION_COMPLETE'
 };
@@ -453,7 +458,7 @@ export function demoActionOperationAvailability(
   const action = exactlyOneOrNull(state.actions.filter((item) => item.id === actionId), 'MULTIPLE_EXACT_ACTIONS');
   const current = action ? deriveCurrentPrototypeResponsibilityCycle(state, action.id) : null;
   if (!action || !current) return { source: 'DEMO_NON_AUTHORITATIVE', allowed: false, unavailableReason: 'NO_CURRENT_RESPONSIBILITY' };
-  if (current.caseId !== action.caseId || (nextStatus === 'ACCEPTED' && current.status !== 'ASSIGNED')) return { source: 'DEMO_NON_AUTHORITATIVE', allowed: false, unavailableReason: 'INVALID_TRANSITION' };
+  if (current.caseId !== action.caseId || (['ACCEPTED', 'DECLINED'].includes(nextStatus) && current.status !== 'ASSIGNED')) return { source: 'DEMO_NON_AUTHORITATIVE', allowed: false, unavailableReason: 'INVALID_TRANSITION' };
   const actorPaths = currentActorGrantPaths(state, action.caseId);
   if (actorPaths.length === 0) return { source: 'DEMO_NON_AUTHORITATIVE', allowed: false, unavailableReason: 'NO_DEMO_PATH' };
   const matchingPaths = actorPaths.filter((path) => sameParticipant(current.assignee, participantForPath(path)));
@@ -492,13 +497,14 @@ export function transitionAction(
   const actorPath = actorPaths.length === 1 ? actorPaths[0] : null;
   const nextResponsibilityStatus = responsibilityStatusForAction(nextStatus);
   if (!action || !current || !actorPath || !nextResponsibilityStatus || !availability.allowed) return state;
+  const changedAt = demoRecordedAt(nextDemoActivitySequence(state, action.caseId));
   const transitioned: PrototypeState = {
     ...state,
     actions: state.actions.map((item) => item.id === actionId
       ? { ...item, status: nextStatus, ...(nextStatus === 'COMPLETED' && completionNote?.trim() ? { completionNote: completionNote.trim().slice(0, 300) } : {}) }
       : item),
     responsibilityCycles: state.responsibilityCycles.map((cycle) => cycle.id === current.id
-      ? { ...cycle, status: nextResponsibilityStatus }
+      ? { ...cycle, status: nextResponsibilityStatus, ...(nextStatus === 'DECLINED' ? { endedAt: changedAt } : {}) }
       : cycle),
     actionStatusHistory: [...state.actionStatusHistory, {
       id: `action-status-history-${action.id}-${state.actionStatusHistory.length + 1}`,
@@ -508,10 +514,10 @@ export function transitionAction(
       toStatus: nextStatus,
       actor: { identityId: actorPath.identity.id, membershipId: actorPath.membership.id },
       actorDisplayRole: state.demoActorSelections[action.caseId]?.displayRole ?? actorPath.grant.actingRole,
-      changedAt: demoRecordedAt(nextDemoActivitySequence(state, action.caseId)),
+      changedAt,
       activitySequence: nextDemoActivitySequence(state, action.caseId)
     }],
-    successMessage: nextStatus === 'COMPLETED' ? '處理事項已完成；這不一定代表實際照顧已完成，問題也需另外確認。' : '處理事項狀態已更新'
+    successMessage: nextStatus === 'DECLINED' ? '已回覆這次沒辦法，這件事不會算在你身上' : nextStatus === 'COMPLETED' ? '處理事項已完成；這不一定代表實際照顧已完成，問題也需另外確認。' : '處理事項狀態已更新'
   };
   return transitioned;
 }
@@ -702,7 +708,7 @@ export interface CareUpdateFormContext {
   purpose: string;
 }
 export type CareUpdateSubmitResult =
-  | { ok: true; updateId: string }
+  | { ok: true; updateId: string; actionId?: string }
   | { ok: false; code: 'CONTEXT_CHANGED' | 'INVALID_INPUT' | 'NOT_ALLOWED'; message: string };
 
 export function submitPrototypeCareUpdate(state: PrototypeState, input: NewUpdateInput, context: CareUpdateFormContext): {
@@ -737,7 +743,9 @@ export function submitPrototypeCareUpdate(state: PrototypeState, input: NewUpdat
     const message = input.needsAction
       ? '已記錄並送出協助邀請，仍需等待對方接受'
       : input.kind === 'QUESTION' ? '已記錄問題，尚未通知或指定回覆者' : '已記錄照顧情況';
-    return { state: { ...next, successMessage: message }, result: { ok: true, updateId: next.timeline[0].id } };
+    const updateId = next.timeline[0].id;
+    const actionId = input.needsAction ? next.actions.find(action => action.sourceTimelineEntryId === updateId)?.id : undefined;
+    return { state: { ...next, successMessage: message, successActionId: actionId }, result: { ok: true, updateId, ...(actionId ? { actionId } : {}) } };
   } catch {
     return rejected('NOT_ALLOWED', '目前無法確認唯一的授權路徑，資料尚未送出');
   }

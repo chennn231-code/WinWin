@@ -82,8 +82,8 @@ describe('first formative review P1 corrections', () => {
     expect(html).toContain('等待回覆：陳護理師');
     expect(html).toContain('詢問時間');
     expect(html).toContain('希望回覆時間');
-    expect(html).toContain('希望回覆時間不是照顧時間，也不是處理事項期限');
-    expect(html).toContain('等待回覆不代表對方已接受');
+    expect(html).toContain('希望回覆與照顧時間不同，兩者都需要對方確認');
+    expect(html).toContain('等待回覆不代表已接手');
     expect(html).toContain('日常生活照顧');
     expect(html).toContain('下午 15:00–17:00');
   });

@@ -142,7 +142,7 @@ export function demoAccessOperationAvailability(
 }
 
 export function prototypeDemoCaseEntryPath(state: PrototypeState) {
-  return canCurrentActorAccessCase(state, 'demo-case') ? '/v2/prototype/cases' : '/v2/prototype/workspace';
+  return canCurrentActorAccessCase(state, 'demo-case') ? '/v2/prototype/cases/demo-case' : '/v2/prototype/workspace';
 }
 
 export function managerReassignmentItems(state: PrototypeState, caseId: string, now = demoAuthorizationNow()) {

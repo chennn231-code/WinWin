@@ -13,9 +13,8 @@ export function PrototypeLandingPage() {
   const canOpenDemoCase = canCurrentActorAccessCase(state, 'demo-case');
   return <section className="v2-page v2-landing-page">
     <header className="v2-page-heading">
-      <h1>一起照顧，<br />也一起把事情接下去。</h1>
+      <h1>一起照顧，<br />也一起把事情接下去</h1>
       <p>記下今天的狀況，看看誰能幫忙。下次交接時，不用再從頭問起。</p>
-      <p className="v2-landing-note">目前為虛構資料展示，重新整理會重置測試內容，不會建立真實帳號或連線資料庫。</p>
     </header>
     <section className="v2-home-section v2-home-start" id="winwin-start" aria-labelledby="winwin-start-title">
       <h2 id="winwin-start-title">從這裡開始</h2>
@@ -31,14 +30,14 @@ export function PrototypeLandingPage() {
       <section className="v2-home-section" id="winwin-features" aria-labelledby="winwin-features-title">
         <h2 id="winwin-features-title">一筆近況，接著有人處理</h2>
         <div className="v2-home-feature-grid">
-          <article><h3>留下當時的狀況</h3><p>誰記錄、什麼時間、從哪裡得知，都跟著紀錄保留下來。</p></article>
+          <article><h3>留下當時的狀況</h3><p>誰記錄、什麼時間、從哪裡得知，都跟著紀錄保留下來</p></article>
           <article><h3>說清楚誰接手</h3><p>工作先指派，對方接受後才算接手。開始處理與完成也各有紀錄。</p></article>
         </div>
       </section>
       <section className="v2-home-section" id="winwin-line" aria-labelledby="winwin-line-title">
         <h2 id="winwin-line-title">和 LINE 一起用，也可以</h2>
         <p>臨時聯絡照常用 LINE。需要交接或持續追蹤的事，再留下紀錄，讓下一位照顧的人找得到。</p>
-        <p className="v2-home-example">例如家人提到「這幾天胃口不好」，可以記下近況、請人聯絡了解，處理完再回來確認狀況有沒有改善。</p>
+        <p className="v2-home-example">例如家人提到「這幾天胃口不好」，可以記下近況、請人聯絡了解，處理完再回來確認狀況有沒有改善</p>
       </section>
       <section className="v2-home-section" id="winwin-strengths" aria-labelledby="winwin-strengths-title">
         <h2 id="winwin-strengths-title">做完工作，還要回頭確認</h2>

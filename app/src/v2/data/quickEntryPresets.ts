@@ -30,6 +30,6 @@ export function applyQuickEntryPreset(current:NewUpdateInput,preset:QuickEntryPr
   const reusableContent=current.content.trim()==='' || Object.values(QUICK_ENTRY_PRESETS).flat().some(item=>item.content===current.content);
   return {...current,kind:preset.kind,content:reusableContent?preset.content:current.content,
     ...(preset.assistance ? {needsAction:true,responsibilityKind:preset.assistance.responsibilityKind,activityCategory:preset.assistance.activityCategory,
-      temporalPattern:preset.assistance.recurrence==='DAILY' ? {recurrence:'DAILY' as const} : {recurrence:'ONE_TIME' as const,date:current.temporalPattern?.recurrence==='ONE_TIME'&&current.temporalPattern.date ? current.temporalPattern.date : current.occurredDate}}
+      temporalPattern:preset.assistance.recurrence==='DAILY' ? {recurrence:'DAILY' as const} : {recurrence:'ONE_TIME' as const,date:current.temporalPattern?.recurrence==='ONE_TIME'&&current.temporalPattern.date ? current.temporalPattern.date : (current.dueAt?.slice(0,10) || current.occurredDate)}}
     : {})};
 }

@@ -29,7 +29,7 @@ export const VERIFICATION_STATUS_LABELS = {
 
 export const ACTION_STATUS_LABELS: Record<ActionStatus, string> = {
   PENDING_ACCEPTANCE: '等待接受', ACCEPTED: '已接受', IN_PROGRESS: '處理中', COMPLETED: '處理事項已完成',
-  DECLINED: '已拒絕', NEEDS_REASSIGNMENT: '需要重新指派', CANCELLED: '已取消'
+  DECLINED: '這次沒辦法', NEEDS_REASSIGNMENT: '需要重新指派', CANCELLED: '已取消'
 };
 
 export const QUESTION_STATUS_LABELS: Record<QuestionStatus, string> = {

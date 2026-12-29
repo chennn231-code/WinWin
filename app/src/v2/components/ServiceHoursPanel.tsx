@@ -28,7 +28,7 @@ function OwnServiceHours({ caseId, ownerKey, participant, state, save, setTime }
   const pending = ownPendingReminders(state, caseId);
   const status = decision.status === 'READY' ? '服務時段內' : decision.status === 'DEFERRED' ? '休息中・提醒延後' : decision.status === 'PAUSED' ? '提醒已暫停' : '尚未確認時段・暫不提醒';
   return <section className="v2-service-hours" aria-labelledby="service-hours-heading">
-    <h2 id="service-hours-heading">我的服務時段與提醒</h2>
+    <h2 id="service-hours-heading">我的提醒設定</h2>
     <p><strong>{status}</strong> · 台北時間（UTC+8）</p>
     <p>排程展示時間：{now.toLocaleString('zh-TW', { timeZone: 'Asia/Taipei' })}，不是目前實際時間。</p>
     <p>下班與休息日不催回覆。收到邀請不算承接，接受後才成立工作責任。</p>

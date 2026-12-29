@@ -77,14 +77,14 @@ export function PrototypeProvider({ children, initialState }: PropsWithChildren<
       const current = stateRef.current;
       const next = transitionCompetitionAction(current, actionId, status, completionNote);
       if (next === current) return { ok: false, message: '目前無法執行這一步，請確認使用身分、權限與事項狀態' };
-      updateState(() => next);
+      updateState(() => ({ ...next, successActionId: status === 'DECLINED' ? undefined : actionId }));
       return { ok: true };
     },
     markQuestionResolved: (questionId) => {
       const current = stateRef.current;
       const next = resolveQuestion(current, questionId);
       if (next === current) return { ok: false, message: '目前無法標示問題已解決，請確認使用身分與權限' };
-      updateState(() => next);
+      updateState(() => ({ ...next, successActionId: undefined }));
       return { ok: true };
     },
     createInvitation: (input) => updateState((current) => createPrototypeInvitation(current, input)),
@@ -112,7 +112,7 @@ export function PrototypeProvider({ children, initialState }: PropsWithChildren<
       return submission.result;
     },
     analyzeInterruptionScenario: (scenarioId) => updateState((current) => recordCareContinuityAnalysis(current, scenarioId)),
-    clearSuccess: () => updateState((current) => ({ ...current, successMessage: null }))
+    clearSuccess: () => updateState((current) => ({ ...current, successMessage: null, successActionId: undefined }))
   }), [state]);
   return <PrototypeContext.Provider value={value}>{children}</PrototypeContext.Provider>;
 }

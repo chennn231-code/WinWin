@@ -9,3 +9,17 @@ export function canonicalDemoActivityTimestamp(sequence: number) {
 export function demoAuthorizationNow() {
   return new Date(CANONICAL_DEMO_NOW);
 }
+
+/** Suggestions only: recipients still confirm arrangements, not a service promise. */
+export function demoCareUpdateDefaults(now = demoAuthorizationNow()) {
+  const local = new Date(now.getTime() + 8 * 3600_000);
+  const date = local.toISOString().slice(0, 10);
+  const nextWeekday = (value: Date) => {
+    const next = new Date(value);
+    do { next.setUTCDate(next.getUTCDate() + 1); } while ([0, 6].includes(next.getUTCDay()));
+    return next;
+  };
+  const reply = nextWeekday(local);
+  const finish = nextWeekday(reply);
+  return { occurredDate: date, occurredTime: local.toISOString().slice(11, 16), responseRequestedBy: `${reply.toISOString().slice(0, 10)}T17:00`, dueAt: `${finish.toISOString().slice(0, 10)}T17:00` };
+}

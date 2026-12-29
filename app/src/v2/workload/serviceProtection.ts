@@ -57,10 +57,6 @@ export function ownPendingReminders(state: PrototypeState, caseId: string) {
     return action.status === 'PENDING_ACCEPTANCE' && assignee?.identityId === actor.identityId && assignee.membershipId === actor.membershipId;
   });
 }
-export function recipientReminderMessage(state: PrototypeState, caseId: string, participant: CaseParticipantRef, now: Date) {
-  const decision = reminderDecision(state.serviceHours?.[serviceHoursKey(caseId, participant)], now);
-  if (decision.status === 'READY') return '目前屬於對方設定的服務時段；邀請仍須由對方明確接受。';
-  if (decision.status === 'DEFERRED') return '目前不在對方服務時段，站內提醒保留至下次服務開始，不要求下班回覆。';
-  if (decision.status === 'PAUSED') return '對方已暫停提醒，邀請只保留在協助進度，尚未有人承接。';
-  return '對方尚未確認服務時段，先保留邀請，不主動提醒，也不代表已承接。';
+export function recipientReminderMessage(_state: PrototypeState, _caseId: string, _participant: CaseParticipantRef, _now: Date) {
+  return '邀請會保留在協助進度，對方方便時再查看；系統不會催回覆，接受後才算接手';
 }

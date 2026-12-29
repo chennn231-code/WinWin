@@ -198,7 +198,7 @@ describe('v2 invitation and multi-case workspace prototype', () => {
 
   it('redirects the landing shortcut to the workspace after access loss', () => {
     const state = createInitialPrototypeState();
-    expect(prototypeDemoCaseEntryPath(state)).toBe('/v2/prototype/cases');
+    expect(prototypeDemoCaseEntryPath(state)).toBe('/v2/prototype/cases/demo-case');
     expect(prototypeDemoCaseEntryPath(removeWorkspaceCaseAccess(state, 'demo-case', 'EXPIRED'))).toBe('/v2/prototype/workspace');
     expect(prototypeDemoCaseEntryPath(removeWorkspaceCaseAccess(state, 'demo-case', 'REVOKED'))).toBe('/v2/prototype/workspace');
   });
