@@ -419,4 +419,5 @@ export interface PrototypeState {
   lastInvitationId: string | null;
   successMessage: string | null;
   successActionId?: string;
+  successSequence?: number;
 }

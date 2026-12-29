@@ -37,3 +37,17 @@ it('a new decline still focuses its result even when entering the page with a ha
   expect(document.activeElement?.id).toBe('action-feedback-global');
   expect(document.activeElement?.textContent).toContain('已回覆這次沒辦法');
 });
+
+it('every consecutive decline focuses a fresh result even when its message is identical', async () => {
+  await render();
+  for (const actionId of ['action-skin-check', 'timeline-daily-toileting', 'backup-timeline-daily-toileting']) {
+    const card = host.querySelector(`#action-${actionId}`)!;
+    const decline = [...card.querySelectorAll('button')].find(button => button.textContent === '這次沒辦法')!;
+    expect(decline).toBeDefined();
+    const previousScrolls = vi.mocked(HTMLElement.prototype.scrollIntoView).mock.calls.length;
+    await act(async () => { decline.focus(); decline.click(); });
+    expect(document.activeElement?.id).toBe('action-feedback-global');
+    expect(document.activeElement?.textContent).toContain('已回覆這次沒辦法');
+    expect(vi.mocked(HTMLElement.prototype.scrollIntoView).mock.calls.length).toBeGreaterThan(previousScrolls);
+  }
+});

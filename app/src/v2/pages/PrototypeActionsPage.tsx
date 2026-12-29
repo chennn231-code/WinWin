@@ -43,15 +43,15 @@ export function PrototypeActionsPage() {
   const { caseId = 'demo-case' } = useParams();
   const location=useLocation();
   const caseActions = visibleActionsForCurrentActor(state, caseId).sort((a, b) => Number(demoActionOperationAvailability(state, b.id, 'ACCEPTED').allowed) - Number(demoActionOperationAvailability(state, a.id, 'ACCEPTED').allowed));
-  const previousFeedback = useRef({ message: state.successMessage, actionId: state.successActionId });
+  const previousFeedback = useRef({ message: state.successMessage, actionId: state.successActionId, sequence: state.successSequence });
   useEffect(() => {
-    const changed = previousFeedback.current.message !== state.successMessage || previousFeedback.current.actionId !== state.successActionId;
-    previousFeedback.current = { message: state.successMessage, actionId: state.successActionId };
+    const changed = previousFeedback.current.sequence !== state.successSequence || previousFeedback.current.message !== state.successMessage || previousFeedback.current.actionId !== state.successActionId;
+    previousFeedback.current = { message: state.successMessage, actionId: state.successActionId, sequence: state.successSequence };
     if (!changed || !state.successMessage) return;
     if (state.successActionId && !caseActions.some(action => action.id === state.successActionId)) return;
     const result = document.getElementById(state.successActionId ? `action-feedback-${state.successActionId}` : 'action-feedback-global');
     result?.focus({ preventScroll: true }); result?.scrollIntoView({ block: 'start' });
-  }, [state.successActionId, state.successMessage]);
+  }, [state.successActionId, state.successMessage, state.successSequence]);
   return (
     <section className="v2-page v2-actions-page">
       <header className="v2-page-heading"><p className="eyebrow">責任與進度</p><h1>協助進度</h1><p>確認誰已接手、做到哪裡，接著處理需要你的工作</p></header>
@@ -85,8 +85,11 @@ export function PrototypeActionsPage() {
           {action.status === 'COMPLETED' && <p className="v2-scope-note">{operationFeedback(ACTION_COMPLETION_EXPLANATION)}</p>}
           {step?.status === 'COMPLETED' && canAct && <label>完成補充（選填）<textarea rows={3} maxLength={300} value={completionNotes[action.id] ?? ''} onChange={(event) => setCompletionNotes((current) => ({ ...current, [action.id]: event.target.value }))} placeholder="例如：已和妹妹確認週六可協助" /></label>}
           {pending && isRecipient && <p>接手後，這件事由你負責</p>}
-          {action.status === 'PENDING_ACCEPTANCE' && demoActionOperationAvailability(state, action.id, 'DECLINED').allowed && <button type="button" className="secondary-button" onClick={() => { const result = moveAction(action.id, 'DECLINED'); setOperationError(result.ok ? null : result.message); }}>這次沒辦法</button>}
-          {step && (canAct ? <button className="primary-button" type="button" onClick={() => { const result = moveAction(action.id, step.status, step.status === 'COMPLETED' ? completionNotes[action.id] : undefined); setOperationError(result.ok ? null : result.message); }}>{step.label}</button> : null)}
+          {pending && (canAct || demoActionOperationAvailability(state, action.id, 'DECLINED').allowed) && <div className="v2-action-decisions">
+            {step && canAct && <button className="primary-button" type="button" onClick={() => { const result = moveAction(action.id, step.status); setOperationError(result.ok ? null : result.message); }}>{step.label}</button>}
+            {demoActionOperationAvailability(state, action.id, 'DECLINED').allowed && <button type="button" className="secondary-button" onClick={() => { const result = moveAction(action.id, 'DECLINED'); setOperationError(result.ok ? null : result.message); }}>這次沒辦法</button>}
+          </div>}
+          {!pending && step && canAct && <button className="primary-button" type="button" onClick={() => { const result = moveAction(action.id, step.status, step.status === 'COMPLETED' ? completionNotes[action.id] : undefined); setOperationError(result.ok ? null : result.message); }}>{step.label}</button>}
           <details className="v2-action-details" open={location.hash===`#action-${action.id}` || Boolean(question && location.hash===`#question-${question.id}`)}><summary>查看工作詳情{question ? '與相關問題' : ''}</summary>
           {pending && <p>尚未接受，不列為受邀者的逾期工作；希望回覆與完成時間需由對方確認。請勿視為已安排完成。</p>}<p>{action.detail}</p><dl className="v2-meta-grid"><div><dt>照顧活動</dt><dd>{action.activityCategory ? CARE_ACTIVITY_CATEGORY_LABELS[action.activityCategory] : '既有紀錄未分類'}</dd></div><div><dt>責任類型</dt><dd>{RESPONSIBILITY_KIND_LABELS[action.responsibilityKind]}</dd></div><div><dt>目前邀請或接手成員</dt><dd>{assignee?.displayName ?? '尚未有人確認接手'}</dd></div><div><dt>照顧時間</dt><dd>{careTimeDetail(action.careTime) ?? '尚未設定時段'}{action.careTime?.flexibility ? `｜${TIME_FLEXIBILITY_LABELS[action.careTime.flexibility]}` : ''}</dd></div><div><dt>{pending ? '希望完成時間（待對方確認）' : '處理事項期限'}</dt><dd>{formatPrototypeDateTime(action.dueAt)}</dd></div></dl>
           {action.status === 'PENDING_ACCEPTANCE' && <section className="v2-linked-question"><h3>等待回覆：{assignee?.displayName ?? '尚未邀請成員'}</h3><dl className="v2-meta-grid"><div><dt>詢問時間</dt><dd>{action.requestedAt ? formatPrototypeDateTime(action.requestedAt) : '既有紀錄未保存'}</dd></div><div><dt>希望回覆時間</dt><dd>{action.responseRequestedBy ? `${formatPrototypeDateTime(action.responseRequestedBy)} 前` : '尚未設定'}</dd></div></dl><small>希望回覆與照顧時間不同，兩者都需要對方確認；等待回覆不代表已接手</small></section>}

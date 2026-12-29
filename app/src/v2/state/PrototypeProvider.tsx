@@ -70,21 +70,21 @@ export function PrototypeProvider({ children, initialState }: PropsWithChildren<
     completeRegistration: () => updateState((current) => completeIdentityRegistration(current)),
     addUpdate: (input, context) => {
       const submission = submitPrototypeCareUpdate(stateRef.current, input, context);
-      if (submission.result.ok) updateState(() => submission.state);
+      if (submission.result.ok) updateState(current => ({ ...submission.state, successSequence: (current.successSequence ?? 0) + 1 }));
       return submission.result;
     },
     moveAction: (actionId, status, completionNote) => {
       const current = stateRef.current;
       const next = transitionCompetitionAction(current, actionId, status, completionNote);
       if (next === current) return { ok: false, message: '目前無法執行這一步，請確認使用身分、權限與事項狀態' };
-      updateState(() => ({ ...next, successActionId: status === 'DECLINED' ? undefined : actionId }));
+      updateState(() => ({ ...next, successActionId: status === 'DECLINED' ? undefined : actionId, successSequence: (current.successSequence ?? 0) + 1 }));
       return { ok: true };
     },
     markQuestionResolved: (questionId) => {
       const current = stateRef.current;
       const next = resolveQuestion(current, questionId);
       if (next === current) return { ok: false, message: '目前無法標示問題已解決，請確認使用身分與權限' };
-      updateState(() => ({ ...next, successActionId: undefined }));
+      updateState(() => ({ ...next, successActionId: undefined, successSequence: (current.successSequence ?? 0) + 1 }));
       return { ok: true };
     },
     createInvitation: (input) => updateState((current) => createPrototypeInvitation(current, input)),

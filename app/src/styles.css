@@ -948,3 +948,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .v2-task-entry:focus-visible { outline: 2px solid #355c48; outline-offset: 3px; }
 
 .v2-toast { scroll-margin-top: 4.5rem; }
+
+.v2-task-entry span, .v2-task-entry small { display: block; }
+.v2-action-decisions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+.v2-action-decisions > button { box-sizing: border-box; width: 100%; min-height: 52px; margin: 0; }
