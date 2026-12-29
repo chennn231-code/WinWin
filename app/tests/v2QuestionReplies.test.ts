@@ -54,7 +54,7 @@ describe('voluntary question replies are explicit operations on the same readabl
   expect(visibleTimelineForCurrentActor(s,'demo-case').some(t=>t.id===s.timeline[0].id)).toBe(false);
   expect(caseActivityForCurrentActor(s,'demo-case').some(t=>t.sourceId===s.timeline[0].id)).toBe(false);
  });
- it.each(['','   ','x'.repeat(301)])('rejects invalid reply content without state changes',text=>{const s=asNurse();expect(send(s,text)).toBe(s);});
+ it.each(['','   ','x'.repeat(301),' 目前知道的是： '])('rejects invalid reply content without state changes',text=>{const s=asNurse();expect(send(s,text)).toBe(s);});
  it('does not allow the question author, a different actor, or a revoked member to reply',()=>{
   const s=asNurse(),context=questionReplyContext(s,'skin-question')!;
   const f=selectDemoActor(s,'demo-case',family,'FAMILY');expect(canAnswerQuestion(f,'skin-question')).toBe(false);expect(send(f)).toBe(f);

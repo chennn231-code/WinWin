@@ -63,4 +63,4 @@ Claude 讀取 c47211b 並實測後提出成功提示序號與接受／婉拒按�
 
 ## 第二輪：工作分組與自願回覆
 
-Claude 提出A五組工作分類與B獨立問題頁，Codex確認顯式QUESTION_ANSWER、同一路徑讀原問題和回覆、無指定回答義務、來源分享快照及草稿界線。Claude明確同意A/B分筆審查後一起發布。A複核指出純展示元件相容性與兩項小修，已以新commit修正；B已完成1086測試與響應式驗收，待複核。詳見 docs/reports/groups-and-questions/README.md
+Claude 提出A五組工作分類與B獨立問題頁，Codex確認顯式QUESTION_ANSWER、同一路徑讀原問題和回覆、無指定回答義務、來源分享快照及草稿界線。Claude明確同意A/B分筆審查後一起發布。A複核指出純展示元件相容性與兩項小修，已以新commit修正；B複核確認權限／來源隱私通過，指出清空編輯區與兩項常用選項修正；已修正並通過1090測試與響應式驗收，Claude同意依條件直接發布。詳見 docs/reports/groups-and-questions/README.md

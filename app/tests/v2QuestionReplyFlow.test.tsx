@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, afterEach, it, expect, vi } from 'vitest';
 import { PrototypeProvider, usePrototype } from '../src/v2/state/PrototypeProvider';
+import { questionReplyContext } from '../src/v2/state/questionReplies';
 import { PrototypeQuestionsPage } from '../src/v2/pages/PrototypeQuestionsPage';
 import { PrototypeShell } from '../src/v2/components/PrototypeShell';
 import { createInitialPrototypeState, selectDemoActor } from '../src/v2/state/prototypeState';
@@ -17,11 +18,12 @@ beforeEach(()=>{
  host=document.createElement('div');document.body.append(host);root=createRoot(host);
 });
 afterEach(async()=>{await act(async()=>root.unmount());host.remove();vi.restoreAllMocks();if(descriptor)Object.defineProperty(HTMLElement.prototype,'scrollIntoView',descriptor);else delete (HTMLElement.prototype as Partial<HTMLElement>).scrollIntoView;});
-async function render(family=false){
+async function render(family=false, resolvePermission=false){
  const initialState=family?createInitialPrototypeState():selectDemoActor(createInitialPrototypeState(),'demo-case',{identityId:'demo-identity-nurse',membershipId:'demo-membership-nurse'},'NURSE');
+ if(resolvePermission)initialState.roleGrants.find(g=>g.membershipId==='demo-membership-nurse')!.capabilities.push('QUESTION_RESOLVE');
  await act(async()=>root.render(<MemoryRouter initialEntries={['/v2/prototype/cases/demo-case/questions#question-skin-question']}><PrototypeProvider initialState={initialState}><Capture/><Routes><Route path="/v2/prototype" element={<PrototypeShell/>}><Route path="cases/:caseId/questions" element={<PrototypeQuestionsPage/>}/></Route></Routes></PrototypeProvider></MemoryRouter>));
 }
-async function type(text:string){const input=host.querySelector('textarea')!;await act(async()=>{Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value')!.set!.call(input,text);input.dispatchEvent(new Event('input',{bubbles:true}));});}
+async function type(text:string){const editor=host.querySelector<HTMLDetailsElement>('.v2-reply-editor')!;if(!editor.open)await act(async()=>{editor.querySelector('summary')!.click();});const input=host.querySelector('textarea')!;await act(async()=>{Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value')!.set!.call(input,text);input.dispatchEvent(new Event('input',{bubbles:true}));});}
 async function submit(){const button=[...host.querySelectorAll('button')].find(b=>b.textContent==='送出回覆')!;await act(async()=>{button.focus();button.click();});}
 it('keeps append-only consecutive replies and refocuses each result',async()=>{
  await render();expect(document.activeElement?.id).toBe('question-skin-question');
@@ -53,4 +55,30 @@ it('separately resolves the question and opens its ended group with a visible fo
  expect(document.activeElement?.id).toBe('question-feedback-skin-question');expect(document.activeElement?.closest('details')?.open).toBe(true);
  expect(api.state.questions.find(q=>q.id==='skin-question')?.status).toBe('RESOLVED');
  const previous=api.state;await act(async()=>{expect(api.markQuestionResolved('skin-question').ok).toBe(false);});expect(api.state).toBe(previous);
+});
+
+it('preserves unsent text for copying when the question is resolved while composing',async()=>{
+ await render(false,true);await type('還沒送出但需要保留的文字');
+ await act(async()=>{expect(api.markQuestionResolved('skin-question').ok).toBe(true);});
+ expect(host.querySelector('textarea')?.value).toBe('還沒送出但需要保留的文字');
+ expect(host.querySelector('textarea')?.readOnly).toBe(true);
+ for(let parent=host.querySelector('textarea')?.parentElement;parent;parent=parent.parentElement)if(parent instanceof HTMLDetailsElement)expect(parent.open).toBe(true);
+ expect(host.textContent).toContain('文字尚未送出，可自行複製保留');
+ expect([...host.querySelectorAll('button')].some(button=>button.textContent==='送出回覆')).toBe(false);
+ const previous=api.state;await act(async()=>{expect(api.answerQuestion('skin-question','遲到的送出',questionReplyContext(api.state,'skin-question')!).ok).toBe(false);});expect(api.state).toBe(previous);
+});
+
+it('keeps the editor open and focused when clearing text before rewriting',async()=>{
+ await render();await type('一個字');const input=host.querySelector('textarea')!;input.focus();await type('');
+ expect(host.querySelector<HTMLDetailsElement>('.v2-reply-editor')?.open).toBe(true);expect(document.activeElement).toBe(input);
+ await type('重新寫的合成回覆');await submit();expect(host.querySelector<HTMLDetailsElement>('.v2-reply-editor')?.open).toBe(false);
+ expect(document.activeElement?.id).toBe('question-feedback-skin-question');
+});
+it('allows correcting an unchanged preset, protects custom text and rejects the unfinished starter',async()=>{
+ await render();await type('');
+ const choice=(text:string)=>[...host.querySelectorAll('button')].find(button=>button.textContent===text)!;
+ await act(async()=>choice('目前知道的是：').click());
+ expect(choice('送出回覆').disabled).toBe(true);
+ await act(async()=>choice('這件事需要再確認').click());expect(host.querySelector('textarea')?.value).toBe('這件事需要再確認');
+ await type('我自己輸入的內容');await act(async()=>choice('目前知道的是：').click());expect(host.querySelector('textarea')?.value).toBe('我自己輸入的內容');
 });

@@ -2,6 +2,12 @@ import type { PrototypeState, TimelineEntry, PrototypeQuestion } from '../types/
 import { currentActorGrantPaths, prototypePathCanViewScope, sameParticipant, nextDemoActivitySequence } from './prototypeState';
 import { demoAuthorizationNow } from '../data/demoClock';
 
+export const QUESTION_REPLY_CHOICES = ['目前知道的是：', '這件事需要再確認'] as const;
+export function validQuestionReply(text: string): boolean {
+  const content = text.trim();
+  return content.length > 0 && content.length <= 300 && content !== QUESTION_REPLY_CHOICES[0];
+}
+
 function exactSource(state: PrototypeState, questionId: string) {
   const questions = state.questions.filter(q => q.id === questionId);
   if (questions.length !== 1) return null;
@@ -38,7 +44,7 @@ export function canAnswerQuestion(state: PrototypeState, questionId: string): bo
 export function answerQuestion(state: PrototypeState, questionId: string, text: string, context: string): PrototypeState {
   if (!context || context !== questionReplyContext(state, questionId) || !canAnswerQuestion(state, questionId)) return state;
   const content = text.trim();
-  if (!content || content.length > 300) return state;
+  if (!validQuestionReply(content)) return state;
   const { question, source } = exactSource(state, questionId)!;
   const path = readPaths(state, questionId).find(p => p.grant.capabilities.includes('QUESTION_ANSWER'))!;
   const participants = [source.author, ...(source.participantRefs ?? [])].filter((p,i,all) => all.findIndex(other => sameParticipant(p,other)) === i);
