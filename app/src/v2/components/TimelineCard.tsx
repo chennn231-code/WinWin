@@ -1,5 +1,3 @@
-import { usePrototype } from '../state/PrototypeProvider';
-import { currentActorCanViewAction } from '../state/caseCollaborationSelectors';
 import { UX_ACTION_STATUS_LABELS, UX_SHARING_SCOPE_LABELS } from '../data/uxCopy';
 import { Link } from 'react-router-dom';
 import { DEMO_ROLE_LABELS, QUESTION_STATUS_LABELS } from '../data/mockData';
@@ -12,9 +10,7 @@ function formatTime(value: string) {
   return new Intl.DateTimeFormat('zh-TW', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Taipei' }).format(new Date(value));
 }
 
-export function TimelineCard({ entry }: { entry: CaseActivityItem }) {
-  const { state } = usePrototype();
-  const linkedActionVisible = state.actions.some(action => action.id === entry.linkedActionId && action.caseId === entry.caseId && currentActorCanViewAction(state, action));
+export function TimelineCard({ entry, linkedActionVisible = false }: { entry: CaseActivityItem; linkedActionVisible?: boolean }) {
   return (
     <article className="v2-card v2-timeline-card">
       <div className="v2-card-heading">
