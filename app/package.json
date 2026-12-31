@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit --pretty false",
     "test": "vitest run",
     "build:demo": "tsc --noEmit && vite build --config vite.demo.config.ts",
-    "build:pages": "tsc --noEmit && vite build --config vite.demo.config.ts --base=/WinWin/"
+    "build:pages": "tsc --noEmit && vite build --config vite.demo.config.ts --base=/WinWin/",
+    "build:formal": "tsc --noEmit && vite build --config vite.formal.config.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",

@@ -4,3 +4,5 @@ export function coreCallbackPath(base='/') {
  return `${base.endsWith('/')?base:base+'/'}winwin/core/callback`;
 }
 export function coreCallbackUrl(origin:string,base='/') { return new URL(coreCallbackPath(base),origin).href; }
+
+export function isCoreCallbackRoute(path:string){return ['/winwin/core/callback','/winwin/core/callback.html','/winwin/core/callback/'].includes(path);}

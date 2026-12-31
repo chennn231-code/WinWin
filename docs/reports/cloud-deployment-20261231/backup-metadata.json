@@ -1,0 +1,8 @@
+{
+  "result": "PASS",
+  "scope": "original remote public/Auth/migration schema and data with roles, ownership/ACL/RLS and row fingerprints",
+  "encryptedBytes": 217917,
+  "sha256": "e1ba9c7ac9d052f055c072fb4571ac2f8204d9a2c01b4508495c72ec19d5b212",
+  "decryptionVerified": true,
+  "recordContentsPublished": false
+}

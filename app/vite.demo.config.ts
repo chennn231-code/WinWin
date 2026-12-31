@@ -30,6 +30,7 @@ export default mergeConfig(base, defineConfig({
   envDir: false,
   plugins: [demoDiscovery()],
   define: {
+    'import.meta.env.VITE_WINWIN_FORMAL_ONLY': JSON.stringify('false'),
     'import.meta.env.VITE_WINWIN_DEMO_ONLY': JSON.stringify('true'),
     'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(''),
     'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY': JSON.stringify(''),

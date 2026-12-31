@@ -1,0 +1,40 @@
+{
+  "result": "PASS",
+  "scope": "real remote Supabase Auth/PostgREST; synthetic accounts and records; not physical iPhone or email delivery acceptance",
+  "checks": [
+    {
+      "check": "Three distinct real cloud Auth sessions using synthetic accounts",
+      "result": "PASS"
+    },
+    {
+      "check": "Exact V3 consent and idempotent acceptance grant access only after acceptance",
+      "result": "PASS"
+    },
+    {
+      "check": "Voluntary reply saves once without creating work or resolving the question",
+      "result": "PASS"
+    },
+    {
+      "check": "Real recipient B declines without a reason; owner reassigns to C; C explicitly accepts, starts and completes",
+      "result": "PASS"
+    },
+    {
+      "check": "Question resolution is a separate owner decision; prior reply receipt recovers after resolution",
+      "result": "PASS"
+    },
+    {
+      "check": "Stopping collaboration immediately removes the former collaborator read/reply authority",
+      "result": "PASS"
+    }
+  ],
+  "sources": [
+    {
+      "path": "app/src/core-mvp/v2Collaboration.ts",
+      "sha256": "670b18701759c64356b12eb0d6dc08f008fdcaf3f9d12c9c8aae7fddfc9325bb"
+    },
+    {
+      "path": "app/src/core-mvp/questionReplies.ts",
+      "sha256": "279913225991c596f7bf05966cb9092ef75fd9053e5857181a7fa9ee2b2421f8"
+    }
+  ]
+}

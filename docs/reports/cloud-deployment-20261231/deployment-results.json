@@ -1,0 +1,17 @@
+{
+  "result": "PASS",
+  "project": "care-continuity-mvp",
+  "status": "ACTIVE_HEALTHY",
+  "migrationCount": 33,
+  "originalTablesChecked": 38,
+  "originalRecordsAndSixMigrationRowsUnchanged": true,
+  "checks": {
+    "v2_capabilities": 5,
+    "v3_capabilities": 6,
+    "reply_rpc_not_anon": true,
+    "reply_rpc_authenticated": true,
+    "private_reply_table_inaccessible": true
+  },
+  "seedApplied": false,
+  "resetOrRepairUsed": false
+}

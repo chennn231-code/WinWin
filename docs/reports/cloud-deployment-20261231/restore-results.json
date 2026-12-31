@@ -1,0 +1,9 @@
+{
+  "result": "PASS",
+  "scope": "original remote backup restored to an owned isolated PostgreSQL database",
+  "tables": 38,
+  "catalogObjects": 39,
+  "rowFingerprintsMatch": true,
+  "ownershipAclRlsMatch": true,
+  "cloudMutations": false
+}

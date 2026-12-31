@@ -2,7 +2,7 @@ name: Publish WinWin demo
 on:
   push:
     branches: [main]
-    paths: ['app/**', '.github/workflows/pages.yml']
+    paths: ['app/**', 'scripts/release/assemble-pages.mjs', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,6 +31,19 @@ jobs:
           VITE_SUPABASE_PUBLISHABLE_KEY: synthetic-public-fixture
       - run: npm run build:pages
         working-directory: app
+      - name: Build formal subsite after verified database deployment
+        if: vars.WINWIN_FORMAL_ENABLED == 'true'
+        run: npm run build:formal
+        working-directory: app
+        env:
+          VITE_SUPABASE_URL: ${{ vars.WINWIN_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.WINWIN_SUPABASE_PUBLISHABLE_KEY }}
+      - name: Assemble complete Pages artifact
+        run: node scripts/release/assemble-pages.mjs
+        env:
+          WINWIN_FORMAL_ENABLED: ${{ vars.WINWIN_FORMAL_ENABLED }}
+          WINWIN_SUPABASE_URL: ${{ vars.WINWIN_SUPABASE_URL }}
+          WINWIN_SUPABASE_PUBLISHABLE_KEY: ${{ vars.WINWIN_SUPABASE_PUBLISHABLE_KEY }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

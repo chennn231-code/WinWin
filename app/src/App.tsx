@@ -85,6 +85,7 @@ export function App() {
   if (demoOnly && pathname !== DEFAULT_PRODUCT_PATH && !pathname.startsWith(`${DEFAULT_PRODUCT_PATH}/`)) {
     return <Navigate to={DEFAULT_PRODUCT_PATH} replace />;
   }
+  if(import.meta.env.VITE_WINWIN_FORMAL_ONLY==='true'&&!/^\/winwin\/core(?:\/|$)/.test(pathname))return <Navigate to="/winwin/core" replace />;
   const slice1BEnabled = import.meta.env.VITE_ENABLE_WINWIN_SLICE_1B === 'true';
   return (
     <Routes>
