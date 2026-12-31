@@ -73,5 +73,5 @@ export function useFormDraft(id: string) {
 }
 export function isDefiniteDraftDenial(error: unknown) {
   const code = error instanceof Error ? error.message : '';
-  return code.startsWith('WINWIN_') && !['WINWIN_INVALID_INPUT','WINWIN_RECIPIENT_NOT_READY','WINWIN_INVITATION_NOT_ELIGIBLE','WINWIN_INVITATION_WITHDRAWN','WINWIN_PREVIEW_EXPIRED','WINWIN_UPGRADE_SOURCE_NOT_ELIGIBLE'].includes(code) && !code.includes('CONFLICT');
+  return code.startsWith('WINWIN_') && !['WINWIN_INVALID_INPUT','WINWIN_INVALID_RESPONSE','WINWIN_RECIPIENT_NOT_READY','WINWIN_INVITATION_NOT_ELIGIBLE','WINWIN_INVITATION_WITHDRAWN','WINWIN_PREVIEW_EXPIRED','WINWIN_UPGRADE_SOURCE_NOT_ELIGIBLE'].includes(code) && !code.includes('CONFLICT');
 }

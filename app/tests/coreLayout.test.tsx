@@ -11,7 +11,7 @@ vi.mock('../src/core-mvp/collaboration',async original=>({...await original<type
 let root:Root;let host:HTMLDivElement;
 const base={label:'虛構個案',can_publish:false,can_ask:false,can_resolve:false,can_invite:false,questions:[],actions:[],updates:[]};
 async function render(detail:Record<string,unknown>) {
- mocks.rpc.mockResolvedValue({...base,...detail});
+ mocks.rpc.mockImplementation(async name=>name==='winwin_list_sent_invitations_v2'?[]:{...base,...detail});
  await act(async()=>root.render(<MemoryRouter><CollaborationWorkspace identityId="owner" caseId="case"/></MemoryRouter>));
 }
 beforeEach(()=>{Object.assign(globalThis,{IS_REACT_ACT_ENVIRONMENT:true});mocks.rpc.mockReset();host=document.createElement('div');document.body.append(host);root=createRoot(host);});

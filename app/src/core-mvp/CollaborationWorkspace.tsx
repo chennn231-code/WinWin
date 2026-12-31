@@ -1,3 +1,5 @@
+import { v2Repository,V2InvitationComposer,V2ReceivedInvitation,CoreActionEnding } from './CoreV2Panels';
+import { isV2CollaborationOperation,type V2Invitation } from './v2Collaboration';
 import { CaseSummary, newestFirst } from './CaseSummary';
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
@@ -37,6 +39,7 @@ function CollaborationWorkspaceContent({identityId,caseId,drafts}:{identityId:st
  const [workspace,setWorkspace]=useState<Workspace>();const [detail,setDetail]=useState<CaseData>();
  const [loading,setLoading]=useState(true); const [busy,setBusy]=useState(false);const [message,setMessage]=useState('');const [error,setError]=useState('');
  const [needsRefresh,setNeedsRefresh]=useState(false);
+ const [receivedV2,setReceivedV2]=useState<V2Invitation[]>([]);const [sentV2,setSentV2]=useState<V2Invitation[]>([]);
  const outcome=useRef<HTMLDivElement>(null);const heading=useRef<HTMLHeadingElement>(null);
  const focusHeading=useRef(false);const [reloadTick,setReloadTick]=useState(0);
  useEffect(()=>{if(!busy&&!loading){
@@ -45,9 +48,9 @@ function CollaborationWorkspaceContent({identityId,caseId,drafts}:{identityId:st
  }},[busy,loading,message,error,reloadTick]);
  const retry=useRef<{operation:string;payload:Record<string,unknown>;draftKey?:string} | null>(null);
  const generation=useRef(0);const locked=useRef(false);const alive=useRef(true);
- const [selectedQuestion,setSelectedQuestion]=useState(''); const load=useCallback(async()=>{drafts.capture();const gen=++generation.current;setLoading(true);setDetail(undefined);setWorkspace(undefined);setError('');
-  try{if(caseId){const value=await coreRpc<CaseData>('winwin_core_case_details',{p_selected_identity_id:identityId,p_case_id:caseId});if(alive.current&&generation.current===gen){const next=JSON.stringify([value.can_publish,value.can_ask,value.can_resolve,value.can_invite,value.can_manage_facts,value.can_reassign]);drafts.confirmCapabilities(JSON.stringify([identityId,caseId??'']),next);setDetail(value);}}
-   else{const value=await coreRpc<Workspace>('winwin_core_workspace',{p_selected_identity_id:identityId});if(alive.current&&generation.current===gen)setWorkspace(value);}}
+ const [selectedQuestion,setSelectedQuestion]=useState(''); const load=useCallback(async()=>{drafts.capture();const gen=++generation.current;setLoading(true);setDetail(undefined);setWorkspace(undefined);setReceivedV2([]);setSentV2([]);setError('');
+  try{if(caseId){const value=await coreRpc<CaseData>('winwin_core_case_details',{p_selected_identity_id:identityId,p_case_id:caseId});const sent=value.can_invite?await v2Repository.sent(identityId,caseId):[];if(alive.current&&generation.current===gen){const next=JSON.stringify([value.can_publish,value.can_ask,value.can_resolve,value.can_invite,value.can_manage_facts,value.can_reassign]);drafts.confirmCapabilities(JSON.stringify([identityId,caseId??'']),next);setDetail(value);setSentV2(sent);}}
+   else{const [value,received]=await Promise.all([coreRpc<Workspace>('winwin_core_workspace',{p_selected_identity_id:identityId}),v2Repository.received(identityId)]);if(alive.current&&generation.current===gen){setWorkspace(value);setReceivedV2(received);}}}
   catch(e){if(alive.current&&generation.current===gen){if(isDefiniteDraftDenial(e))drafts.clear();setError(collaborationError(e));}}finally{if(alive.current&&generation.current===gen)setLoading(false);}
  },[identityId,caseId,drafts]);
  useEffect(()=>{alive.current=true;void load();return()=>{alive.current=false;generation.current++;};},[load]);
@@ -57,7 +60,7 @@ function CollaborationWorkspaceContent({identityId,caseId,drafts}:{identityId:st
   let saved:Awaited<ReturnType<typeof commandKey>>|undefined;
   try{const body={...(caseId?{case_id:caseId}:{}),...payload};saved=await commandKey(identityId,operation,body);
    if(saved.reused&&!explicitRetry){setError('先前相同內容的操作結果尚未確認。請按「重試剛才操作」確認先前結果；本次不會另建一筆。');return false;}
-   if(operation==='close_unavailable') { await coreRpc('winwin_close_unavailable_responsibilities',{p_selected_identity_id:identityId,p_case_id:caseId}); } else await coreRpc(['create_need','publish_linked','followup_extended'].includes(operation)?'winwin_care_facts_command':'winwin_core_command',{p_selected_identity_id:identityId,p_operation:operation,p_payload:body,p_idempotency_key:saved.key});
+   if(operation==='close_unavailable') { await coreRpc('winwin_close_unavailable_responsibilities',{p_selected_identity_id:identityId,p_case_id:caseId}); } else if(isV2CollaborationOperation(operation)) { await v2Repository.execute(identityId,caseId,operation,body,saved.key); } else await coreRpc(['create_need','publish_linked','followup_extended'].includes(operation)?'winwin_care_facts_command':'winwin_core_command',{p_selected_identity_id:identityId,p_operation:operation,p_payload:body,p_idempotency_key:saved.key});
    sessionStorage.removeItem(saved.storeKey);retry.current=null;if(submittedDraft)drafts.saved(submittedDraft);if(alive.current){setMessage(saved.reused?'已確認先前操作已保存；重試不會重複新增。':'已保存。');await load();}return true;
   }catch(e){
    const code=e instanceof Error?e.message:'';const conflict=code.includes('CONFLICT');const invalidInput=code==='WINWIN_INVALID_INPUT';
@@ -84,11 +87,11 @@ function CollaborationWorkspaceContent({identityId,caseId,drafts}:{identityId:st
    <ul>{workspace.cases.map(c=><li key={c.case_id}><Link to={`/winwin/core/cases/${c.case_id}`}>{c.label}</Link></li>)}</ul>
    <details><summary>建立新個案</summary><p>請使用虛構資料。建立後，你將取得此個案的紀錄及協作管理權限。</p>
     <SubmitForm primary label="建立個案" busy={busy} run={(f,draftKey)=>run('create_case',{label:f.get('label')},false,draftKey)}><label>個案稱呼<input name="label" required maxLength={120}/></label></SubmitForm></details>
-   <h3>收到的邀請</h3>{!workspace.invitations.length&&<p>目前沒有邀請。</p>}
+   <h3>收到的邀請</h3>{!workspace.invitations.length&&!receivedV2.length&&<p>目前沒有邀請。</p>}{receivedV2.map(item=><V2ReceivedInvitation key={item.invitation_id} identityId={identityId} item={item} busy={busy} run={run}/>)}
    {workspace.invitations.map(i=><article key={i.invitation_id}><h4>{i.inviter} 的協作邀請</h4><p><StatusBadge state={i.status}/> · 有效至 {shortTime(i.expires_at)}</p><p>協作期限為邀請送出起九十天；接受後可閱讀個案分享的照顧紀錄、工作及責任歷史，並接受、開始、完成指派給你的工作。這不包含個案基本資料與成員管理權限。</p>{i.status==='PENDING'&&<button className="core-primary" disabled={busy} onClick={()=>acceptInvitation(i)}>同意範圍並接受邀請</button>}</article>)}</>}
   {detail&&<><CaseSummary questions={detail.questions} actions={detail.actions}/><SectionNav detail={detail}/>
    <div className="core-columns"><div className="core-column">
-   <section id="core-actions"><h3>工作與責任</h3>{detail.can_reassign&&detail.actions.some(a=>a.state==='NEEDS_REASSIGNMENT'&&!a.history.some(h=>h.cycle_id===a.cycle_id&&h.ended_at))&&<div><p>有協作者的授權已失效，需先保存舊責任結束紀錄，再明確重新指派。</p><button disabled={busy} onClick={()=>void run('close_unavailable',{})}>確認並整理失效責任</button></div>}{!detail.actions.length&&<p>尚無工作。</p>}{[...detail.actions].sort((a,b)=>actionPriority(a)-actionPriority(b)).map(a=><ActionCard key={a.action_id} action={a} questions={detail.questions} canReassign={detail.can_reassign===true} busy={busy} run={run}/>)}</section>
+   <section id="core-actions"><h3>工作與責任</h3>{detail.can_reassign&&detail.actions.some(a=>a.state==='NEEDS_REASSIGNMENT'&&!a.history.some(h=>h.cycle_id===a.cycle_id&&h.ended_at))&&<div><p>有協作者的授權已失效，需先保存舊責任結束紀錄，再明確重新指派。</p><button disabled={busy} onClick={()=>void run('close_unavailable',{})}>確認並整理失效責任</button></div>}{!detail.actions.length&&<p>尚無工作。</p>}{[...detail.actions].sort((a,b)=>actionPriority(a)-actionPriority(b)).map(a=><ActionCard identityId={identityId} caseId={caseId!} key={a.action_id} action={a} questions={detail.questions} canReassign={detail.can_reassign===true} busy={busy} run={run}/>)}</section>
    <section id="core-questions"><h3>待確認問題</h3><p>工作完成後，仍須另行確認問題是否解決。</p>{!detail.questions.length&&<p>尚無問題，可從照顧更新建立。</p>}
     {detail.questions.map(q=><article key={q.question_id}><h4>{q.title}</h4><p><StatusBadge state={q.state}/></p><p>來源：{detail.updates.find(u=>u.care_update_version_id===q.source_version_id)?.content??'來源更新'}</p>
     {q.followups.map(f=><p key={f.row_version}>{time(f.occurred_at)} · {f.actor_display_name} · {questionFollowupLabel(f)}：{f.note}</p>)}
@@ -104,8 +107,9 @@ function CollaborationWorkspaceContent({identityId,caseId,drafts}:{identityId:st
     <SubmitForm compose label="新增照顧需求" busy={busy} run={(f,draftKey)=>run('create_need',{label:f.get('need')},false,draftKey)}><label>照顧需求名稱<input name="need" required maxLength={120}/></label></SubmitForm>
     {(detail.members??[]).map(m=><p key={m.membership_id}>{m.display_name} · 有效協作者{m.valid_until?` · 期限 ${shortTime(m.valid_until)}`:''}</p>)}</section>}
    {detail.can_invite&&<section id="core-members"><h3>協作者</h3><p>對方須先註冊並完成 WinWin 身分設定。邀請七天有效、協作權限九十天，接受後僅開放分享紀錄與工作協作。</p>
-    <SubmitForm compose label="送出協作邀請" busy={busy} run={(f,draftKey)=>run('invite',{email:f.get('email')},false,draftKey)}><label>協作者電子郵件<input name="email" type="email" required/></label></SubmitForm>
-    {(detail.invitations??[]).map(i=><article key={i.invitation_id}><p>{i.recipient} · <StatusBadge state={i.status}/></p>{i.status==='PENDING'&&<button disabled={busy} className="core-danger-quiet" onClick={()=>void run('withdraw',{invitation_id:i.invitation_id})}>撤回邀請</button>}{i.status==='ACCEPTED'&&<details className="core-danger-zone"><summary>變更存取權限</summary><p>撤銷 {i.recipient} 的協作權限後，對方不能再讀寫此個案；未完成的責任會結束並標示需重新指派，既有歷史保留。</p><button className="core-danger" disabled={busy} onClick={()=>void run('revoke',{membership_id:i.membership_id})}>確認撤銷協作權限</button></details>}</article>)}</section>}
+    <details><summary>邀請新的協作者</summary><V2InvitationComposer identityId={identityId} caseId={caseId!} busy={busy} run={run}/></details>
+    {sentV2.map(item=><article key={item.invitation_id}><p>{item.recipient_display_name} · {item.status==='PENDING'?'等待本人接受':item.status==='ACCEPTED'?'已接受':item.status==='WITHDRAWN'?'已撤回':item.status==='EXPIRED'?'已過期':item.status}</p><small>邀請有效至{time(item.expires_at)} · 協作結束{time(item.valid_until)}</small>{item.status==='PENDING'&&<button disabled={busy} onClick={()=>void run('invite_v2_withdraw',{invitation_id:item.invitation_id})}>撤回這份邀請</button>}{item.status==='ACCEPTED'&&item.currently_effective&&item.membership_id&&<details className="core-danger-zone"><summary>變更存取權限</summary><p>撤銷後對方不能再讀寫此個案，未完成責任會結束，既有歷史保留</p><button className="core-danger" disabled={busy} onClick={()=>void run('revoke',{membership_id:item.membership_id})}>確認撤銷協作權限</button></details>}</article>)}
+    {(detail.invitations??[]).filter(i=>!sentV2.some(v=>v.currently_effective&&v.membership_id&&v.membership_id===i.membership_id)).map(i=><article key={i.invitation_id}><p>{i.recipient} · <StatusBadge state={i.status}/></p>{i.status==='PENDING'&&<button disabled={busy} className="core-danger-quiet" onClick={()=>void run('withdraw',{invitation_id:i.invitation_id})}>撤回邀請</button>}{i.status==='ACCEPTED'&&i.membership_id&&!sentV2.some(v=>v.membership_id===i.membership_id&&v.currently_effective)&&<details><summary>升級原協作權限，加入本人可婉拒</summary><V2InvitationComposer identityId={identityId} caseId={caseId!} busy={busy} run={run} upgrade={{membershipId:i.membership_id,sourceInvitationId:i.invitation_id}}/></details>}{i.status==='ACCEPTED'&&<details className="core-danger-zone"><summary>變更存取權限</summary><p>撤銷 {i.recipient} 的協作權限後，對方不能再讀寫此個案；未完成的責任會結束並標示需重新指派，既有歷史保留。</p><button className="core-danger" disabled={busy} onClick={()=>void run('revoke',{membership_id:i.membership_id})}>確認撤銷協作權限</button></details>}</article>)}</section>}
    <section id="core-timeline"><h3>時間軸</h3><Timeline events={[
     ...detail.updates.map(u=>({id:u.care_update_id,at:u.published_at,text:`${u.author} 發布照顧更新：${u.content}`})),
     ...detail.questions.flatMap(q=>[{id:q.question_id,at:q.created_at,text:`建立問題：${q.title}`},...q.followups.map(f=>({id:q.question_id+f.row_version,at:f.occurred_at,text:`問題${questionFollowupLabel(f)}：${f.note}`}))]),
@@ -116,11 +120,12 @@ function CollaborationWorkspaceContent({identityId,caseId,drafts}:{identityId:st
  </section>;
 }
 function actionPriority(a:Action) { return a.can_accept||a.can_start||a.can_complete?0:a.state==='NEEDS_REASSIGNMENT'?1:a.state==='COMPLETED'?3:2; }
-function ActionCard({action:a,questions,canReassign,busy,run}:{action:Action;questions:Question[];canReassign:boolean;busy:boolean;run:(op:string,payload:Record<string,unknown>,explicitRetry?:boolean,draftKey?:string)=>Promise<boolean>}) {
+function ActionCard({identityId,caseId,action:a,questions,canReassign,busy,run}:{identityId:string;caseId:string;action:Action;questions:Question[];canReassign:boolean;busy:boolean;run:(op:string,payload:Record<string,unknown>,explicitRetry?:boolean,draftKey?:string)=>Promise<boolean>}) {
  const payload={action_id:a.action_id,cycle_id:a.cycle_id,expected_version:a.row_version};
  const canChooseAssignee=canReassign&&a.state==='NEEDS_REASSIGNMENT'&&a.history.some(h=>h.cycle_id===a.cycle_id&&Boolean(h.ended_at));
- return <article><h4>{a.title}</h4><p>承接者：{a.assignee_display_name} · <StatusBadge state={a.state}/></p><p>對應問題：{questions.find(q=>q.question_id===a.question_id)?.title??'來源照顧更新'}</p>
- {a.can_accept&&<button className="core-primary" disabled={busy} onClick={()=>void run('accept',payload)}>接受工作</button>}{a.can_start&&<button className="core-primary" disabled={busy} onClick={()=>void run('start',payload)}>開始工作</button>}
+ return <article><h4>{a.title}</h4><p>{a.state==='ASSIGNED'?'受邀者':'接手者'}：{a.assignee_display_name} · <StatusBadge state={a.state}/></p><p>對應問題：{questions.find(q=>q.question_id===a.question_id)?.title??'來源照顧更新'}</p>
+ {a.can_accept&&<button className="core-primary" disabled={busy} onClick={()=>void run('accept',payload)}>接受並接手</button>}{a.can_start&&<button className="core-primary" disabled={busy} onClick={()=>void run('start',payload)}>開始工作</button>}
+ <CoreActionEnding identityId={identityId} caseId={caseId} action={a} busy={busy} run={run}/>
  {a.can_complete&&<SubmitForm draftId={`complete:${a.cycle_id}`} primary label="完成工作" busy={busy} run={(f,draftKey)=>run('complete',{...payload,result_note:f.get('result')},false,draftKey)}><label>處理結果<textarea name="result" required maxLength={1000}/></label><p>完成工作後，原問題仍需另外確認。</p></SubmitForm>}
  {a.result_note&&<p>處理結果：{a.result_note}</p>}
  {canChooseAssignee&&a.candidates.length===0&&<p role="status">目前沒有符合權限的承接者，請確認協作邀請已接受且授權有效，再按「更新資料」重新查詢。</p>}

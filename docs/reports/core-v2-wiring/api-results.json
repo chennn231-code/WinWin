@@ -1,0 +1,30 @@
+{
+  "result": "PASS",
+  "sourceSha256": "b78de5e150e84c7babfd00fcf8d94a7658e17d17e0d889136a9ab830c6c06222",
+  "checks": [
+    {
+      "check": "V2 preview, exact terms, stable proposal retry, explicit acceptance and workspace discovery",
+      "result": "PASS"
+    },
+    {
+      "check": "exact recipient declines without supplying a reason; retry does not duplicate or resolve question",
+      "result": "PASS"
+    },
+    {
+      "check": "another current reader sees the ending but receives no reason fields",
+      "result": "PASS"
+    },
+    {
+      "check": "manager withdrawal requires a reason and persists a distinct ending",
+      "result": "PASS"
+    },
+    {
+      "check": "V1 upgrade preserves the exact existing membership and original terms",
+      "result": "PASS"
+    },
+    {
+      "check": "invitation withdrawal uses the V2 route and recipient discovery reflects it",
+      "result": "PASS"
+    }
+  ]
+}

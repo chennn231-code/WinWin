@@ -1,3 +1,4 @@
+import { coreCallbackPath,coreCallbackUrl } from './callbackLocation';
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { Link, matchPath, useLocation } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
@@ -17,8 +18,8 @@ function AuthForm({ controller }: { controller: CoreSession }) {
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const secret = password; setPassword('');
-    if (mode === 'reset' || mode === 'confirm') { void controller.requestEmail(mode, email, `${window.location.origin}/winwin/core/callback`); return; }
-    void controller.authenticate(mode, email, secret, name, `${window.location.origin}/winwin/core/callback`);
+    if (mode === 'reset' || mode === 'confirm') { void controller.requestEmail(mode, email, coreCallbackUrl(window.location.origin,import.meta.env.BASE_URL)); return; }
+    void controller.authenticate(mode, email, secret, name, coreCallbackUrl(window.location.origin,import.meta.env.BASE_URL));
   };
   return <section className="core-card core-auth"><h2>{mode === 'login' ? '登入 WinWin' : mode === 'signup' ? '註冊 WinWin' : mode === 'reset' ? '忘記密碼' : '重新寄送驗證信'}</h2>
     {state.phase === 'CONFIRMATION' && <p role="status">{state.message}</p>}
@@ -71,12 +72,12 @@ export function CoreApp({ controller }: { controller: CoreSession }) {
     const url = new URL(window.location.href); const tokenHash=url.searchParams.get('token_hash'); const type=url.searchParams.get('type');
     const failed=url.searchParams.has('error') || new URLSearchParams(url.hash.slice(1)).has('error');
     if (tokenHash) {
-      window.history.replaceState(null, '', '/winwin/core/callback');
+      window.history.replaceState(null, '', coreCallbackPath(import.meta.env.BASE_URL));
       if (!/^(?:[a-f0-9]{56}|[a-f0-9]{64})$/i.test(tokenHash) || !['signup','recovery','email'].includes(type ?? '')) controller.invalidLink();
       else void controller.verifyLink(tokenHash, type as 'signup' | 'recovery' | 'email');
     } else {
       // Let the existing shared SDK consume implicit/PKCE links before removing credentials from history.
-      void supabase.auth.getSession().finally(()=>{ window.history.replaceState(null, '', '/winwin/core/callback'); if(failed)controller.invalidLink(); });
+      void supabase.auth.getSession().finally(()=>{ window.history.replaceState(null, '', coreCallbackPath(import.meta.env.BASE_URL)); if(failed)controller.invalidLink(); });
     }
   }, [location.pathname, controller]);
   const caseId = matchPath('/winwin/core/cases/:caseId', location.pathname)?.params.caseId;
