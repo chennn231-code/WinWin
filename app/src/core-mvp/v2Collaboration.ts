@@ -33,7 +33,7 @@ function decodePreview(value:unknown,version:2|3):V2Preview {
  return{preview_id:id(r.preview_id),preview_expires_at:date(r.preview_expires_at),terms:structuredClone(terms),terms_hash:hash(r.terms_hash)};
 }
 function decodeInvitation(value:unknown,version:2|3):V2Invitation {
- const r=object(value);const result:V2Invitation={profile_version:version,invitation_id:id(r.invitation_id),case_id:id(r.case_id),intent:text(r.intent),status:text(r.status),currently_effective:bool(r.currently_effective)};
+ const r=object(value);if(r.profile_version!==undefined&&r.profile_version!==version)fail();const result:V2Invitation={profile_version:version,invitation_id:id(r.invitation_id),case_id:id(r.case_id),intent:text(r.intent),status:text(r.status),currently_effective:bool(r.currently_effective)};
  for(const k of ['inviter_display_name','recipient_display_name'] as const)if(r[k]!==undefined)result[k]=text(r[k]);
  for(const k of ['expires_at','valid_until'] as const)if(r[k]!==undefined)result[k]=date(r[k]);
  if(r.membership_id!==undefined)result.membership_id=r.membership_id===null?null:id(r.membership_id);

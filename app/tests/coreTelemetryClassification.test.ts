@@ -9,6 +9,7 @@ beforeEach(()=>{
 it.each([
  ['winwin_core_case','case'],['winwin_core_case_details','case'],['winwin_list_action_assignees','case'],
  ['winwin_core_command','mutation'],['winwin_care_facts_command','mutation'],['winwin_close_unavailable_responsibilities','mutation'],
+ ['winwin_propose_invitation_v3','mutation'],['winwin_accept_invitation_v3','mutation'],['winwin_withdraw_invitation_v3','mutation'],['winwin_reply_to_question','mutation'],['winwin_list_question_replies','case'],['winwin_list_sent_invitations_v3','case'],
  ['winwin_core_workspace','workspace']
 ])('classifies %s without transmitting case or care payload',async(name,area)=>{
  await expect(coreRpc(name,{private_care_text:'must not be sent in telemetry'})).rejects.toThrow('UNAVAILABLE');

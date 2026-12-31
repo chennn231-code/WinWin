@@ -15,7 +15,8 @@ export class QuestionReplyRepository {
  }
  async reply(identityId:string,caseId:string,questionId:string,body:string,key:string){
   if(!replyBodyValid(body))throw new Error('WINWIN_INVALID_INPUT');
-  const r=record(await this.rpc('winwin_reply_to_question',{p_selected_identity_id:identityId,p_case_id:caseId,p_question_id:questionId,p_body:body,p_idempotency_key:key}));
-  id(r.reply_id);if(id(r.question_id)!==questionId||!Number.isFinite(Date.parse(text(r.replied_at))))invalid();
+  const response=await this.rpc('winwin_reply_to_question',{p_selected_identity_id:identityId,p_case_id:caseId,p_question_id:questionId,p_body:body,p_idempotency_key:key});
+  // The write may have committed: malformed success data must retain its operation key.
+  try{const r=record(response);id(r.reply_id);if(id(r.question_id)!==questionId||!Number.isFinite(Date.parse(text(r.replied_at))))invalid();}catch{throw new Error('UNAVAILABLE');}
  }
 }

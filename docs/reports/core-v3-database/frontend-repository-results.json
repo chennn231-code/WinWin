@@ -1,7 +1,7 @@
 {
   "result": "PASS",
   "invitationVersion": 3,
-  "sourceSha256": "2e43b6da6557711ed9ceac9365c0def5324fc6491fadba2d3582cdd83a6136a4",
+  "sourceSha256": "670b18701759c64356b12eb0d6dc08f008fdcaf3f9d12c9c8aae7fddfc9325bb",
   "checks": [
     {
       "check": "V3 preview, exact terms, stable proposal retry, explicit acceptance and workspace discovery",

@@ -13,3 +13,8 @@ it('omits reason text from persisted operation identification without changing t
  expect(identification).toEqual({case_id:'case',action_id:'action',cycle_id:'cycle',expected_version:1});
  expect(JSON.stringify(identification)).not.toContain('reason');expect(payload.reason).toBe('只可放私有區的合成原因');
 });
+
+it('keeps reply text out of persistent operation identification while retaining the private RPC body',()=>{
+ const payload={case_id:'case',question_id:'question',body:'只在記憶體重試與正式回覆 RPC 的合成文字'};
+ expect(commandIdentityPayload('question_reply',payload)).toEqual({case_id:'case',question_id:'question'});expect(payload.body).toContain('合成文字');
+});

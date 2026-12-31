@@ -42,3 +42,12 @@ it('V2 never accepts six-capability consent, and V3 requires explicit source ver
  const p={preview_id:thread.question_id,preview_expires_at:'2026-12-01T00:15:00Z',terms,terms_hash:'a'.repeat(64)};
  expect(decodeV3Preview(p).terms).toEqual(terms);expect(()=>decodeV2Preview(p)).toThrow('WINWIN_INVALID_RESPONSE');expect(()=>decodeV3Preview({...p,terms:{...terms,source_profile_version:null}})).toThrow('WINWIN_INVALID_RESPONSE');
 });
+
+it('treats a malformed write receipt as uncertain so the same operation key can recover it',async()=>{
+ const rpc=vi.fn().mockResolvedValue({reply_id:thread.question_id}),repository=new QuestionReplyRepository(rpc);
+ await expect(repository.reply('identity','case',thread.question_id,'合成回覆','same-key')).rejects.toThrow('UNAVAILABLE');
+ expect(rpc.mock.calls[0][1].p_idempotency_key).toBe('same-key');
+});
+it('hides the empty read-only form while leaving it mounted for later draft restoration',async()=>{
+ await render(true);expect(host.querySelector('form')!.hidden).toBe(true);expect(input()).not.toBeNull();
+});
