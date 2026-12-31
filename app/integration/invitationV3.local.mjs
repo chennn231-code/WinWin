@@ -1,0 +1,72 @@
+// Owned local Auth/PostgREST tests only. Never print or publish private fixtures.
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs';
+import {randomUUID} from 'node:crypto';
+import {join} from 'node:path';
+import {login,command,rpc,caseWithV1,previewArgs,proposeArgs,acceptArgs,jsonSql,literal,caseRace,revokeArgs} from './invitationV2.local.mjs';
+const state=JSON.parse(readFileSync(process.env.WINWIN_V2_STATE,'utf8'));
+const evidence=process.env.WINWIN_V3_EVIDENCE;
+assert(evidence?.startsWith('/private/tmp/winwin-'));mkdirSync(evidence,{recursive:true});
+assert(!existsSync(join(evidence,'results.json')));
+const accounts=await Promise.all(state.accounts.map(row=>login(row,state.password)));
+const [a,b,c]=accounts,checks=[];
+const pass=check=>{checks.push({check,result:'PASS'});console.log('PASS: '+check);};
+const raw=async(who,name,args)=>{const r=await who.client.rpc(name,args);assert.equal(r.error,null,name+': '+r.error?.message);return r.data;};
+const replyArgs=(caseId,questionId,body,key=randomUUID())=>({p_selected_identity_id:b.id,p_case_id:caseId,p_question_id:questionId,p_body:body,p_idempotency_key:key});
+const deny=async(who,name,args,code)=>{const r=await who.client.rpc(name,args);assert(r.error,name+' must deny');assert(r.error.message.includes(code),r.error.message);};
+async function invite(caseId,source,version=3){
+ const p=await rpc(a.client,'winwin_preview_invitation_v'+version,previewArgs(a,b,caseId,source));
+ const proposal=await rpc(a.client,'winwin_propose_invitation_v'+version,proposeArgs(a,p));
+ const f=await rpc(b.client,'winwin_accept_invitation_v'+version,acceptArgs(b,p,proposal));
+ return {p,proposal,f};
+}
+try{
+ const {case_id:caseId}=await command(a,'create_case',{label:'V3 自願回覆合成驗收'});
+ const update=await command(a,'publish',{case_id:caseId,content:'合成觀察',source:'隔離驗收',occurred_at:null});
+ const question=await command(a,'ask',{case_id:caseId,source_version_id:update.care_update_version_id,title:'合成問題'});
+ await deny(b,'winwin_reply_to_question',replyArgs(caseId,question.question_id,'尚未同意'), 'WINWIN_NOT_FOUND_OR_NOT_AUTHORIZED');
+ const {p,proposal,f}=await invite(caseId);
+ assert.equal(p.terms.profile_version,3);assert.equal(p.terms.capability_scope_tuples.length,6);
+ assert.equal(p.terms.source_profile_version,null);
+ const repeated=await rpc(b.client,'winwin_accept_invitation_v3',acceptArgs(b,p,proposal));assert.deepEqual(repeated,f);
+ pass('V3 explicit acceptance creates six-capability authority; acceptance retry preserves formation');
+ const before=jsonSql(`SELECT jsonb_build_object('actions',(SELECT count(*) FROM public.winwin_actions WHERE case_id=${literal(caseId)}),'followups',(SELECT count(*) FROM public.winwin_question_followups WHERE case_id=${literal(caseId)}));`);
+ const args=replyArgs(caseId,question.question_id,'  自願補充的合成資訊  '),receipt=await raw(b,'winwin_reply_to_question',args);
+ assert.deepEqual(await raw(b,'winwin_reply_to_question',args),receipt);
+ await deny(b,'winwin_reply_to_question',{...args,p_body:'變更同一收據內容'},'WINWIN_CONFLICT');
+ const list=await raw(b,'winwin_list_question_replies',{p_selected_identity_id:b.id,p_case_id:caseId});
+ const item=list.find(q=>q.question_id===question.question_id);assert(item.can_reply);assert.equal(item.replies.length,1);assert.equal(item.replies[0].body,'自願補充的合成資訊');
+ const after=jsonSql(`SELECT jsonb_build_object('actions',(SELECT count(*) FROM public.winwin_actions WHERE case_id=${literal(caseId)}),'followups',(SELECT count(*) FROM public.winwin_question_followups WHERE case_id=${literal(caseId)}));`);assert.deepEqual(after,before);
+ pass('Voluntary reply trims text, appends once, rejects changed retry, and creates no work or resolution');
+ for(const body of [' ','目前知道的是：','字'.repeat(301)])await deny(b,'winwin_reply_to_question',replyArgs(caseId,question.question_id,body),'WINWIN_INVALID_INPUT');
+ await raw(b,'winwin_reply_to_question',replyArgs(caseId,question.question_id,'字'.repeat(300)));
+ await deny(a,'winwin_reply_to_question',{...replyArgs(caseId,question.question_id,'提問者不可代回'),p_selected_identity_id:a.id},'WINWIN_NOT_FOUND_OR_NOT_AUTHORIZED');
+ await deny(c,'winwin_reply_to_question',{...replyArgs(caseId,question.question_id,'不能冒用身份')},'WINWIN_NOT_FOUND_OR_NOT_AUTHORIZED');
+ pass('Reply boundary, incomplete preset, asker and identity-spoof checks enforce the contract');
+ const current=await rpc(a.client,'winwin_core_case_details',{p_selected_identity_id:a.id,p_case_id:caseId});
+ const resolve=await command(a,'followup',{case_id:caseId,question_id:question.question_id,expected_version:current.questions.find(q=>q.question_id===question.question_id).row_version,state:'RESOLVED',note:'合成確認已解決'});
+ assert(resolve);
+ await deny(b,'winwin_reply_to_question',replyArgs(caseId,question.question_id,'已解決不能新增'),'WINWIN_CONFLICT');
+ assert.deepEqual(await raw(b,'winwin_reply_to_question',args),receipt);
+ assert.equal((await raw(b,'winwin_list_question_replies',{p_selected_identity_id:b.id,p_case_id:caseId})).find(q=>q.question_id===question.question_id).can_reply,false);
+ pass('Resolved question blocks new replies but recovers an existing receipt without a duplicate');
+ const raceQuestion=await command(a,'ask',{case_id:caseId,source_version_id:update.care_update_version_id,title:'合成撤權競爭'});
+ const [replyRace,revokeRace]=await caseRace(caseId,()=>b.client.rpc('winwin_reply_to_question',replyArgs(caseId,raceQuestion.question_id,'競爭中的合成回覆')).then(r=>r),()=>a.client.rpc('winwin_revoke_grant',revokeArgs(a,caseId,f.grant_id)).then(r=>r));
+ assert.equal(revokeRace.error,null);
+ if(replyRace.error)assert(replyRace.error.message.includes('WINWIN_NOT_FOUND_OR_NOT_AUTHORIZED'));
+ await deny(b,'winwin_reply_to_question',replyArgs(caseId,raceQuestion.question_id,'撤權後不得回覆'),'WINWIN_NOT_FOUND_OR_NOT_AUTHORIZED');
+ await deny(b,'winwin_list_question_replies',{p_selected_identity_id:b.id,p_case_id:caseId},'WINWIN_NOT_FOUND_OR_NOT_AUTHORIZED');
+ pass('Actual overlapping reply/revocation requests serialize and revoked readers lose access');
+
+ const original=await caseWithV1(a,b),up=await invite(original.caseId,original);
+ assert.equal(up.p.terms.source_profile_version,1);assert.equal(up.f.membership_id,original.formation.membership_id);
+ assert.equal(Date.parse(up.p.terms.valid_until),Date.parse(jsonSql(`SELECT to_jsonb(valid_until) FROM public.winwin_case_memberships WHERE membership_id=${literal(original.formation.membership_id)};`)));
+ assert.equal(jsonSql(`SELECT count(*) FROM public.winwin_grant_capabilities WHERE grant_id=${literal(original.formation.grant_id)};`),4);
+ pass('V1 upgrade records source version and preserves original membership, end date and four-capability grant');
+ const {case_id:v2case}=await command(a,'create_case',{label:'V2 到 V3 合成升級'}),v2=await invite(v2case,undefined,2);
+ const up2=await invite(v2case,{formation:v2.f,invitation:v2.proposal});
+ assert.equal(up2.p.terms.source_profile_version,2);assert.equal(up2.f.membership_id,v2.f.membership_id);assert.equal(up2.p.terms.valid_until,v2.p.terms.valid_until);
+ assert.equal(jsonSql(`SELECT count(*) FROM public.winwin_grant_capabilities WHERE grant_id=${literal(v2.f.grant_id)};`),5);
+ pass('V2 upgrade records exact original source and end date without mutating five-capability grant');
+ writeFileSync(join(evidence,'results.json'),JSON.stringify({result:'PASS',scope:'owned local real Auth/PostgREST; not cloud or physical iPhone',checks},null,2)+'\n');
+}finally{await Promise.all(accounts.map(who=>who.client.auth.signOut({scope:'local'})));}

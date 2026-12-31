@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-31T00:36:10.237Z",
+  "results": [
+    {
+      "check": "authenticated encryption rejects wrong backup key",
+      "result": "PASS"
+    },
+    {
+      "check": "encrypted backup restored to disposable database with all Core/private/Auth identity rows identical",
+      "result": "PASS",
+      "tables": 99,
+      "snapshotSha256": "74f6c44fe55ffd99d8ea711ff4f3e00746e4ef3d2851edda6e95f9670be5a793",
+      "encryptedBytes": 2022235,
+      "ownershipAclRlsSha256": "5685e10c6607866b0e97c2cff6b2039288c1d9e5a69bb613b305708451e603c9"
+    },
+    {
+      "check": "restoration invalidates restored login sessions while preserving accounts, identity links and care history",
+      "result": "PASS"
+    },
+    {
+      "check": "failed additive migration transaction rolls back without partial schema or record changes",
+      "result": "PASS"
+    },
+    {
+      "check": "source review database remains unchanged by restoration rehearsal",
+      "result": "PASS"
+    }
+  ],
+  "scope": "isolated synthetic Core/Auth database; encrypted rehearsal key existed only in process memory and was not retained"
+}

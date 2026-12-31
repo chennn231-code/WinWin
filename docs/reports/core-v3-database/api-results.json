@@ -1,0 +1,34 @@
+{
+  "result": "PASS",
+  "scope": "owned local real Auth/PostgREST; not cloud or physical iPhone",
+  "checks": [
+    {
+      "check": "V3 explicit acceptance creates six-capability authority; acceptance retry preserves formation",
+      "result": "PASS"
+    },
+    {
+      "check": "Voluntary reply trims text, appends once, rejects changed retry, and creates no work or resolution",
+      "result": "PASS"
+    },
+    {
+      "check": "Reply boundary, incomplete preset, asker and identity-spoof checks enforce the contract",
+      "result": "PASS"
+    },
+    {
+      "check": "Resolved question blocks new replies but recovers an existing receipt without a duplicate",
+      "result": "PASS"
+    },
+    {
+      "check": "Actual overlapping reply/revocation requests serialize and revoked readers lose access",
+      "result": "PASS"
+    },
+    {
+      "check": "V1 upgrade records source version and preserves original membership, end date and four-capability grant",
+      "result": "PASS"
+    },
+    {
+      "check": "V2 upgrade records exact original source and end date without mutating five-capability grant",
+      "result": "PASS"
+    }
+  ]
+}
