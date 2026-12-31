@@ -30,6 +30,6 @@
 
 固定登入／callback 產生實體 HTML，動態個案路徑由根 404 僅保留符合 UUID 格式的路徑再還原，不轉送 query／fragment；callback 不經展示頁轉送。正式站返回展示的連結指向原首頁
 
-本機 1148 項測試／87 檔、展示與正式兩份建置及合成 artifact 通過。正式入口待 GitHub Actions 與實際 HTTPS 返回測試後更新結果
+本機 1148 項測試／87 檔、展示與正式兩份建置及合成 artifact 通過。Claude 已完成發布與路由複核，轉址期間停止展示頁渲染，以及精確插入根 404 腳本的修正均已補上。正式入口開關保持關閉，待使用者確認 Auth 存取政策後才啟用，再進行實際 HTTPS 返回測試
 
 仍待：實體 iPhone Safari 與外部驗證信投遞驗收。尚未設定自訂 SMTP，不將 API 驗收當作寄信成功；實機步驟沿用 `docs/reports/core-v3-database/IPHONE_SAFARI_CHECKLIST.md`

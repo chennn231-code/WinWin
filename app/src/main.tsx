@@ -7,7 +7,7 @@ import './styles.css';
 
 if(import.meta.env.VITE_WINWIN_FORMAL_ONLY==='true')restoreFormalCaseRoute();
 
-createRoot(document.getElementById('root')!).render(
+if(!window.__winwinFormalRedirect)createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter basename={import.meta.env.BASE_URL}>
       <App />

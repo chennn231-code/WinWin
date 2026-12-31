@@ -1,0 +1,10 @@
+{
+  "cloudDatabaseDeployed": true,
+  "formalFrontendPrepared": true,
+  "formalPublishingEnabled": false,
+  "authPolicyChangeApplied": false,
+  "awaitingAuthPolicyConfirmation": true,
+  "physicalIPhoneSafariAccepted": false,
+  "iPhoneMirroringConnectionSucceeded": false,
+  "externalEmailDeliveryAccepted": false
+}

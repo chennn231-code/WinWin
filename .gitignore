@@ -60,3 +60,6 @@ __pycache__/
 # Vitest caches from either working directory
 /.vite/
 /app/.vite/
+
+# Private encrypted backups, separate keys and synthetic acceptance credentials
+/.local-private/

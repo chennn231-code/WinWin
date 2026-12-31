@@ -9,7 +9,8 @@ if(process.env.WINWIN_FORMAL_ENABLED==='true'){
  const scan=dir=>{for(const item of readdirSync(dir,{withFileTypes:true})){const path=dir+'/'+item.name;if(item.isDirectory())scan(path);else if(/\.(?:html|js|css|json)$/.test(item.name)){const contents=readFileSync(path,'utf8');assert(!contents.includes(url)&&!contents.includes(key),'Formal configuration leaked into demonstration artifact');}}};scan(demo);
  const redirect=readFileSync(formal+'/formal-404-redirect.js','utf8');assert(!redirect.includes('</script>'));
  const fallback=readFileSync(demo+'/404.html','utf8');assert(!fallback.includes('winwin-formal-case-route'),'Artifact was already assembled');
- writeFileSync(demo+'/404.html',fallback.replace('<head>','<head><script>'+redirect+'</script>'));
+ assert((fallback.match(/<head>/g)??[]).length===1,'Exactly one demo head is required');
+ writeFileSync(demo+'/404.html',fallback.replace('<head>',()=>'<head><script>'+redirect+'</script>'));
  cpSync(formal,demo+'/app',{recursive:true});
  console.log('Combined demo and formal app; callbacks are real static files and formal pages remain noindex');
 }else console.log('Formal subsite disabled; demo-only artifact retained');

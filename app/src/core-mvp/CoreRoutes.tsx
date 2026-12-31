@@ -30,7 +30,8 @@ function AuthForm({ controller }: { controller: CoreSession }) {
       {['login','signup'].includes(mode) && <label>密碼<input type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required minLength={mode === 'signup' ? 10 : undefined} value={password} onChange={event => setPassword(event.target.value)} /></label>}
       <button disabled={state.busy} type="submit">{state.busy ? '處理中…' : mode === 'login' ? '登入' : mode === 'signup' ? '註冊' : mode === 'reset' ? '寄送密碼重設信' : '寄送驗證信'}</button>
     </form>
-    <button type="button" disabled={state.busy} onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setPassword(''); }}>{mode === 'login' ? '建立新帳號' : '返回登入'}</button>
+    {import.meta.env.VITE_WINWIN_FORMAL_ONLY!=='true'&&<button type="button" disabled={state.busy} onClick={() => { setMode(mode === 'login' ? 'signup' : 'login'); setPassword(''); }}>{mode === 'login' ? '建立新帳號' : '返回登入'}</button>}
+    {import.meta.env.VITE_WINWIN_FORMAL_ONLY==='true'&&<p>目前只供已建立的驗收帳號登入</p>}
     <button type="button" disabled={state.busy} onClick={() => { setMode('reset'); setPassword(''); }}>忘記密碼</button>
     <button type="button" disabled={state.busy} onClick={() => { setMode('confirm'); setPassword(''); }}>重新寄送驗證信</button>
     {mode === 'signup' && <p>請使用至少 10 個字元的密碼；註冊後須透過驗證信確認信箱。</p>}
@@ -92,7 +93,7 @@ export function CoreApp({ controller }: { controller: CoreSession }) {
       {state.accountId && <details className="core-security"><summary>帳號安全</summary><p>在遺失裝置或懷疑帳號遭使用時，可登出所有裝置。</p><button className="core-danger" disabled={state.busy} onClick={()=>void controller.signOutEverywhere()}>登出所有裝置</button></details>}
       {!state.accountId && <p className="core-tagline">登入後查看個案與待處理的工作。</p>}
     </header>
-    <details className="core-test-notice"><summary>測試環境，請使用虛構資料</summary><p>{import.meta.env.VITE_WINWIN_FORMAL_ONLY==='true'?'此入口會保存資料，請使用虛構個案；驗證信投遞及實體手機驗收尚未完成':'目前僅供隔離測試，尚未開放公開註冊。正式寄信及實體手機驗收尚未完成。'}</p></details>
+    <details className="core-test-notice"><summary>測試環境，請使用虛構資料</summary><p>{import.meta.env.VITE_WINWIN_FORMAL_ONLY==='true'?'此入口會保存資料，請使用虛構個案及已建立的驗收帳號；驗證信投遞及實體手機驗收尚未完成':'目前僅供隔離測試，尚未開放公開註冊。正式寄信及實體手機驗收尚未完成。'}</p></details>
     <div id="core-workspace" tabIndex={-1}>
     {loading && <section className="core-card" role="status"><h2>載入中</h2><p>正在確認登入、身分與目前授權…</p></section>}
     {['SIGNED_OUT','CONFIRMATION'].includes(state.phase) && <AuthForm controller={controller} />}

@@ -13,8 +13,8 @@ it('never replaces a callback or carries its credentials through saved navigatio
 });
 it('the generated Pages fallback saves case UUIDs but never query or fragment contents',()=>{
  for(const [pathname,search,hash,expected] of [['/WinWin/app'+casePath,'','',casePath],['/WinWin/app'+casePath,'?code=private','',''],['/WinWin/app/winwin/core/callback','?token_hash=private','#private','']]){
-  const store=new Map<string,string>(),replace=vi.fn();runInNewContext(formal404RedirectScript,{location:{pathname,search,hash,replace},sessionStorage:{removeItem:(key:string)=>store.delete(key),setItem:(key:string,value:string)=>store.set(key,value)}});
-  expect(store.get(FORMAL_ROUTE_KEY)??'').toBe(expected);expect(replace).toHaveBeenCalledWith('/WinWin/app/winwin/core');expect(JSON.stringify([...store])).not.toContain('private');
+  const store=new Map<string,string>(),replace=vi.fn(),window:{__winwinFormalRedirect?:boolean}={};runInNewContext(formal404RedirectScript,{window,location:{pathname,search,hash,replace},sessionStorage:{removeItem:(key:string)=>store.delete(key),setItem:(key:string,value:string)=>store.set(key,value)}});
+  expect(window.__winwinFormalRedirect).toBe(true);expect(store.get(FORMAL_ROUTE_KEY)??'').toBe(expected);expect(replace).toHaveBeenCalledWith('/WinWin/app/winwin/core');expect(JSON.stringify([...store])).not.toContain('private');
  }
 });
 it('does not redirect the existing public demonstration routes',()=>{
