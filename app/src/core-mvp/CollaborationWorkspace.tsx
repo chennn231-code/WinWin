@@ -1,3 +1,4 @@
+import { cycleParticipantLabel,cycleEndLabel } from './actionEndingPresentation';
 import { v2Repository,V2InvitationComposer,V2ReceivedInvitation,CoreActionEnding } from './CoreV2Panels';
 import { isV2CollaborationOperation,type V2Invitation } from './v2Collaboration';
 import { CaseSummary, newestFirst } from './CaseSummary';
@@ -56,10 +57,10 @@ function CollaborationWorkspaceContent({identityId,caseId,drafts}:{identityId:st
  useEffect(()=>{alive.current=true;void load();return()=>{alive.current=false;generation.current++;};},[load]);
  const reload=()=>{retry.current=null;setNeedsRefresh(false);setMessage('');focusHeading.current=true;setReloadTick(n=>n+1);return load();};
  const run=async(operation:string,payload:Record<string,unknown>,explicitRetry=false,draftKey?:string)=>{
-  if(locked.current)return false;if(needsRefresh){outcome.current?.focus();return false;}const submittedDraft=draftKey??(explicitRetry?retry.current?.draftKey:undefined);retry.current={operation,payload,draftKey:submittedDraft};locked.current=true;setBusy(true);setMessage('');setError('');
+  if(locked.current)return false;if(needsRefresh){outcome.current?.focus();return false;}const priorRetry=retry.current;const submittedDraft=draftKey??(explicitRetry?retry.current?.draftKey:undefined);retry.current={operation,payload,draftKey:submittedDraft};locked.current=true;setBusy(true);setMessage('');setError('');
   let saved:Awaited<ReturnType<typeof commandKey>>|undefined;
   try{const body={...(caseId?{case_id:caseId}:{}),...payload};saved=await commandKey(identityId,operation,body);
-   if(saved.reused&&!explicitRetry){setError('先前相同內容的操作結果尚未確認。請按「重試剛才操作」確認先前結果；本次不會另建一筆。');return false;}
+   if(saved.reused&&!explicitRetry){if(priorRetry?.operation===operation)retry.current=priorRetry;setError('先前相同內容的操作結果尚未確認。請按「重試剛才操作」確認先前結果；本次不會另建一筆。');return false;}
    if(operation==='close_unavailable') { await coreRpc('winwin_close_unavailable_responsibilities',{p_selected_identity_id:identityId,p_case_id:caseId}); } else if(isV2CollaborationOperation(operation)) { await v2Repository.execute(identityId,caseId,operation,body,saved.key); } else await coreRpc(['create_need','publish_linked','followup_extended'].includes(operation)?'winwin_care_facts_command':'winwin_core_command',{p_selected_identity_id:identityId,p_operation:operation,p_payload:body,p_idempotency_key:saved.key});
    sessionStorage.removeItem(saved.storeKey);retry.current=null;if(submittedDraft)drafts.saved(submittedDraft);if(alive.current){setMessage(saved.reused?'已確認先前操作已保存；重試不會重複新增。':'已保存。');await load();}return true;
   }catch(e){
@@ -113,7 +114,7 @@ function CollaborationWorkspaceContent({identityId,caseId,drafts}:{identityId:st
    <section id="core-timeline"><h3>時間軸</h3><Timeline events={[
     ...detail.updates.map(u=>({id:u.care_update_id,at:u.published_at,text:`${u.author} 發布照顧更新：${u.content}`})),
     ...detail.questions.flatMap(q=>[{id:q.question_id,at:q.created_at,text:`建立問題：${q.title}`},...q.followups.map(f=>({id:q.question_id+f.row_version,at:f.occurred_at,text:`問題${questionFollowupLabel(f)}：${f.note}`}))]),
-    ...detail.actions.flatMap(a=>a.history.flatMap(h=>[['assigned_at','指派'],['accepted_at','接受'],['started_at','開始'],['completed_at','完成'],['ended_at','責任結束，需重新指派']].flatMap(([key,label])=>{const at=h[key as keyof typeof h];return at?[{id:h.cycle_id+key,at,text:key==='assigned_at'?`${h.assigner_display_name??'協作者'} 指派給 ${h.assignee_display_name}：${a.title}`:`${h.assignee_display_name} · ${label}：${a.title}`}]:[];})))
+    ...detail.actions.flatMap(a=>a.history.flatMap(h=>[['assigned_at','指派'],['accepted_at','接受'],['started_at','開始'],['completed_at','完成'],['ended_at',cycleEndLabel(h.end_reason)]].flatMap(([key,label])=>{const at=h[key as keyof typeof h];return at?[{id:h.cycle_id+key,at,text:key==='assigned_at'?`${h.assigner_display_name??'協作者'} 指派給 ${h.assignee_display_name}：${a.title}`:`${h.assignee_display_name} · ${label}：${a.title}`}]:[];})))
    ]}/></section>
    </div></div>
   </>}
@@ -123,14 +124,14 @@ function actionPriority(a:Action) { return a.can_accept||a.can_start||a.can_comp
 function ActionCard({identityId,caseId,action:a,questions,canReassign,busy,run}:{identityId:string;caseId:string;action:Action;questions:Question[];canReassign:boolean;busy:boolean;run:(op:string,payload:Record<string,unknown>,explicitRetry?:boolean,draftKey?:string)=>Promise<boolean>}) {
  const payload={action_id:a.action_id,cycle_id:a.cycle_id,expected_version:a.row_version};
  const canChooseAssignee=canReassign&&a.state==='NEEDS_REASSIGNMENT'&&a.history.some(h=>h.cycle_id===a.cycle_id&&Boolean(h.ended_at));
- return <article><h4>{a.title}</h4><p>{a.state==='ASSIGNED'?'受邀者':'接手者'}：{a.assignee_display_name} · <StatusBadge state={a.state}/></p><p>對應問題：{questions.find(q=>q.question_id===a.question_id)?.title??'來源照顧更新'}</p>
+ return <article><h4>{a.title}</h4><p>{cycleParticipantLabel(a.history.find(h=>h.cycle_id===a.cycle_id))}：{a.assignee_display_name} · <StatusBadge state={a.state}/></p><p>對應問題：{questions.find(q=>q.question_id===a.question_id)?.title??'來源照顧更新'}</p>
  {a.can_accept&&<button className="core-primary" disabled={busy} onClick={()=>void run('accept',payload)}>接受並接手</button>}{a.can_start&&<button className="core-primary" disabled={busy} onClick={()=>void run('start',payload)}>開始工作</button>}
- <CoreActionEnding identityId={identityId} caseId={caseId} action={a} busy={busy} run={run}/>
+ <CoreActionEnding identityId={identityId} caseId={caseId} canReassign={canReassign} action={a} busy={busy} run={run}/>
  {a.can_complete&&<SubmitForm draftId={`complete:${a.cycle_id}`} primary label="完成工作" busy={busy} run={(f,draftKey)=>run('complete',{...payload,result_note:f.get('result')},false,draftKey)}><label>處理結果<textarea name="result" required maxLength={1000}/></label><p>完成工作後，原問題仍需另外確認。</p></SubmitForm>}
  {a.result_note&&<p>處理結果：{a.result_note}</p>}
  {canChooseAssignee&&a.candidates.length===0&&<p role="status">目前沒有符合權限的承接者，請確認協作邀請已接受且授權有效，再按「更新資料」重新查詢。</p>}
  {canChooseAssignee&&a.candidates.length>0&&<SubmitForm draftId={`reassign:${a.cycle_id}`} primary label="重新指派工作" busy={busy} run={(f,draftKey)=>{const c=a.candidates.find(c=>c.membership_id===f.get('assignee'));return c?run('reassign',{...payload,assignee_identity_id:c.identity_id,assignee_membership_id:c.membership_id},false,draftKey):Promise.resolve(false);}}><label>新的承接者<select aria-label="新的承接者" name="assignee" required defaultValue=""><option value="" disabled>請選擇承接者</option>{a.candidates.map(c=><option key={c.membership_id} value={c.membership_id}>{c.display_name}</option>)}</select></label></SubmitForm>}
- <details><summary>責任歷史</summary>{a.history.map(h=><dl key={h.cycle_id}><dt>指派者</dt><dd>{h.assigner_display_name??'依歷史紀錄'}</dd><dt>承接者</dt><dd>{h.assignee_display_name}</dd>{h.end_reason&&<><dt>責任結束原因</dt><dd>{h.end_reason==='AUTHORITY_ENDED'?'有效授權已失效':h.end_reason==='ACCESS_REVOKED'?'協作權限已撤銷':'原責任已結束'}</dd></>}{[['指派',h.assigned_at],['接受',h.accepted_at],['開始',h.started_at],['完成',h.completed_at],['責任結束',h.ended_at]].map(([label,at])=><div key={label}><dt>{label}</dt><dd>{time(at)}</dd></div>)}</dl>)}</details></article>;
+ <details><summary>責任歷史</summary>{a.history.map(h=><dl key={h.cycle_id}><dt>指派者</dt><dd>{h.assigner_display_name??'依歷史紀錄'}</dd><dt>{cycleParticipantLabel(h)}</dt><dd>{h.assignee_display_name}</dd>{h.end_reason&&<><dt>責任結束原因</dt><dd>{cycleEndLabel(h.end_reason)}</dd></>}{[['指派',h.assigned_at],['接受',h.accepted_at],['開始',h.started_at],['完成',h.completed_at],['責任結束',h.ended_at]].map(([label,at])=><div key={label}><dt>{label}</dt><dd>{time(at)}</dd></div>)}</dl>)}</details></article>;
 }
 
 function AssignmentForm({identityId,caseId,question,busy,run}:{

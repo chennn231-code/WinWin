@@ -36,22 +36,22 @@ it('reads current recipient terms and accepts only after consent, using server h
 });
 it('uses the server hint for an exact-cycle decline without a reason field',async()=>{
  mock.rpc.mockResolvedValue({action_id:identity,cycle_id:other,ended:false,can_decline:true,can_withdraw:false,can_view_reason:true});
- const action={action_id:identity,cycle_id:other,row_version:1,state:'ASSIGNED'} as Action;
- await act(async()=>root.render(<StrictMode><CoreActionEnding identityId={identity} caseId={caseId} action={action} busy={false} run={run}/></StrictMode>));
+ const action={action_id:identity,cycle_id:other,row_version:1,state:'ASSIGNED',can_accept:true} as Action;
+ await act(async()=>root.render(<StrictMode><CoreActionEnding canReassign identityId={identity} caseId={caseId} action={action} busy={false} run={run}/></StrictMode>));
  expect(host.querySelector('textarea')).toBeNull();await act(async()=>button('這次沒辦法').click());
  expect(run).toHaveBeenCalledWith('action_decline',{action_id:identity,cycle_id:other,expected_version:1});
 });
 it('requires a nonempty manager withdrawal reason and does not offer decline',async()=>{
  mock.rpc.mockResolvedValue({action_id:identity,cycle_id:other,ended:false,can_decline:false,can_withdraw:true,can_view_reason:true});
- const action={action_id:identity,cycle_id:other,row_version:1,state:'ASSIGNED'} as Action;
- await act(async()=>root.render(<CoreActionEnding identityId={identity} caseId={caseId} action={action} busy={false} run={run}/>));
+ const action={action_id:identity,cycle_id:other,row_version:1,state:'ASSIGNED',can_accept:true} as Action;
+ await act(async()=>root.render(<CoreActionEnding canReassign identityId={identity} caseId={caseId} action={action} busy={false} run={run}/>));
  expect(button('這次沒辦法')).toBeUndefined();expect(button('確認收回邀請').disabled).toBe(true);
  await fill('textarea','合成安排調整');await act(async()=>host.querySelector('form')!.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
  expect(run).toHaveBeenCalledWith('action_withdraw',{action_id:identity,cycle_id:other,expected_version:1,reason:'合成安排調整'});
 });
 it('does not read reason-bearing ending history until the user requests it',async()=>{
- const action={action_id:identity,cycle_id:other,row_version:2,state:'NEEDS_REASSIGNMENT'} as Action;
- await act(async()=>root.render(<CoreActionEnding identityId={identity} caseId={caseId} action={action} busy={false} run={run}/>));expect(mock.rpc).not.toHaveBeenCalled();
+ const action={action_id:identity,cycle_id:other,row_version:2,state:'NEEDS_REASSIGNMENT',history:[{cycle_id:other,ended_at:'2099-01-01T00:00:00Z'}]} as Action;
+ await act(async()=>root.render(<CoreActionEnding canReassign identityId={identity} caseId={caseId} action={action} busy={false} run={run}/>));expect(mock.rpc).not.toHaveBeenCalled();
  mock.rpc.mockResolvedValue({action_id:identity,cycle_id:other,ended:true,can_decline:false,can_withdraw:false,can_view_reason:false,end_reason:'DECLINED',ended_at:'2099-01-01T00:00:00Z',ended_by_display_name:'合成成員'});
  await act(async()=>button('查看這次邀請的結束紀錄').click());expect(host.textContent).toContain('這次沒辦法，尚未有人接手');expect(host.textContent).not.toContain('原因分類');
 });

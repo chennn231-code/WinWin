@@ -31,7 +31,12 @@ export function collaborationError(error: unknown) {
 // Persist only hashes and operation IDs so an uncertain network result survives reload.
 // No care content or credentials are written to this store.
 export async function commandKey(identity: string, operation: string, payload: Record<string, unknown>) {
- const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([identity,operation,payload])));
+ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([identity,operation,commandIdentityPayload(operation,payload)])));
  const storeKey='winwin-command:'+Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('');
  let key=sessionStorage.getItem(storeKey); const reused=key!==null; if(!key) {key=crypto.randomUUID();sessionStorage.setItem(storeKey,key);} return {key,storeKey,reused};
+}
+
+// Private reason text belongs only in the in-memory retry payload and formal RPC.
+export function commandIdentityPayload(operation:string,payload:Record<string,unknown>) {
+ return operation==='action_withdraw'?{case_id:payload.case_id,action_id:payload.action_id,cycle_id:payload.cycle_id,expected_version:payload.expected_version}:payload;
 }
