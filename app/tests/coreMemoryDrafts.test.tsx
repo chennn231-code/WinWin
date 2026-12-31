@@ -96,3 +96,6 @@ it('preserves an explicitly edited status when another user changes the server s
  mocks.rpc.mockResolvedValue({...detail,questions:[{...question('q1'),state:'RESOLVED'}]});await act(async()=>button('更新資料').click());
  expect(host.querySelector<HTMLSelectElement>('[name=state]')?.value).toBe('REFERRAL');
 });
+
+// These regression cases exercise existing workspace flows independently of reply reads.
+vi.mock('../src/core-mvp/questionReplies',async original=>{const actual=await original<typeof import('../src/core-mvp/questionReplies')>();return{...actual,QuestionReplyRepository:class extends actual.QuestionReplyRepository{async list(){return [];}}};});

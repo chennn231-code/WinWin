@@ -61,3 +61,6 @@ it.each(['UNAVAILABLE','INELIGIBLE'] as const)('handles background %s without ex
   if(visibility)Object.defineProperty(document,'visibilityState',visibility);else Reflect.deleteProperty(document,'visibilityState');
  }
 });
+
+// These regression cases exercise existing workspace flows independently of reply reads.
+vi.mock('../src/core-mvp/questionReplies',async original=>{const actual=await original<typeof import('../src/core-mvp/questionReplies')>();return{...actual,QuestionReplyRepository:class extends actual.QuestionReplyRepository{async list(){return [];}}};});

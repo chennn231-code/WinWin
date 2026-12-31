@@ -11,7 +11,7 @@ export interface CaseData { can_reassign?: boolean; care_needs?: {care_need_id:s
 export async function coreRpc<T>(name: string, args: Record<string, unknown>, signal?: AbortSignal): Promise<T> {
  const {data,error}=await supabase.rpc(name,args).abortSignal(signal ?? AbortSignal.timeout(15000));
  if(error && ['WINWIN_PASSWORD_SIGNIN_REQUIRED','WINWIN_SESSION_REVOKED','WINWIN_RECOVERY_SESSION_RESTRICTED'].includes(error.message)) window.dispatchEvent(new Event('winwin-session-invalid'));
- if(error && !error.message.startsWith('WINWIN_')) { void supabase.rpc('winwin_report_client_error',{p_event_id:crypto.randomUUID(),p_area:['winwin_core_command','winwin_care_facts_command','winwin_close_unavailable_responsibilities','winwin_propose_invitation_v2','winwin_accept_invitation_v2','winwin_withdraw_invitation_v2','winwin_decline_action','winwin_withdraw_assigned_action','winwin_reply_to_question'].includes(name)?'mutation':['winwin_core_case','winwin_core_case_details','winwin_list_action_assignees','winwin_get_action_ending','winwin_list_sent_invitations_v2','winwin_list_question_replies'].includes(name)?'case':'workspace',p_code:error.message.toLowerCase().includes('timeout')?'TIMEOUT':'SERVER'}).abortSignal(AbortSignal.timeout(3000)).then(()=>{}); }
+ if(error && !error.message.startsWith('WINWIN_')) { void supabase.rpc('winwin_report_client_error',{p_event_id:crypto.randomUUID(),p_area:['winwin_core_command','winwin_care_facts_command','winwin_close_unavailable_responsibilities','winwin_propose_invitation_v3','winwin_accept_invitation_v3','winwin_withdraw_invitation_v3','winwin_propose_invitation_v2','winwin_accept_invitation_v2','winwin_withdraw_invitation_v2','winwin_decline_action','winwin_withdraw_assigned_action','winwin_reply_to_question'].includes(name)?'mutation':['winwin_core_case','winwin_core_case_details','winwin_list_action_assignees','winwin_get_action_ending','winwin_list_sent_invitations_v3','winwin_list_sent_invitations_v2','winwin_list_question_replies'].includes(name)?'case':'workspace',p_code:error.message.toLowerCase().includes('timeout')?'TIMEOUT':'SERVER'}).abortSignal(AbortSignal.timeout(3000)).then(()=>{}); }
  if(error) throw new Error(error.message.startsWith('WINWIN_') ? error.message : 'UNAVAILABLE');
  return data as T;
 }
@@ -21,6 +21,7 @@ export function collaborationError(error: unknown) {
  if(code==='WINWIN_PREVIEW_EXPIRED') return '預覽已過期，請重新預覽並確認條款後再送出。';
  if(code==='WINWIN_UPGRADE_SOURCE_NOT_ELIGIBLE') return '原協作關係已改變，請重新確認目前的邀請條件。';
  if(code==='WINWIN_INVALID_INPUT') return '內容格式不符合要求，請檢查並修正後再送出。';
+ if(code==='WINWIN_FORMATION_CONFLICT')return '目前已有相同或較新的協作權限，請更新資料後確認';
  if(code.includes('CONFLICT')) return '資料已更新或操作狀態已改變。請重新整理後確認，再操作。';
  if(code.includes('WITHDRAWN')) return '這份邀請已撤回，無法接受。';
  if(code.includes('EXPIRED') || code.includes('INVALID_INVITATION') || code.includes('INVITATION_NOT_ELIGIBLE')) return '邀請已過期或條件已改變，請邀請人重新邀請。';
@@ -38,5 +39,6 @@ export async function commandKey(identity: string, operation: string, payload: R
 
 // Private reason text belongs only in the in-memory retry payload and formal RPC.
 export function commandIdentityPayload(operation:string,payload:Record<string,unknown>) {
+ if(operation==='question_reply')return{case_id:payload.case_id,question_id:payload.question_id};
  return operation==='action_withdraw'?{case_id:payload.case_id,action_id:payload.action_id,cycle_id:payload.cycle_id,expected_version:payload.expected_version}:payload;
 }

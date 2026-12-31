@@ -36,3 +36,6 @@ it('isolates question choices, retries, and ignores late results',async()=>{
  expect(host.querySelector('[name=assignee]')).toBeNull();
  await act(async()=>root.unmount());
 });
+
+// These regression cases exercise existing workspace flows independently of reply reads.
+vi.mock('../src/core-mvp/questionReplies',async original=>{const actual=await original<typeof import('../src/core-mvp/questionReplies')>();return{...actual,QuestionReplyRepository:class extends actual.QuestionReplyRepository{async list(){return [];}}};});

@@ -168,3 +168,6 @@ it('does not steal focus on the initial case load',async()=>{
  try{mocks.rpc.mockImplementation(async name=>name==='winwin_core_case_details'?detail:{});await render();expect(document.activeElement).toBe(external);}
  finally{external.remove();}
 });
+
+// These regression cases exercise existing workspace flows independently of reply reads.
+vi.mock('../src/core-mvp/questionReplies',async original=>{const actual=await original<typeof import('../src/core-mvp/questionReplies')>();return{...actual,QuestionReplyRepository:class extends actual.QuestionReplyRepository{async list(){return [];}}};});

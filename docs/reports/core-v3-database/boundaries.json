@@ -1,0 +1,35 @@
+{
+  "result": "PASS",
+  "scope": "owned local real Auth/PostgREST",
+  "olderV1AfterV3Error": "WINWIN_MEMBERSHIP_PERIOD_CONFLICT",
+  "checks": [
+    {
+      "check": "Accepted V3 rejects older V1 and V2 pending formations without adding authority",
+      "result": "PASS"
+    },
+    {
+      "check": "Two truly overlapping V3 upgrade acceptances create exactly one formation",
+      "result": "PASS"
+    },
+    {
+      "check": "Overlapping V3 acceptance and stop-collaboration leave no effective reading or answering path",
+      "result": "PASS"
+    },
+    {
+      "check": "Both deterministic acceptance/stop orderings invalidate the original and V3 authority",
+      "result": "PASS"
+    },
+    {
+      "check": "Private reply table has no direct client or service-role read/write grant",
+      "result": "PASS"
+    },
+    {
+      "check": "Revoked exact source invalidates both proposal and acceptance without fallback",
+      "result": "PASS"
+    },
+    {
+      "check": "Read and answer capabilities split across two live grants cannot authorize a reply",
+      "result": "PASS"
+    }
+  ]
+}

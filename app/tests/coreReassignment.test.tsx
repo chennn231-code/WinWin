@@ -104,3 +104,6 @@ it('retries the selected recipient and original action payload after an uncertai
  expect(calls[1][1].p_payload).toMatchObject({assignee_identity_id:'identity-b',assignee_membership_id:'membership-b',action_id:'action',cycle_id:'cycle',expected_version:7});
  expect(mocks.key.mock.calls[1]).toEqual(mocks.key.mock.calls[0]);
 });
+
+// These regression cases exercise existing workspace flows independently of reply reads.
+vi.mock('../src/core-mvp/questionReplies',async original=>{const actual=await original<typeof import('../src/core-mvp/questionReplies')>();return{...actual,QuestionReplyRepository:class extends actual.QuestionReplyRepository{async list(){return [];}}};});

@@ -11,7 +11,7 @@ vi.mock('../src/core-mvp/collaboration',async original=>({...await original<type
 let root:Root;let host:HTMLDivElement;
 const base={label:'虛構個案',can_publish:false,can_ask:false,can_resolve:false,can_invite:false,questions:[],actions:[],updates:[]};
 async function render(detail:Record<string,unknown>) {
- mocks.rpc.mockImplementation(async name=>name==='winwin_list_sent_invitations_v2'?[]:{...base,...detail});
+ mocks.rpc.mockImplementation(async name=>['winwin_list_question_replies','winwin_list_sent_invitations_v2','winwin_list_sent_invitations_v3'].includes(name)?[]:{...base,...detail});
  await act(async()=>root.render(<MemoryRouter><CollaborationWorkspace identityId="owner" caseId="case"/></MemoryRouter>));
 }
 beforeEach(()=>{Object.assign(globalThis,{IS_REACT_ACT_ENVIRONMENT:true});mocks.rpc.mockReset();host=document.createElement('div');document.body.append(host);root=createRoot(host);});
@@ -49,3 +49,6 @@ it('keeps Core text sizes relative so enlarged text really grows',async()=>{
  expect(coreCss).toContain('font-size:1.0625rem');
  expect(coreCss.match(/font-size:[^;}]*px/g)).toBeNull();
 });
+
+// These regression cases exercise existing workspace flows independently of reply reads.
+vi.mock('../src/core-mvp/questionReplies',async original=>{const actual=await original<typeof import('../src/core-mvp/questionReplies')>();return{...actual,QuestionReplyRepository:class extends actual.QuestionReplyRepository{async list(){return [];}}};});

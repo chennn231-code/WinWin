@@ -55,3 +55,11 @@ it('does not read reason-bearing ending history until the user requests it',asyn
  mock.rpc.mockResolvedValue({action_id:identity,cycle_id:other,ended:true,can_decline:false,can_withdraw:false,can_view_reason:false,end_reason:'DECLINED',ended_at:'2099-01-01T00:00:00Z',ended_by_display_name:'合成成員'});
  await act(async()=>button('查看這次邀請的結束紀錄').click());expect(host.textContent).toContain('這次沒辦法，尚未有人接手');expect(host.textContent).not.toContain('原因分類');
 });
+it('V3 names voluntary reply consent while retaining V2 literal terms and routes',async()=>{
+ const v3Terms={...terms,profile_version:3,intent:'NEW_COLLABORATOR',source_profile_version:null,capability_scope_tuples:['ACTION_ACCEPT','ACTION_COMPLETE','ACTION_DECLINE','ACTION_START','QUESTION_ANSWER','RECORD_VIEW'].map(capability=>({capability,scope:'RECORD'}))};
+ mock.rpc.mockResolvedValue({...invitation,terms:v3Terms});
+ await act(async()=>root.render(<V2ReceivedInvitation identityId={identity} item={{...invitation,profile_version:3}} busy={false} run={run}/>));
+ await act(async()=>button('查看本次範圍與期限').click());expect(mock.rpc).toHaveBeenCalledWith('winwin_get_invitation_v3',expect.any(Object));
+ expect(host.textContent).toContain('不要求必答或下班回覆');expect(host.textContent).not.toContain('不包含回覆問題的權限');expect(button('同意並接受邀請').disabled).toBe(true);
+ await act(async()=>host.querySelector<HTMLInputElement>('input[type=checkbox]')!.click());await act(async()=>button('同意並接受邀請').click());expect(run.mock.calls[0][0]).toBe('invite_v3_accept');
+});

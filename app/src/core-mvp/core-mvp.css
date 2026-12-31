@@ -162,3 +162,5 @@ body:has(.winwin-core) { background:#faf9f6; }
 .winwin-core input[type=checkbox] { width:1.25rem; min-height:1.25rem; height:1.25rem; flex:0 0 1.25rem; margin:.1rem 0 0; padding:0; accent-color:var(--green); }
 .winwin-core .core-action-ending { margin-top:.75rem; }
 .winwin-core .core-v2-invitation small { display:block; margin:.75rem 0; }
+
+.core-preserve-lines{white-space:pre-wrap;overflow-wrap:anywhere}

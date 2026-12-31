@@ -1,0 +1,35 @@
+{
+  "result": "PASS",
+  "invitationVersion": 3,
+  "sourceSha256": "2e43b6da6557711ed9ceac9365c0def5324fc6491fadba2d3582cdd83a6136a4",
+  "checks": [
+    {
+      "check": "V3 preview, exact terms, stable proposal retry, explicit acceptance and workspace discovery",
+      "result": "PASS"
+    },
+    {
+      "check": "Formal reply repository uses real Auth/API and retains one receipt on retry",
+      "result": "PASS"
+    },
+    {
+      "check": "exact recipient declines without supplying a reason; retry does not duplicate or resolve question",
+      "result": "PASS"
+    },
+    {
+      "check": "another current reader sees the ending but receives no reason fields",
+      "result": "PASS"
+    },
+    {
+      "check": "manager withdrawal requires a reason and persists a distinct ending",
+      "result": "PASS"
+    },
+    {
+      "check": "V1 upgrade preserves the exact existing membership and original terms",
+      "result": "PASS"
+    },
+    {
+      "check": "invitation withdrawal uses the V3 route and recipient discovery reflects it",
+      "result": "PASS"
+    }
+  ]
+}
