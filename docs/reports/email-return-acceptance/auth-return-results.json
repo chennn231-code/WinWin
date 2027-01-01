@@ -31,11 +31,13 @@
       "result": "PASS"
     }
   ],
-  "external_email_delivery": "PENDING_USER_TEST_MAILBOX",
+  "external_email_delivery": "AUTH_REQUEST_ACCEPTED; ACTUAL_RECEIPT_PENDING_USER_CONFIRMATION",
   "physical_iphone_safari": "DEFERRED_BY_USER",
   "unit_tests": 1160,
   "test_files": 88,
   "typecheck": "PASS",
   "cloud_auth_policy": "Unchanged: signup disabled, email confirmation enabled, exact formal callback only",
-  "claude_review": "Real Claude reviewed and approved publication; mixed query/hash rejection, one-shot capture, recovery startup boundary and existing-session link notices implemented"
+  "claude_review": "Real Claude reviewed and approved publication; mixed query/hash rejection, one-shot capture, recovery startup boundary and existing-session link notices implemented",
+  "email_link_return": "PENDING_USER_CONFIRMATION",
+  "first_signup_email_delivery": "NOT_TESTED_WITH_EXISTING_CONFIRMED_ACCOUNT"
 }

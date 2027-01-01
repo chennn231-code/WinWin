@@ -28,6 +28,8 @@
       "result": "PASS"
     }
   ],
-  "external_email_delivery": "PENDING_USER_TEST_MAILBOX",
-  "physical_iphone_safari": "DEFERRED_BY_USER"
+  "external_email_delivery": "AUTH_REQUEST_ACCEPTED; ACTUAL_RECEIPT_PENDING_USER_CONFIRMATION",
+  "physical_iphone_safari": "DEFERRED_BY_USER",
+  "email_link_return": "PENDING_USER_CONFIRMATION",
+  "first_signup_email_delivery": "NOT_TESTED_WITH_EXISTING_CONFIRMED_ACCOUNT"
 }
