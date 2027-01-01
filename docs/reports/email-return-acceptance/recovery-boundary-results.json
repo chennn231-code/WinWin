@@ -1,0 +1,10 @@
+{
+  "result": "PASS",
+  "scope": "Actual selected Supabase Auth and PostgREST; existing confirmed synthetic account; no email or password change",
+  "recovery_auth_method": "otp",
+  "identity_read": "DENIED_WINWIN_PASSWORD_SIGNIN_REQUIRED",
+  "identity_enrollment": "DENIED_WINWIN_PASSWORD_SIGNIN_REQUIRED",
+  "real_user_session_used": false,
+  "limitations": "Only these two RPCs tested; not email, UI, Storage, Realtime or comprehensive device acceptance",
+  "synthetic_sdk_signout": "PASS"
+}

@@ -32,7 +32,7 @@
     }
   ],
   "external_email_delivery": "USER_ATTESTED_PASS_FOR_ONE_SELECTED_MAILBOX",
-  "physical_iphone_safari": "DEFERRED_BY_USER",
+  "physical_iphone_safari": "PARTIAL_WORKSPACE_OBSERVATION; FULL_ACCEPTANCE_PENDING",
   "unit_tests": 1160,
   "test_files": 88,
   "typecheck": "PASS",
@@ -44,6 +44,9 @@
   "actual_recovery_link_reuse": "NOT_TESTED",
   "recovery_session_revocation": "NOT_INDEPENDENTLY_CONFIRMED",
   "server_crosscheck": "UNRESOLVED_AFTER_AUTH_SERVICE_LOG_AGGREGATION",
-  "overall_recovery_acceptance": "INCOMPLETE_SERVER_CORRELATION",
-  "email_return_host": "USER_ATTESTED_CHENNN231_CODE_GITHUB_IO"
+  "overall_recovery_acceptance": "PASS_WITH_EXPLICIT_UNTESTED_CANCEL_REUSE_AND_DEVICE_SCOPES",
+  "email_return_host": "USER_ATTESTED_CHENNN231_CODE_GITHUB_IO",
+  "latest_controlled_round": "PASS_FOR_PASSWORD_RESET_AND_RELOGIN",
+  "latest_result_file": "synchronized-recovery-r2-results.json",
+  "prior_round_correlation": "UNRESOLVED_HISTORICAL"
 }

@@ -99,7 +99,7 @@ export function CoreApp({ controller }: { controller: CoreSession }) {
       {state.accountId && <details className="core-security"><summary>帳號安全</summary><p>在遺失裝置或懷疑帳號遭使用時，可登出所有裝置。</p><button className="core-danger" disabled={state.busy} onClick={()=>void controller.signOutEverywhere()}>登出所有裝置</button></details>}
       {!state.accountId && <p className="core-tagline">登入後查看個案與待處理的工作。</p>}
     </header>
-    <details className="core-test-notice"><summary>測試環境，請使用虛構資料</summary><p>{import.meta.env.VITE_WINWIN_FORMAL_ONLY==='true'?'此入口會保存資料，請使用虛構個案及已建立的驗收帳號；已有一個測試信箱回報收到密碼重設信；重設連結、首次註冊驗證信及實體手機仍待驗收':'目前僅供隔離測試，尚未開放公開註冊。正式寄信及實體手機驗收尚未完成。'}</p></details>
+    <details className="core-test-notice"><summary>測試環境，請使用虛構資料</summary><p>{import.meta.env.VITE_WINWIN_FORMAL_ONLY==='true'?'此入口會保存資料，請使用虛構個案及已建立的驗收帳號；已用一個測試信箱完成密碼重設與重新登入；首次註冊驗證信與完整手機操作仍待驗收':'目前僅供隔離測試，尚未開放公開註冊。正式寄信及實體手機驗收尚未完成。'}</p></details>
     <div id="core-workspace" tabIndex={-1}>
     {loading && <section className="core-card" role="status"><h2>載入中</h2><p>正在確認登入、身分與目前授權…</p></section>}
     {['SIGNED_OUT','CONFIRMATION'].includes(state.phase) && <AuthForm controller={controller} />}

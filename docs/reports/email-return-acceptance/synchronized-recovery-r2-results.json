@@ -1,22 +1,19 @@
 {
   "round": 2,
-  "scope": "One new synchronized real recovery email; no password entry or account mutation",
-  "status": "AWAITING_USER_AT_VALID_FORM",
-  "auth_request_accepted": true,
-  "user_available_for_synchronized_test": true,
-  "baseline_before_open": {
-    "still_confirmed": true,
-    "recovery_token_empty": false,
-    "request_after_baseline": true,
-    "signin_after_baseline": false,
-    "signin_advanced": false,
-    "new_session_count": 0,
-    "stage": "before-open"
+  "result": "PASS_FOR_EMAIL_PASSWORD_RESET_AND_RELOGIN",
+  "scope": "Anonymous functional acceptance summary; no account identifiers, original logs, credentials or event timeline included",
+  "checks": {
+    "external_email_receipt": "USER_CONFIRMED_PASS",
+    "valid_recovery_return": "USER_CONFIRMED_AND_SERVER_CORROBORATED_PASS",
+    "password_reset_and_signout": "USER_CONFIRMED_AND_SERVER_CORROBORATED_PASS",
+    "explicit_password_login": "SERVER_CORROBORATED_PASS",
+    "identity_access_after_password_login": "SERVER_CORROBORATED_PASS",
+    "recovery_identity_read_and_enrollment": "SYNTHETIC_RUNTIME_DENIAL_PASS"
   },
-  "form_visible": "PENDING_USER_CONFIRMATION",
-  "server_valid_recovery": "NOT_YET_VERIFIED",
-  "cancel_and_revoke": "NOT_YET_VERIFIED",
-  "reuse_rejected": "NOT_YET_VERIFIED",
-  "prior_round": "Preserved separately as user-attested PASS with unresolved server correlation",
-  "next_step": "Open only newest email, pause at both password fields without entering or cancelling, then compare server state before cancelling"
+  "cancellation_without_password_change": "NOT_EXECUTED_THIS_ROUND",
+  "same_link_reuse": "NOT_COMPLETED_THIS_ROUND",
+  "iphone_safari": "PARTIAL_OBSERVATION_OF_SIGNED_IN_WORKSPACE; NOT_COMPREHENSIVE_DEVICE_ACCEPTANCE",
+  "prior_round": "Historical manual report and unresolved correlation retained separately; not retroactively rewritten",
+  "agent_credential_entry_or_password_change": false,
+  "evidence_privacy": "Only anonymous outcomes published; private chronology and identifiers remain local"
 }
