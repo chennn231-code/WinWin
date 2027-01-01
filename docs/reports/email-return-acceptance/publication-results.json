@@ -1,7 +1,7 @@
 {
   "result": "PASS",
-  "application_commit": "6d8b832bd9844d6d4fa3c5246dc981eaf14195c1",
-  "pages_run": "https://github.com/chennn231-code/WinWin/actions/runs/53117377026",
+  "application_commit": "3af079c9682e68ea5098ba278100d7ae5190caad",
+  "pages_run": "https://github.com/chennn231-code/WinWin/actions/runs/53133925881",
   "build": "success",
   "deploy": "success",
   "checks": [
@@ -34,5 +34,19 @@
   "first_signup_email_delivery": "NOT_TESTED_WITH_EXISTING_CONFIRMED_ACCOUNT",
   "valid_recovery_form": "PENDING_CONFIRMATION_OF_TWO_PASSWORD_FIELDS",
   "actual_recovery_link_reuse": "NOT_TESTED",
-  "recovery_session_revocation": "NOT_INDEPENDENTLY_CONFIRMED"
+  "recovery_session_revocation": "NOT_INDEPENDENTLY_CONFIRMED",
+  "recovery_status_copy_browser_checks": [
+    {
+      "check": "Published synthetic invalid recovery link shows 恢復連結尚未確認 and no new-password inputs",
+      "result": "PASS"
+    },
+    {
+      "check": "Cancel from invalid recovery page returns to login",
+      "result": "PASS"
+    },
+    {
+      "check": "Expanded formal notice reports only one mailbox receipt and keeps reset link, first-signup email and physical device acceptance pending",
+      "result": "PASS"
+    }
+  ]
 }
