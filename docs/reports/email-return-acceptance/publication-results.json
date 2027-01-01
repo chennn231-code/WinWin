@@ -1,0 +1,33 @@
+{
+  "result": "PASS",
+  "application_commit": "6d8b832bd9844d6d4fa3c5246dc981eaf14195c1",
+  "pages_run": "https://github.com/chennn231-code/WinWin/actions/runs/53117377026",
+  "build": "success",
+  "deploy": "success",
+  "checks": [
+    {
+      "check": "demo HTTPS available",
+      "status": 200
+    },
+    {
+      "check": "formal HTTPS available",
+      "status": 200
+    }
+  ],
+  "desktop_browser": [
+    {
+      "check": "Published invalid implicit token callback cleared query/hash, showed neutral password-login message, did not open workspace",
+      "result": "PASS"
+    },
+    {
+      "check": "Mixed query plus recovery fragment rejected; URL path canonical, query and hash empty; clear invalid-link message",
+      "result": "PASS"
+    },
+    {
+      "check": "Reload and clean formal entry remain signed out at login",
+      "result": "PASS"
+    }
+  ],
+  "external_email_delivery": "PENDING_USER_TEST_MAILBOX",
+  "physical_iphone_safari": "DEFERRED_BY_USER"
+}
