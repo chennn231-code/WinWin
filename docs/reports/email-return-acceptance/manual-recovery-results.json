@@ -1,0 +1,17 @@
+{
+  "scope": "One real recovery email; manual user report and scoped read-only account checks",
+  "receipt": "USER_ATTESTED_PASS",
+  "password_reset_page_heading": "USER_REPORTED_ONLY",
+  "cancel_returns_to_login": "USER_REPORTED_ONLY",
+  "two_password_fields": "PENDING_USER_CLARIFICATION",
+  "server_account_still_confirmed": true,
+  "server_request_recorded": true,
+  "server_recovery_session_and_revocation": "NOT_INDEPENDENTLY_CONFIRMED",
+  "server_observation_limit": "Recovery token nonempty; signin timestamp predates request; no matching audit rows or sessions since request. This does not independently corroborate successful recovery verification",
+  "actual_link_reuse": "NOT_TESTED",
+  "password_update": "NOT_PERFORMED",
+  "first_signup_email": "NOT_TESTED",
+  "physical_iphone": "DEFERRED_BY_USER",
+  "claude_review": "Receipt/return report scope and recovery-page ambiguity reviewed with real Claude; no resend or account mutation",
+  "valid_recovery_return": "NOT_PASSED_PENDING_INVESTIGATION"
+}

@@ -28,8 +28,11 @@
       "result": "PASS"
     }
   ],
-  "external_email_delivery": "AUTH_REQUEST_ACCEPTED; ACTUAL_RECEIPT_PENDING_USER_CONFIRMATION",
+  "external_email_delivery": "USER_ATTESTED_PASS_FOR_ONE_SELECTED_MAILBOX",
   "physical_iphone_safari": "DEFERRED_BY_USER",
-  "email_link_return": "PENDING_USER_CONFIRMATION",
-  "first_signup_email_delivery": "NOT_TESTED_WITH_EXISTING_CONFIRMED_ACCOUNT"
+  "email_link_return": "USER_REPORTED_HEADING_AND_CANCEL_ONLY; VALID_RECOVERY_RETURN_NOT_PASSED_PENDING_INVESTIGATION",
+  "first_signup_email_delivery": "NOT_TESTED_WITH_EXISTING_CONFIRMED_ACCOUNT",
+  "valid_recovery_form": "PENDING_CONFIRMATION_OF_TWO_PASSWORD_FIELDS",
+  "actual_recovery_link_reuse": "NOT_TESTED",
+  "recovery_session_revocation": "NOT_INDEPENDENTLY_CONFIRMED"
 }

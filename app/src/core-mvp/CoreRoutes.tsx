@@ -42,11 +42,11 @@ function RecoveryForm({ controller }: { controller: CoreSession }) {
   const state = useSyncExternalStore(controller.subscribe, controller.getSnapshot, controller.getSnapshot);
   const [password, setPassword] = useState(''); const [confirm, setConfirm] = useState(''); const [error, setError] = useState('');
   const submit = (event: FormEvent) => { event.preventDefault(); if (password !== confirm) { setError('兩次輸入的密碼不同。'); return; } const secret=password; setPassword(''); setConfirm(''); setError(''); void controller.resetPassword(secret); };
-  return <section className="core-card"><h2>設定新密碼</h2><p>恢復模式只允許變更密碼，不會開啟照顧資料。完成後將登出所有裝置。</p>
+  return <section className="core-card"><h2>{state.canResetPassword ? '設定新密碼' : state.busy ? '處理中' : '恢復連結尚未確認'}</h2><p>恢復模式只允許變更密碼，不會開啟照顧資料。完成後將登出所有裝置。</p>
     {state.message && <p role="status">{state.message}</p>}{error && <p role="alert">{error}</p>}
     {state.canResetPassword ? <form onSubmit={submit}><label>新密碼<input type="password" autoComplete="new-password" required minLength={10} maxLength={128} value={password} onChange={e=>setPassword(e.target.value)}/></label>
       <label>再次輸入新密碼<input type="password" autoComplete="new-password" required minLength={10} maxLength={128} value={confirm} onChange={e=>setConfirm(e.target.value)}/></label>
-      <button type="submit" disabled={state.busy}>{state.busy ? '處理中…' : '更新密碼並登出所有裝置'}</button></form> : <p role="status">{state.busy ? '正在確認一次性恢復連結…' : '尚未確認有效恢復連結。請取消後重新申請密碼重設信。'}</p>}
+      <button type="submit" disabled={state.busy}>{state.busy ? '處理中…' : '更新密碼並登出所有裝置'}</button></form> : <p role="status">{state.busy ? '正在處理，請稍候…' : '尚未確認有效恢復連結。請取消後重新申請密碼重設信。'}</p>}
     <button disabled={state.busy} onClick={()=>void controller.signOut()}>取消恢復並返回登入</button>
   </section>;
 }
@@ -99,7 +99,7 @@ export function CoreApp({ controller }: { controller: CoreSession }) {
       {state.accountId && <details className="core-security"><summary>帳號安全</summary><p>在遺失裝置或懷疑帳號遭使用時，可登出所有裝置。</p><button className="core-danger" disabled={state.busy} onClick={()=>void controller.signOutEverywhere()}>登出所有裝置</button></details>}
       {!state.accountId && <p className="core-tagline">登入後查看個案與待處理的工作。</p>}
     </header>
-    <details className="core-test-notice"><summary>測試環境，請使用虛構資料</summary><p>{import.meta.env.VITE_WINWIN_FORMAL_ONLY==='true'?'此入口會保存資料，請使用虛構個案及已建立的驗收帳號；驗證信投遞及實體手機驗收尚未完成':'目前僅供隔離測試，尚未開放公開註冊。正式寄信及實體手機驗收尚未完成。'}</p></details>
+    <details className="core-test-notice"><summary>測試環境，請使用虛構資料</summary><p>{import.meta.env.VITE_WINWIN_FORMAL_ONLY==='true'?'此入口會保存資料，請使用虛構個案及已建立的驗收帳號；已有一個測試信箱回報收到密碼重設信；重設連結、首次註冊驗證信及實體手機仍待驗收':'目前僅供隔離測試，尚未開放公開註冊。正式寄信及實體手機驗收尚未完成。'}</p></details>
     <div id="core-workspace" tabIndex={-1}>
     {loading && <section className="core-card" role="status"><h2>載入中</h2><p>正在確認登入、身分與目前授權…</p></section>}
     {['SIGNED_OUT','CONFIRMATION'].includes(state.phase) && <AuthForm controller={controller} />}
