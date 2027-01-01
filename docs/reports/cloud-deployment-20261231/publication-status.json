@@ -1,10 +1,18 @@
 {
   "cloudDatabaseDeployed": true,
   "formalFrontendPrepared": true,
-  "formalPublishingEnabled": false,
-  "authPolicyChangeApplied": false,
-  "awaitingAuthPolicyConfirmation": true,
+  "formalPublishingEnabled": true,
+  "formalEntry": "https://chennn231-code.github.io/WinWin/app/",
+  "demoEntry": "https://chennn231-code.github.io/WinWin/",
+  "authPolicyChangeApplied": true,
+  "awaitingAuthPolicyConfirmation": false,
+  "pagesRun": 53095224449,
+  "pagesBuildAndDeploy": "success",
+  "appCommit": "6fdcd6148b39f5e781b11e10fbbe38cf6214dabd",
   "physicalIPhoneSafariAccepted": false,
-  "iPhoneMirroringConnectionSucceeded": false,
-  "externalEmailDeliveryAccepted": false
+  "physicalAcceptanceDeferredByUser": true,
+  "iPhoneMirroringAppDetected": true,
+  "iPhoneMirroringLocked": true,
+  "externalEmailDeliveryAccepted": false,
+  "verifiedAt": "2027-01-01T05:40:23.164932+00:00"
 }

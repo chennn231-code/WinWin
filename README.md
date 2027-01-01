@@ -1,6 +1,6 @@
 # WinWin（高齡支持照顧系統）
 
-GitHub Pages 自動發布入口：[開啟 WinWin](https://chennn231-code.github.io/WinWin/)。已由 main 的 Actions 完成測試、建置與發布；服務時段制度及 Google 設定見[最新驗收報告](docs/reports/service-boundaries/README.md)。
+GitHub Pages 自動發布入口：[開啟 WinWin](https://chennn231-code.github.io/WinWin/)。已由 main 的 Actions 完成測試、建置與發布；服務時段制度及 Google 設定見[制度與搜尋設定驗收報告](docs/reports/service-boundaries/README.md)。
 
 展示版無須登入，使用虛構資料，重整後重置；[展示範圍與部署驗收](docs/reports/public-demo/README.md)。
 
@@ -8,9 +8,19 @@ WinWin 是以高齡者／個案為中心的照顧資訊與責任協作平台。�
 
 現行產品邊界依 [2026-10-09 Product Boundary Decision Record](docs/winwin/WINWIN_PRODUCT_BOUNDARY_DECISION_RECORD_2026-10-09.md) 為準。最新實作與驗收以本頁「目前可操作版本」及接續報告為準。
 
-目前保留兩個入口：`/winwin/core` 為真實 Auth／資料庫的隔離驗收版，`/v2/prototype` 為虛構 in-memory 展示，根路徑目前仍導向展示入口。兩者的驗證證據分開，不能以展示測試推論正式上線完成。
+目前提供兩個 HTTPS 入口：[正式驗收入口](https://chennn231-code.github.io/WinWin/app/) 連接真實 Supabase Auth／資料庫，僅供已建立的驗收帳號登入並使用虛構個案；[展示首頁](https://chennn231-code.github.io/WinWin/) 使用記憶體中的虛構資料，重整後重置。兩者的驗證證據分開
 
-## 目前可操作版本 — 2026-12-25
+## 最新雲端發布狀態
+
+原 Supabase 專案已恢復並部署全部 33 份 migration，加密備份經隔離還原驗證，既有資料保持不變。三個合成真實帳號的 V3 邀請、自願回覆、婉拒與重派、接受／開始／完成、獨立解決及撤權通過；1148 項測試／87 檔、展示及正式兩份建置通過，Pages 共同發布成功
+
+驗收期間暫停公開註冊，返回白名單僅保留正式 callback；既有帳號仍可登入。原 V1／V2 邀請及權限不被自動改寫，新邀請需本人明確同意 V3 才加入自願回覆能力
+
+[完整部署與驗收證據](docs/reports/cloud-deployment-20261231/README.md)。實體 iPhone Safari 依使用者安排暫緩，外部驗證信投遞也尚未驗收；目前正式入口仍只供虛構資料驗收，不等同正式營運或真實個案使用完成
+
+## 歷史驗收快照 — 2026-12-25
+
+以下保留當時紀錄，其中未完成項目以上方最新狀態與報告為準
 
 Core 已整合帳號／信箱確認、個案與照顧需求、更新、問題後續、邀請及 Action 責任生命週期，使用同一套 Membership／Grant／RPC。12/25 已重跑既有 16 組本機帳號／瀏覽器驗收及 5 組照顧事實／自然到期驗收。重新指派的真實 UI、手機尺寸與鍵盤，以及失敗／重試安全的接續狀態見 [本輪報告](docs/reports/resumed-20261225/README.md)。
 

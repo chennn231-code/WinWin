@@ -30,6 +30,10 @@
 
 固定登入／callback 產生實體 HTML，動態個案路徑由根 404 僅保留符合 UUID 格式的路徑再還原，不轉送 query／fragment；callback 不經展示頁轉送。正式站返回展示的連結指向原首頁
 
-本機 1148 項測試／87 檔、展示與正式兩份建置及合成 artifact 通過。Claude 已完成發布與路由複核，轉址期間停止展示頁渲染，以及精確插入根 404 腳本的修正均已補上。正式入口開關保持關閉，待使用者確認 Auth 存取政策後才啟用，再進行實際 HTTPS 返回測試
+本機 1148 項測試／87 檔、展示與正式兩份建置及合成 artifact 通過。Claude 已完成發布與路由複核，轉址期間停止展示頁渲染，以及精確插入根 404 腳本的修正均已補上。使用者已明確同意驗收期間暫停公開註冊及限縮返回網址，設定已套用並核對。GitHub Pages run [53095224449](https://github.com/chennn231-code/WinWin/actions/runs/53095224449) build／deploy 成功，正式入口已開啟：[正式驗收入口](https://chennn231-code.github.io/WinWin/app/)；原 [展示首頁](https://chennn231-code.github.io/WinWin/) 保留
 
-仍待：實體 iPhone Safari 與外部驗證信投遞驗收。尚未設定自訂 SMTP，不將 API 驗收當作寄信成功；實機步驟沿用 `docs/reports/core-v3-database/IPHONE_SAFARI_CHECKLIST.md`
+實際 HTTPS 檢查：正式入口、core、callback 與 callback.html 均 HTTP 200，使用正式資產並有 noindex；展示首頁仍正常。桌面瀏覽器確認無效合成 callback 會清除參數並顯示錯誤，UUID 個案路徑經 404 還原及重新整理後保留，錯誤正式網址會丟棄 query／fragment 回正式登入頁
+
+Auth 政策套用後，三個既有合成帳號仍能登入並讀取工作區，新註冊請求實際回覆 `signup_disabled`。郵件確認保持開啟，密碼與登入時效原設定不變；返回白名單僅保留精確正式 callback。登入資料私下提供，不公開到 GitHub
+
+實體 iPhone Safari 依使用者安排暫緩：已讀取 iPhone 鏡像的 Mac Touch ID 鎖定畫面，未操作實體 Safari、不以桌面或尺寸測試代替。仍待外部驗證信投遞驗收。尚未設定自訂 SMTP，不將 API 驗收當作寄信成功；實機步驟沿用 `docs/reports/core-v3-database/IPHONE_SAFARI_CHECKLIST.md`

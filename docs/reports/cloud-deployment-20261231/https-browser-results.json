@@ -1,0 +1,30 @@
+{
+  "result": "PASS",
+  "scope": "live HTTPS/static entries and signed-out desktop browser routing; not physical iPhone, authenticated UI or email delivery acceptance",
+  "checks": [
+    {
+      "check": "Demo homepage returns HTTP 200 without formal asset base",
+      "result": "PASS"
+    },
+    {
+      "check": "Formal entry, core, canonical callback and callback.html return HTTP 200 with formal assets and noindex",
+      "result": "PASS"
+    },
+    {
+      "check": "Live desktop browser renders formal login and hides public signup",
+      "result": "PASS"
+    },
+    {
+      "check": "Synthetic invalid callback is rejected and query parameters removed without loading demo",
+      "result": "PASS"
+    },
+    {
+      "check": "Synthetic UUID case path survives Pages fallback and reload while signed out",
+      "result": "PASS"
+    },
+    {
+      "check": "Bad formal route strips synthetic query/fragment and returns to formal login",
+      "result": "PASS"
+    }
+  ]
+}

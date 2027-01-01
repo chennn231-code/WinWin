@@ -1,0 +1,8 @@
+{
+  "result": "PASS",
+  "existingSyntheticAccountsCanAuthenticate": 3,
+  "authenticatedWorkspaceRead": true,
+  "publicSignupRefused": true,
+  "refusalCode": "signup_disabled",
+  "emailDeliveryTested": false
+}

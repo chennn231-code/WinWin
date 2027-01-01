@@ -1,0 +1,15 @@
+{
+  "result": "PASS",
+  "userExplicitlyApproved": true,
+  "emailConfirmationEnabled": true,
+  "publicSignupDisabledDuringAcceptance": true,
+  "siteUrl": "https://chennn231-code.github.io/WinWin/app/winwin/core/callback",
+  "exactCallbackAllowlist": [
+    "https://chennn231-code.github.io/WinWin/app/winwin/core/callback"
+  ],
+  "passwordMinLength": 6,
+  "jwtExpirySeconds": 3600,
+  "refreshTokenReuseSeconds": 10,
+  "customSmtpConfigured": false,
+  "emailDeliveryTested": false
+}
