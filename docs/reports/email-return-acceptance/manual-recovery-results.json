@@ -16,7 +16,7 @@
   "valid_recovery_return": "USER_ATTESTED_PASS; NOT_INDEPENDENTLY_CORROBORATED",
   "password_fields_left_empty": "USER_ATTESTED_PASS",
   "server_crosscheck": "UNRESOLVED",
-  "page_origin": "PENDING_DOMAIN_ONLY_CLARIFICATION",
+  "page_origin": "USER_ATTESTED_CHENNN231_CODE_GITHUB_IO_HOST",
   "overall_recovery_acceptance": "INCOMPLETE_SERVER_CORRELATION",
   "environment_consistency": {
     "selected_project_correct": true,
@@ -33,5 +33,7 @@
       "query_after_request": true,
       "replica": false
     }
-  }
+  },
+  "server_log_crosscheck": "UNRESOLVED; SELECTED_ACCOUNT_HAS_ONE_RECOVERY_REQUEST_AND_NO_MATCHING_LOGIN_OR_LOGOUT",
+  "controlled_retest": "AWAITING_USER_AVAILABILITY; NO_NEW_EMAIL_SENT"
 }

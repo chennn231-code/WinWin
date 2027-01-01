@@ -1,0 +1,66 @@
+{
+  "scope": "Selected account action aggregates and original project allowlisted Auth endpoints; no raw log messages or credential material",
+  "result": "UNRESOLVED",
+  "selected_account_action_aggregates": {
+    "audit_actions_for_selected_account": {
+      "result": [
+        {
+          "action": "user_recovery_requested",
+          "event_count": 1
+        }
+      ]
+    },
+    "auth_actions_for_selected_account": {
+      "result": [
+        {
+          "action": "user_recovery_requested",
+          "event_count": 1
+        }
+      ]
+    },
+    "auth_endpoints_scoped_project": {
+      "result": [
+        {
+          "endpoint": "/recover",
+          "event_count": 1,
+          "method": "POST",
+          "status": "200"
+        },
+        {
+          "endpoint": "/verify",
+          "event_count": 1,
+          "method": "POST",
+          "status": "403"
+        }
+      ]
+    },
+    "edge_endpoints_scoped_project": {
+      "result": [
+        {
+          "endpoint": "/auth/v1/recover",
+          "event_count": 1,
+          "method": "POST",
+          "status": "200"
+        },
+        {
+          "endpoint": "/auth/v1/verify",
+          "event_count": 1,
+          "method": "OPTIONS",
+          "status": "200"
+        },
+        {
+          "endpoint": "/auth/v1/verify",
+          "event_count": 1,
+          "method": "POST",
+          "status": "403"
+        }
+      ]
+    }
+  },
+  "one_real_recovery_request_observed": true,
+  "matching_successful_verification_login_logout": "NOT_FOUND_IN_QUERIED_LOGS",
+  "invalid_verify_403_note": "Project-level aggregate consistent with separately performed deliberate invalid-token test; not evidence for recipient successful recovery",
+  "user_report": "Received email, both password fields, left empty, cancel to login, GitHub Pages host confirmed",
+  "user_report_status": "USER_ATTESTED_PASS",
+  "controlled_retest": "AWAITING_USER_AVAILABILITY; NO_NEW_EMAIL_SENT"
+}

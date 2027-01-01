@@ -43,6 +43,7 @@
   "valid_recovery_form": "USER_ATTESTED_PASS",
   "actual_recovery_link_reuse": "NOT_TESTED",
   "recovery_session_revocation": "NOT_INDEPENDENTLY_CONFIRMED",
-  "server_crosscheck": "UNRESOLVED",
-  "overall_recovery_acceptance": "INCOMPLETE_SERVER_CORRELATION"
+  "server_crosscheck": "UNRESOLVED_AFTER_AUTH_SERVICE_LOG_AGGREGATION",
+  "overall_recovery_acceptance": "INCOMPLETE_SERVER_CORRELATION",
+  "email_return_host": "USER_ATTESTED_CHENNN231_CODE_GITHUB_IO"
 }
