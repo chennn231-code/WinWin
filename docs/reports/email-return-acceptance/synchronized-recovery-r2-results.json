@@ -1,0 +1,22 @@
+{
+  "round": 2,
+  "scope": "One new synchronized real recovery email; no password entry or account mutation",
+  "status": "AWAITING_USER_AT_VALID_FORM",
+  "auth_request_accepted": true,
+  "user_available_for_synchronized_test": true,
+  "baseline_before_open": {
+    "still_confirmed": true,
+    "recovery_token_empty": false,
+    "request_after_baseline": true,
+    "signin_after_baseline": false,
+    "signin_advanced": false,
+    "new_session_count": 0,
+    "stage": "before-open"
+  },
+  "form_visible": "PENDING_USER_CONFIRMATION",
+  "server_valid_recovery": "NOT_YET_VERIFIED",
+  "cancel_and_revoke": "NOT_YET_VERIFIED",
+  "reuse_rejected": "NOT_YET_VERIFIED",
+  "prior_round": "Preserved separately as user-attested PASS with unresolved server correlation",
+  "next_step": "Open only newest email, pause at both password fields without entering or cancelling, then compare server state before cancelling"
+}

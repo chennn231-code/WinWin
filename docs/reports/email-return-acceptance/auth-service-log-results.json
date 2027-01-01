@@ -62,5 +62,5 @@
   "invalid_verify_403_note": "Project-level aggregate consistent with separately performed deliberate invalid-token test; not evidence for recipient successful recovery",
   "user_report": "Received email, both password fields, left empty, cancel to login, GitHub Pages host confirmed",
   "user_report_status": "USER_ATTESTED_PASS",
-  "controlled_retest": "AWAITING_USER_AVAILABILITY; NO_NEW_EMAIL_SENT"
+  "controlled_retest": "ROUND_2_ACTIVE; ONE_NEW_EMAIL_ACCEPTED; WAITING_AT_FORM_STEP"
 }
