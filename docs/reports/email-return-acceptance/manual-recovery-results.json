@@ -1,9 +1,9 @@
 {
   "scope": "One real recovery email; manual user report and scoped read-only account checks",
   "receipt": "USER_ATTESTED_PASS",
-  "password_reset_page_heading": "USER_REPORTED_ONLY",
-  "cancel_returns_to_login": "USER_REPORTED_ONLY",
-  "two_password_fields": "PENDING_USER_CLARIFICATION",
+  "password_reset_page_heading": "USER_ATTESTED_PASS",
+  "cancel_returns_to_login": "USER_ATTESTED_PASS",
+  "two_password_fields": "USER_ATTESTED_PASS",
   "server_account_still_confirmed": true,
   "server_request_recorded": true,
   "server_recovery_session_and_revocation": "NOT_INDEPENDENTLY_CONFIRMED",
@@ -12,6 +12,26 @@
   "password_update": "NOT_PERFORMED",
   "first_signup_email": "NOT_TESTED",
   "physical_iphone": "DEFERRED_BY_USER",
-  "claude_review": "Receipt/return report scope and recovery-page ambiguity reviewed with real Claude; no resend or account mutation",
-  "valid_recovery_return": "NOT_PASSED_PENDING_INVESTIGATION"
+  "claude_review": "Real Claude agreed user-attested form/cancel flow PASS and independent server correlation UNRESOLVED; no repeated form question, no resend or account mutation",
+  "valid_recovery_return": "USER_ATTESTED_PASS; NOT_INDEPENDENTLY_CORROBORATED",
+  "password_fields_left_empty": "USER_ATTESTED_PASS",
+  "server_crosscheck": "UNRESOLVED",
+  "page_origin": "PENDING_DOMAIN_ONLY_CLARIFICATION",
+  "overall_recovery_acceptance": "INCOMPLETE_SERVER_CORRELATION",
+  "environment_consistency": {
+    "selected_project_correct": true,
+    "frontend_config_project_matches": true,
+    "auth_admin_user_id_matches": true,
+    "auth_admin_recipient_matches": true,
+    "database_recipient_matches": true
+  },
+  "published_environment_consistency": {
+    "published_supabase_project_matches_management_query": true,
+    "scoped_project_aggregate": {
+      "accounts_with_recovery_since_request": 1,
+      "accounts_with_signin_since_request": 0,
+      "query_after_request": true,
+      "replica": false
+    }
+  }
 }

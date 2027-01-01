@@ -38,9 +38,11 @@
   "typecheck": "PASS",
   "cloud_auth_policy": "Unchanged: signup disabled, email confirmation enabled, exact formal callback only",
   "claude_review": "Real Claude reviewed and approved publication; mixed query/hash rejection, one-shot capture, recovery startup boundary and existing-session link notices implemented",
-  "email_link_return": "USER_REPORTED_HEADING_AND_CANCEL_ONLY; VALID_RECOVERY_RETURN_NOT_PASSED_PENDING_INVESTIGATION",
+  "email_link_return": "USER_ATTESTED_PASS_FOR_TWO_PASSWORD_FIELDS_AND_CANCEL_TO_LOGIN",
   "first_signup_email_delivery": "NOT_TESTED_WITH_EXISTING_CONFIRMED_ACCOUNT",
-  "valid_recovery_form": "PENDING_CONFIRMATION_OF_TWO_PASSWORD_FIELDS",
+  "valid_recovery_form": "USER_ATTESTED_PASS",
   "actual_recovery_link_reuse": "NOT_TESTED",
-  "recovery_session_revocation": "NOT_INDEPENDENTLY_CONFIRMED"
+  "recovery_session_revocation": "NOT_INDEPENDENTLY_CONFIRMED",
+  "server_crosscheck": "UNRESOLVED",
+  "overall_recovery_acceptance": "INCOMPLETE_SERVER_CORRELATION"
 }
