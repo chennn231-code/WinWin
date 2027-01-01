@@ -108,6 +108,7 @@ export function CoreApp({ controller }: { controller: CoreSession }) {
     {state.phase === 'ERROR' && <section className="core-card" role="alert"><h2>目前無法確認資料</h2><p>{state.message}</p><button onClick={controller.refresh}>重試</button></section>}
     {state.phase === 'LOCKED' && <section className="core-card" role="alert"><h2>受保護畫面已清除</h2><p>{state.message ?? '正在登出…'}</p><button disabled={state.busy} onClick={() => void controller.signOut()}>重試登出</button></section>}
     {state.phase === 'PASSWORD_RECOVERY' && <RecoveryForm controller={controller} />}
+    {state.phase === 'READY' && state.message && <p role="alert">{state.message}</p>}
     {state.phase === 'READY' && state.identityId && <CollaborationWorkspace draftStore={drafts} key={`${state.accountId}:${state.identityId}:${caseId ?? ''}`} identityId={state.identityId} caseId={caseId} />}
     </div>
     <footer className="core-footer"><p>WinWin · 照顧協作</p>{import.meta.env.VITE_WINWIN_FORMAL_ONLY==='true'?<a href="/WinWin/">返回展示入口</a>:<Link to="/v2/prototype">返回展示入口</Link>}</footer>

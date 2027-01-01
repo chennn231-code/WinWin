@@ -33,9 +33,9 @@
   ],
   "external_email_delivery": "PENDING_USER_TEST_MAILBOX",
   "physical_iphone_safari": "DEFERRED_BY_USER",
-  "unit_tests": 1157,
+  "unit_tests": 1160,
   "test_files": 88,
   "typecheck": "PASS",
   "cloud_auth_policy": "Unchanged: signup disabled, email confirmation enabled, exact formal callback only",
-  "claude_review": "Real Claude reviewed callback flow and approved publication; follow-up URL detection restriction and one-shot consumption implemented"
+  "claude_review": "Real Claude reviewed and approved publication; mixed query/hash rejection, one-shot capture, recovery startup boundary and existing-session link notices implemented"
 }

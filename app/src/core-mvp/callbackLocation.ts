@@ -16,7 +16,10 @@ export function captureConfirmationReturn(location: { href: string }, history: P
  const hash=new URLSearchParams(url.hash.slice(1));
  if(url.searchParams.has('error')||hash.has('error')){history.replaceState(null,'',coreCallbackPath(base));return {kind:'error'};}
  // Recovery remains with the SDK, whose PASSWORD_RECOVERY event restricts it to resetting a password.
- if(hash.get('type')==='recovery')return null;
+ if(hash.get('type')==='recovery'){
+  if(url.search){history.replaceState(null,'',coreCallbackPath(base));return {kind:'error'};}
+  return null;
+ }
  if(hash.has('access_token')||url.searchParams.has('code')){
   const accessToken=['signup','email'].includes(hash.get('type')??'')?hash.get('access_token'):null;
   history.replaceState(null,'',coreCallbackPath(base));
@@ -27,5 +30,5 @@ export function captureConfirmationReturn(location: { href: string }, history: P
 
 export function isRecoveryCallback(url: URL, base='/') {
  const path=url.pathname.startsWith(base)?'/'+url.pathname.slice(base.endsWith('/')?base.length:base.length+1):'';
- return isCoreCallbackRoute(path) && new URLSearchParams(url.hash.slice(1)).get('type')==='recovery';
+ return url.search==='' && isCoreCallbackRoute(path) && new URLSearchParams(url.hash.slice(1)).get('type')==='recovery';
 }

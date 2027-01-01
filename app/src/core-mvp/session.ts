@@ -163,6 +163,7 @@ export class CoreSession {
   private recoveryAccountId: string | null = null;
   private recoveryReady = false;
   private callbackPending = false;
+  private linkNotice: string | null = null;
   private readonly authGate: AuthMutationGate;
   private abort?: AbortController;
   private expiry?: ReturnType<typeof setTimeout>;
@@ -247,7 +248,7 @@ export class CoreSession {
       if (own.status !== 'READY') { this.set({ ...this.state, phase: own.status, identityId: null, entries: [], busy: false }); return; }
       this.set({ ...this.state, phase: 'WORKSPACE_LOADING', identityId: own.identityId, entries: [], message: null, busy: false });
       const entries = await this.repository.listEntries(own.identityId, this.abort?.signal);
-      if (this.current(token)) this.set({ ...this.state, phase: 'READY', entries });
+      if (this.current(token)) this.set({ ...this.state, phase: 'READY', entries, message:this.linkNotice });
     } catch (error) { this.fail(error, token); }
   }
   revalidate = async () => {
@@ -283,6 +284,7 @@ export class CoreSession {
   };
   authenticate = async (mode: 'login' | 'signup', email: string, password: string, displayName: string, redirectTo: string) => {
     if (!this.running || this.state.busy || !['SIGNED_OUT','CONFIRMATION'].includes(this.state.phase)) return;
+    this.linkNotice=null;
     await this.authGate.authenticate(mode, email, password, displayName, redirectTo);
   };
   requestEmail = async (kind: 'reset' | 'confirm', email: string, redirectTo: string) => {
@@ -294,6 +296,7 @@ export class CoreSession {
     if(type!=='recovery'){this.invalidate();this.set({ ...empty('CALLBACK_LOADING'),busy:true });}
     if (type === 'recovery') { this.recoveryLocked = true; this.recoveryReady=false; this.recoveryAccountId=null; recoveryFlag(true); this.invalidate(); this.set({ ...empty('PASSWORD_RECOVERY'), busy: true, canResetPassword:false }); }
     await this.authGate.verifyLink(tokenHash, type);
+    if(type!=='recovery' && this.authGate.outcome==='FAILED')this.linkNotice=this.authGate.feedback;
     this.callbackPending=false;
     if (this.recoveryLocked) this.set({ ...this.state, phase: 'PASSWORD_RECOVERY', busy: false, canResetPassword:this.recoveryReady, message: this.authGate.feedback });
     else this.refresh();
@@ -303,7 +306,7 @@ export class CoreSession {
     await this.authGate.finishConfirmationReturn(accessToken);
     this.callbackPending=false; this.refresh();
   };
-  invalidLink = () => { ++this.eventRevision; this.callbackPending=false; this.authGate.feedback='連結已過期、已使用或無法確認，請重新申請驗證或密碼重設信；若先前已完成驗證，可直接用密碼登入'; this.invalidate(); this.set({ ...empty('SIGNED_OUT'), message: '連結已過期、已使用或無法確認，請重新申請驗證或密碼重設信；若先前已完成驗證，可直接用密碼登入' }); };
+  invalidLink = () => { ++this.eventRevision; this.callbackPending=false; this.linkNotice=this.authGate.feedback='連結已過期、已使用或無法確認，請重新申請驗證或密碼重設信；若先前已完成驗證，可直接用密碼登入'; this.invalidate(); this.set({ ...empty('SIGNED_OUT'), message: '連結已過期、已使用或無法確認，請重新申請驗證或密碼重設信；若先前已完成驗證，可直接用密碼登入' }); };
   resetPassword = async (password: string) => {
     if (!this.running || this.state.phase !== 'PASSWORD_RECOVERY' || !this.recoveryReady || this.state.busy || password.length < 10) return;
     await this.authGate.updatePassword(password);

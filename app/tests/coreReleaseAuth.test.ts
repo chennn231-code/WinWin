@@ -33,6 +33,14 @@ describe('Release account recovery security',()=>{
  const h=harness();await flush();Object.assign(h.auth,{admin:{signOut:vi.fn(async()=>({error:new Error('INVALID')}))}});
  await h.core.finishConfirmationReturn('forged');await flush();expect(h.core.getSnapshot().message).toContain('若無法登入');expect(h.core.getSnapshot().message).not.toContain('已驗證');expect(h.repository.getOwnIdentity).not.toHaveBeenCalled();h.stop();
  });
+ it('expired-link notice survives an existing session event and workspace reload',async()=>{
+ const h=harness(session());await flush();h.core.invalidLink();h.emit('SIGNED_IN',session());await flush();
+ expect(h.core.getSnapshot().phase).toBe('READY');expect(h.core.getSnapshot().message).toContain('若先前已完成驗證');h.stop();
+ });
+ it('failed token-hash verification preserves its notice for an already signed-in user',async()=>{
+ const h=harness(session());await flush();await h.core.verifyLink('a'.repeat(64),'email');await flush();
+ expect(h.core.getSnapshot().phase).toBe('READY');expect(h.core.getSnapshot().message).toContain('若先前已完成驗證');h.stop();
+ });
  it('global logout retry retains revocation authority after SDK clears local storage on network failure',async()=>{const h=harness(session());await flush();const admin={signOut:vi.fn(async()=>({error:null}))};Object.assign(h.auth,{admin});h.auth.signOut.mockImplementationOnce(async()=>{h.emit('SIGNED_OUT',null);return{error:new Error('NETWORK_FAILURE')} as never;});await h.core.signOutEverywhere();expect(h.core.getSnapshot().phase).toBe('LOCKED');await h.core.signOut();await flush();expect(admin.signOut).toHaveBeenCalledWith(session().access_token,'global');expect(h.core.getSnapshot().phase).toBe('SIGNED_OUT');h.stop();});
  it('resend response never discloses account state',async()=>{const h=harness();await flush();await h.core.requestEmail('confirm','unknown@example.test','http://localhost');await flush();expect(h.core.getSnapshot().message).toContain('若此帳號仍需驗證');expect(h.core.getSnapshot().message).not.toContain('ACCOUNT_STATE');h.stop();});
  it('unchanged background authorization does not replace current screen state',async()=>{const h=harness(session());await flush();const snapshot=h.core.getSnapshot();await h.core.revalidate();expect(h.core.getSnapshot()).toBe(snapshot);h.stop();});
