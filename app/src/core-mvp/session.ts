@@ -99,7 +99,7 @@ class AuthMutationGate {
         // Always neutral: never disclose whether this account exists or is confirmed.
         await this.auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: redirectTo } });
       }
-      this.feedback = kind === 'reset' ? '若此信箱可使用，我們已寄送密碼重設連結。請查看收件匣與垃圾郵件。' : '若此帳號仍需驗證，我們已重新寄送驗證信。請查看收件匣與垃圾郵件。';
+      this.feedback = kind === 'reset' ? '若此信箱可使用，我們已寄送密碼重設連結。請查看收件匣與垃圾郵件。' : '若此帳號仍需驗證，我們會嘗試重新寄送驗證信，請查看收件匣與垃圾郵件；未收到時可稍後重試';
     });
   }
   verifyLink(tokenHash: string, type: 'signup' | 'recovery' | 'email') {
@@ -109,11 +109,22 @@ class AuthMutationGate {
     const operation = this.run(async () => {
       if (!this.auth.verifyOtp) throw new Error('UNAVAILABLE');
       const result = await this.auth.verifyOtp({ token_hash: tokenHash, type });
-      if (result.error) { this.feedback = '連結已過期、已使用或無法確認。請重新申請驗證或密碼重設信。'; throw new Error('LINK_INVALID'); }
+      if (result.error) { this.feedback = '連結已過期、已使用或無法確認，請重新申請驗證或密碼重設信；若先前已完成驗證，可直接用密碼登入'; throw new Error('LINK_INVALID'); }
       this.outcome = 'SIGNED_IN';
       if (type !== 'recovery') { this.feedback = '信箱已驗證，請使用密碼登入。'; this.logoutScope = 'local'; this.logoutRequired = true; }
     });
     this.linkOperations.clear(); this.linkOperations.set(key, operation); return operation;
+  }
+  async finishConfirmationReturn(accessToken: string | null) {
+    if(this.pending || this.logoutRequired)return;
+    await this.run(async()=>{
+      let verified=false;
+      if(accessToken && this.auth.admin){
+        try { const result=await this.auth.admin.signOut(accessToken,'local'); verified=!result.error; } catch { /* Never infer success from URL fields alone. */ }
+      }
+      this.feedback=verified?'信箱已驗證，請使用密碼登入':'請使用密碼登入；若無法登入，請重新申請驗證信';
+      this.logoutScope='local';this.logoutRequired=true;
+    });
   }
   async updatePassword(password: string) {
     if (this.pending || this.logoutRequired) return;
@@ -155,7 +166,7 @@ export class CoreSession {
   private readonly authGate: AuthMutationGate;
   private abort?: AbortController;
   private expiry?: ReturnType<typeof setTimeout>;
-  constructor(private readonly auth: CoreAuth, private readonly repository: CoreRepository) { this.authGate = gateFor(auth); }
+  constructor(private readonly auth: CoreAuth, private readonly repository: CoreRepository, callbackPending=false, recoveryPending=false) { this.authGate = gateFor(auth); this.callbackPending=callbackPending; this.recoveryLocked=this.recoveryLocked||recoveryPending; }
   getSnapshot = () => this.state;
   subscribe = (listener: () => void) => { this.listeners.add(listener); return () => { this.listeners.delete(listener); }; };
   private set(state: CoreState) { this.state = state; this.listeners.forEach(listener => listener()); }
@@ -203,7 +214,7 @@ export class CoreSession {
       message: this.authGate.logoutRequired && !this.authGate.pending ? '畫面已清除，但登出尚未確認，請重試。' : null });
   }
   private applySession(session: Session | null) {
-    if (this.authGate.pending && this.callbackPending && !this.recoveryLocked) { this.invalidate(); this.set({ ...empty('CALLBACK_LOADING'),busy:true }); return; }
+    if (this.callbackPending && !this.recoveryLocked) { this.invalidate(); this.set({ ...empty('CALLBACK_LOADING'),busy:true }); return; }
     if (this.authGate.pending || this.authGate.logoutRequired) { this.showAuthBoundary(); return; }
     if (this.recoveryLocked && session) { this.recoveryReady=recoveryMatches(session)||(typeof sessionStorage==='undefined'&&this.recoveryReady&&this.recoveryAccountId===session.user.id); this.invalidate(); this.set({ ...empty('PASSWORD_RECOVERY'), accountId: session.user.id, email: session.user.email ?? null, message: this.authGate.feedback, canResetPassword:this.recoveryReady }); return; }
     const token = this.invalidate();
@@ -285,8 +296,14 @@ export class CoreSession {
     await this.authGate.verifyLink(tokenHash, type);
     this.callbackPending=false;
     if (this.recoveryLocked) this.set({ ...this.state, phase: 'PASSWORD_RECOVERY', busy: false, canResetPassword:this.recoveryReady, message: this.authGate.feedback });
+    else this.refresh();
   };
-  invalidLink = () => { this.authGate.feedback='連結已過期、已使用或無法確認。請重新申請驗證或密碼重設信。'; this.invalidate(); this.set({ ...empty('SIGNED_OUT'), message: '連結已過期、已使用或無法確認。請重新申請驗證或密碼重設信。' }); };
+  finishConfirmationReturn = async (accessToken: string | null) => {
+    this.callbackPending=true; this.invalidate(); this.set({...empty('CALLBACK_LOADING'),busy:true});
+    await this.authGate.finishConfirmationReturn(accessToken);
+    this.callbackPending=false; this.refresh();
+  };
+  invalidLink = () => { ++this.eventRevision; this.callbackPending=false; this.authGate.feedback='連結已過期、已使用或無法確認，請重新申請驗證或密碼重設信；若先前已完成驗證，可直接用密碼登入'; this.invalidate(); this.set({ ...empty('SIGNED_OUT'), message: '連結已過期、已使用或無法確認，請重新申請驗證或密碼重設信；若先前已完成驗證，可直接用密碼登入' }); };
   resetPassword = async (password: string) => {
     if (!this.running || this.state.phase !== 'PASSWORD_RECOVERY' || !this.recoveryReady || this.state.busy || password.length < 10) return;
     await this.authGate.updatePassword(password);

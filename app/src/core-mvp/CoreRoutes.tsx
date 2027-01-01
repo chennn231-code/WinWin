@@ -1,7 +1,7 @@
 import { coreCallbackPath,coreCallbackUrl,isCoreCallbackRoute } from './callbackLocation';
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { Link, matchPath, useLocation } from 'react-router-dom';
-import { supabase } from '../lib/supabase';
+import { supabase, confirmationReturn, takeConfirmationReturn, recoveryReturn } from '../lib/supabase';
 import { CoreSession } from './session';
 import { SupabaseCoreRepository } from './repository';
 import winwinWordmark from '../v2/assets/winwin-wordmark.png';
@@ -70,6 +70,12 @@ export function CoreApp({ controller }: { controller: CoreSession }) {
   useEffect(() => {
     if (!isCoreCallbackRoute(location.pathname) || callbackHandled.current) return;
     callbackHandled.current = true;
+    const arrival=takeConfirmationReturn();
+    if(arrival){
+      if(arrival.kind==='error')controller.invalidLink();
+      else void controller.finishConfirmationReturn(arrival.accessToken);
+      return;
+    }
     const url = new URL(window.location.href); const tokenHash=url.searchParams.get('token_hash'); const type=url.searchParams.get('type');
     const failed=url.searchParams.has('error') || new URLSearchParams(url.hash.slice(1)).has('error');
     if (tokenHash) {
@@ -109,6 +115,6 @@ export function CoreApp({ controller }: { controller: CoreSession }) {
 }
 
 export default function CoreRoutes() {
-  const [controller] = useState(() => new CoreSession(supabase.auth, new SupabaseCoreRepository(supabase)));
+  const [controller] = useState(() => new CoreSession(supabase.auth, new SupabaseCoreRepository(supabase),!!confirmationReturn,recoveryReturn));
   return <CoreApp controller={controller} />;
 }

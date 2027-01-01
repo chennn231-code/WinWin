@@ -1,0 +1,41 @@
+{
+  "result": "PASS",
+  "scope": "Real selected Supabase Auth /verify, one-time reuse, application callback controller and explicit password login; generated link only, NO external email delivery, NO physical iPhone acceptance",
+  "checks": [
+    {
+      "check": "Isolated synthetic unconfirmed account and one-time signup link generated without sending email",
+      "result": "PASS"
+    },
+    {
+      "check": "Real Auth verify redirects to exact formal callback; credentials captured and cleared before SDK storage",
+      "result": "PASS"
+    },
+    {
+      "check": "Return refresh token rejected after revocation; no workspace reads or persisted session; confirmed account requires password login",
+      "result": "PASS"
+    },
+    {
+      "check": "Reusing the real one-time signup link returns an Auth error and does not unconfirm the account",
+      "result": "PASS"
+    },
+    {
+      "check": "Explicit password login succeeds only after email verification",
+      "result": "PASS"
+    },
+    {
+      "check": "Invalid return token never claims verification success and cannot open workspace",
+      "result": "PASS"
+    },
+    {
+      "check": "Real Auth recovery verify plus installed SDK initialization remains password-recovery-only before and after Auth events (DOM test environment, not physical Safari)",
+      "result": "PASS"
+    }
+  ],
+  "external_email_delivery": "PENDING_USER_TEST_MAILBOX",
+  "physical_iphone_safari": "DEFERRED_BY_USER",
+  "unit_tests": 1157,
+  "test_files": 88,
+  "typecheck": "PASS",
+  "cloud_auth_policy": "Unchanged: signup disabled, email confirmation enabled, exact formal callback only",
+  "claude_review": "Real Claude reviewed callback flow and approved publication; follow-up URL detection restriction and one-shot consumption implemented"
+}
