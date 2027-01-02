@@ -1,0 +1,92 @@
+// Manual cloud acceptance, synthetic accounts only. No email, settings changes or phone fixture access.
+import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs';
+import {randomUUID,createHash} from 'node:crypto';
+import {pathToFileURL} from 'node:url';
+import {build} from 'esbuild';
+import {createClient} from '@supabase/supabase-js';
+class AcceptanceFailure extends Error{}
+const check=(ok,code)=>{if(!ok)throw new AcceptanceFailure(code);};
+const accounts=[],checks=[];let report,failure=null,output,cleanup=true,stopCollaborations=null,collaborationCleanup=true;
+const storageDescriptor=Object.getOwnPropertyDescriptor(globalThis,'sessionStorage');
+const store=new Map();Object.defineProperty(globalThis,'sessionStorage',{configurable:true,value:{getItem:key=>store.get(key)??null,setItem:(key,value)=>store.set(key,value),removeItem:key=>store.delete(key)}});
+let dropNextReply=false,droppedReplyId=null;
+try{
+ const s=JSON.parse(readFileSync(0,'utf8'));
+ check(s.url==='https://nisrzmtzdacpapqhgosi.supabase.co','PROJECT_SCOPE_INVALID');
+ check(s.accounts?.length===3&&s.accounts.every(a=>a.email?.endsWith('@example.test')),'SYNTHETIC_SCOPE_INVALID');
+ check(new Set(s.accounts.map(a=>a.id)).size===3,'DISTINCT_IDENTITIES_REQUIRED');
+ check(/^\/private\/tmp\/winwin-[a-z0-9-]+$/.test(s.evidenceDir),'EVIDENCE_PATH_INVALID');
+ mkdirSync(s.evidenceDir,{recursive:true});output=s.evidenceDir+'/results.json';check(!existsSync(output),'EVIDENCE_ALREADY_EXISTS');
+ const compiled=s.evidenceDir+'/repositories.mjs';
+ await build({stdin:{contents:"export * from './app/src/core-mvp/v2Collaboration';export * from './app/src/core-mvp/questionReplies';export {commandKey} from './app/src/core-mvp/collaboration';",resolveDir:new URL('../../',import.meta.url).pathname},bundle:true,format:'esm',platform:'node',outfile:compiled,logLevel:'silent',plugins:[{name:'no-global-client',setup(b){b.onLoad({filter:/src\/lib\/supabase\.ts$/},()=>({contents:'export const supabase = null;',loader:'js'}));}}]});
+ const {V3CollaborationRepository,QuestionReplyRepository,commandKey}=await import(pathToFileURL(compiled).href);
+ for(const row of s.accounts){const client=createClient(s.url,s.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{fetch:async(input,init)=>{const response=await fetch(input,init);if(dropNextReply&&String(input).endsWith('/rpc/winwin_reply_to_question')){check(response.ok,'INJECTED_REQUEST_DID_NOT_COMMIT');const receipt=await response.clone().json();check(receipt.reply_id,'INJECTED_RECEIPT_INVALID');droppedReplyId=receipt.reply_id;dropNextReply=false;throw new TypeError('Synthetic response loss');}return response;}}});accounts.push({...row,client});const r=await client.auth.signInWithPassword({email:row.email,password:s.password});check(!r.error&&r.data.user?.email===row.email,'SYNTHETIC_LOGIN_FAILED');}
+ const [a,b,c]=accounts;
+ const raw=(who,name,args)=>who.client.rpc(name,args);
+ const call=async(who,name,args)=>{const r=await raw(who,name,args);check(!r.error,'RPC_FAILED_'+name);return r.data;};
+ const deny=async(who,name,args,code)=>{const r=await raw(who,name,args);check(r.error?.message===code,'EXPECTED_'+code);};
+ const command=(who,operation,payload)=>call(who,'winwin_core_command',{p_selected_identity_id:who.id,p_operation:operation,p_payload:payload,p_idempotency_key:randomUUID()});
+ const details=(who,id)=>call(who,'winwin_core_case_details',{p_selected_identity_id:who.id,p_case_id:id});
+ const repo=who=>new V3CollaborationRepository((name,args)=>call(who,name,args));
+ const replies=who=>new QuestionReplyRepository((name,args)=>call(who,name,args));
+ const pass=check=>checks.push({check,result:'PASS'});
+ const {case_id:caseId}=await command(a,'create_case',{label:'WinWin 非手機剩餘驗收（合成資料）'});
+ async function invite(recipient){const p=await repo(a).preview(a.id,caseId,{email:recipient.email});await repo(a).execute(a.id,caseId,'invite_v3_propose',{preview_id:p.preview_id,terms:p.terms},randomUUID());const rows=await repo(recipient).received(recipient.id),item=rows.find(r=>r.case_id===caseId&&r.status==='PENDING');check(item,'PENDING_INVITATION_MISSING');const v=await repo(recipient).invitation(recipient.id,item.invitation_id);await repo(recipient).execute(recipient.id,caseId,'invite_v3_accept',{invitation_id:item.invitation_id,terms_hash:v.terms_hash,proposal_hash:v.proposal_hash},randomUUID());return(await repo(a).sent(a.id,caseId)).find(r=>r.invitation_id===item.invitation_id);}
+ stopCollaborations=async()=>{for(const member of(await repo(a).sent(a.id,caseId)).filter(r=>r.currently_effective))await command(a,'revoke',{case_id:caseId,membership_id:member.membership_id});};
+ const B=await invite(b);await invite(c);
+ const update=await command(a,'publish',{case_id:caseId,content:'完全虛構的驗收更新',source:'合成驗收',occurred_at:null});
+ const q=await command(a,'ask',{case_id:caseId,source_version_id:update.care_update_version_id,title:'雲端邊界驗收問題'});
+ const args=(body,key=randomUUID())=>({p_selected_identity_id:b.id,p_case_id:caseId,p_question_id:q.question_id,p_body:body,p_idempotency_key:key});
+ for(const body of [' ','目前知道的是：','字'.repeat(301),'🙂'.repeat(301)])await deny(b,'winwin_reply_to_question',args(body),'WINWIN_INVALID_INPUT');
+ await replies(b).reply(b.id,caseId,q.question_id,'字'.repeat(300),randomUUID());
+ await replies(b).reply(b.id,caseId,q.question_id,'🙂'.repeat(300),randomUUID());
+ let thread=(await replies(a).list(a.id,caseId)).find(row=>row.question_id===q.question_id);
+ check(thread.replies.length===2&&thread.replies[0].body==='字'.repeat(300)&&thread.replies[1].body==='🙂'.repeat(300),'UNICODE_BOUNDARY_INCORRECT');
+ pass('Server rejects empty, incomplete prefix and 301 codepoints; accepts 300 Chinese and 300 emoji; consecutive replies retained');
+ const body='模擬成功寫入後回應遺失',payload={case_id:caseId,question_id:q.question_id,body};
+ const firstKey=await commandKey(b.id,'question_reply',payload),key=firstKey.key;check(!firstKey.reused,'FIRST_KEY_ALREADY_USED');
+ const unreliable=new QuestionReplyRepository(async(name,input)=>{const r=await raw(b,name,input);if(r.error)throw new Error('UNAVAILABLE');return r.data;});
+ dropNextReply=true;let uncertain=false;try{await unreliable.reply(b.id,caseId,q.question_id,body,key);}catch(error){uncertain=error.message==='UNAVAILABLE';}check(uncertain&&!dropNextReply&&droppedReplyId,'LOST_RESPONSE_NOT_SIMULATED');
+ const committed=(await replies(a).list(a.id,caseId)).find(r=>r.question_id===q.question_id);check(committed.replies.filter(r=>r.body===body).length===1&&committed.replies.some(r=>r.reply_id===droppedReplyId),'COMMITTED_REPLY_MISSING_BEFORE_RETRY');
+ const retryKey=await commandKey(b.id,'question_reply',payload);check(retryKey.reused&&retryKey.key===key,'RETRY_KEY_NOT_REUSED');
+ await unreliable.reply(b.id,caseId,q.question_id,body,retryKey.key);
+ await deny(b,'winwin_reply_to_question',args('同編號變更內容',key),'WINWIN_CONFLICT');
+ thread=(await replies(a).list(a.id,caseId)).find(row=>row.question_id===q.question_id);
+ check(thread.replies.length===3&&thread.replies.filter(r=>r.body===body).length===1&&thread.replies.some(r=>r.reply_id===droppedReplyId),'RETRY_DUPLICATED_REPLY');
+ let detail=await details(a,caseId);check(detail.actions.length===0&&detail.questions.find(r=>r.question_id===q.question_id).state==='OPEN','REPLY_CREATED_WORK_OR_RESOLVED');
+ pass('Discarded successful RPC response retries with the same request ID exactly once; changed retry conflicts; replies create no work or resolution');
+ const question=detail.questions.find(r=>r.question_id===q.question_id);
+ await call(a,'winwin_care_facts_command',{p_selected_identity_id:a.id,p_operation:'followup_extended',p_payload:{case_id:caseId,question_id:q.question_id,expected_version:question.row_version,outcome_kind:'RESOLVED',note:'合成確認'},p_idempotency_key:randomUUID()});
+ await replies(b).reply(b.id,caseId,q.question_id,body,key);
+ await deny(b,'winwin_reply_to_question',args('解決後禁止新回覆'),'WINWIN_CONFLICT');
+ thread=(await replies(b).list(b.id,caseId)).find(r=>r.question_id===q.question_id);check(thread.can_reply===false&&thread.replies.length===3,'RESOLVED_REPLY_BOUNDARY_FAILED');
+ pass('Resolved question blocks new writes while recovering the original receipt without duplication');
+ const workQ=await command(a,'ask',{case_id:caseId,source_version_id:update.care_update_version_id,title:'收回工作原因驗收'});
+ const assigned=await command(a,'assign',{case_id:caseId,question_id:workQ.question_id,title:'合成尚未接受工作',assignee_identity_id:b.id,assignee_membership_id:B.membership_id});
+ let work=(await details(a,caseId)).actions.find(r=>r.action_id===assigned.action_id);
+ const target={action_id:work.action_id,cycle_id:work.cycle_id,expected_version:work.row_version};
+ const withdraw={p_selected_identity_id:a.id,p_case_id:caseId,p_action_id:work.action_id,p_cycle_id:work.cycle_id,p_expected_version:work.row_version,p_idempotency_key:randomUUID()};
+ await deny(a,'winwin_withdraw_assigned_action',{...withdraw,p_reason:' '},'WINWIN_INVALID_INPUT');
+ const marker='合成私有收回原因 '+randomUUID(),withdrawKey=randomUUID();
+ await repo(a).execute(a.id,caseId,'action_withdraw',{...target,reason:marker},withdrawKey);
+ await repo(a).execute(a.id,caseId,'action_withdraw',{...target,reason:marker},withdrawKey);
+ const recipient=await repo(b).ending(b.id,caseId,work.action_id,work.cycle_id);check(recipient.can_view_reason&&recipient.reason_detail===marker,'RECIPIENT_REASON_MISSING');
+ const rawViewer=await call(c,'winwin_get_action_ending',{p_selected_identity_id:c.id,p_case_id:caseId,p_action_id:work.action_id,p_cycle_id:work.cycle_id});
+ check(!rawViewer.can_view_reason&&!Object.hasOwn(rawViewer,'reason_detail')&&!Object.hasOwn(rawViewer,'reason_category'),'RAW_REASON_LEAKED');
+ const owner=await repo(a).ending(a.id,caseId,work.action_id,work.cycle_id),viewer=await repo(c).ending(c.id,caseId,work.action_id,work.cycle_id);
+ check(owner.ended&&owner.end_reason==='WITHDRAWN'&&owner.can_view_reason&&owner.reason_detail===marker,'OWNER_REASON_MISSING');
+ check(viewer.ended&&viewer.end_reason==='WITHDRAWN'&&!viewer.can_view_reason&&!Object.hasOwn(viewer,'reason_detail')&&!Object.hasOwn(viewer,'reason_category'),'REASON_LEAKED_TO_VIEWER');
+ const publicView=await details(c,caseId),workspace=await call(c,'winwin_core_workspace',{p_selected_identity_id:c.id});check(!JSON.stringify([publicView,workspace]).includes(marker),'REASON_LEAKED_IN_CASE_DETAILS');
+ work=(await details(a,caseId)).actions.find(r=>r.action_id===assigned.action_id);check(work.state==='NEEDS_REASSIGNMENT'&&work.history.filter(r=>r.cycle_id===target.cycle_id).length===1&&work.history.find(r=>r.cycle_id===target.cycle_id).accepted_at===null&&(await details(a,caseId)).questions.find(r=>r.question_id===workQ.question_id).state==='OPEN','WITHDRAWAL_TREATED_AS_ACCEPTANCE');
+ pass('Withdrawal requires a reason, retries safely, retains unaccepted status and omits private reason from another collaborator ending/case response');
+ for(const member of(await repo(a).sent(a.id,caseId)).filter(r=>r.currently_effective))await command(a,'revoke',{case_id:caseId,membership_id:member.membership_id});
+ await deny(b,'winwin_list_question_replies',{p_selected_identity_id:b.id,p_case_id:caseId},'WINWIN_NOT_FOUND_OR_NOT_AUTHORIZED');
+ await deny(b,'winwin_get_action_ending',{p_selected_identity_id:b.id,p_case_id:caseId,p_action_id:work.action_id,p_cycle_id:target.cycle_id},'WINWIN_NOT_FOUND_OR_NOT_AUTHORIZED');
+ pass('New synthetic case collaborations stopped after acceptance; phone acceptance fixture not read or operated on');
+ const sources=['app/src/core-mvp/v2Collaboration.ts','app/src/core-mvp/questionReplies.ts','app/src/core-mvp/collaboration.ts','app/integration/cloudRemaining.local.mjs'];
+ report={result:'PASS',scope:'Selected remote Supabase Auth/PostgREST with three existing synthetic accounts; no physical device or rendered UI acceptance',checks,source_hashes:sources.map(path=>({path,sha256:createHash('sha256').update(readFileSync(new URL('../../'+path,import.meta.url))).digest('hex')})),email_sent:false,password_changed:false,auth_settings_changed:false,phone_fixture_used:false,network_loss_scope:'Fetch-level lost-response injection after a real committed RPC; not physical offline mode'};
+}catch(error){failure=error instanceof AcceptanceFailure?error.message:'UNEXPECTED';}
+finally{if(stopCollaborations)try{await stopCollaborations();}catch{collaborationCleanup=false;}for(const who of accounts){try{if((await who.client.auth.signOut({scope:'local'})).error)cleanup=false;}catch{cleanup=false;}finally{await who.client.auth.dispose();}}if(storageDescriptor)Object.defineProperty(globalThis,'sessionStorage',storageDescriptor);else delete globalThis.sessionStorage;}
+if(!collaborationCleanup&&!failure)failure='SYNTHETIC_COLLABORATION_CLEANUP_FAILED';
+if(!cleanup&&!failure)failure='SYNTHETIC_SIGNOUT_FAILED';
+if(failure){console.error('FAIL: '+failure);process.exitCode=1;}else{report.synthetic_collaboration_cleanup='PASS';report.synthetic_sdk_signout='PASS';writeFileSync(output,JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report));}

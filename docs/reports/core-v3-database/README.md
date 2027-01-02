@@ -1,6 +1,6 @@
 # V3 明示同意與自願回覆：資料庫階段
 
-實作已完成本機 PostgreSQL 17.6／真實 Supabase Auth 與 PostgREST 的第一階段驗收，尚未代表雲端部署或實體 iPhone Safari 通過
+本頁保留 2026-12-31 的本機階段紀錄：實作已完成 PostgreSQL 17.6／真實 Supabase Auth 與 PostgREST 第一階段驗收。後續原雲端專案已恢復、備份還原驗證及 33 份 migration 部署完成，見[雲端部署報告](../cloud-deployment-20261231/README.md)。本頁本機結果不能代替實體 iPhone Safari 驗收
 
 - 33 份正式 migration 的指紋逐一核對，並在全新隔離資料庫成功套用；沒有複製 Auth 帳號資料
 - 真實本機合成帳號通過七組 API 情境：六項權限明示接受與重試、回覆不建立工作／不解決問題、300 字與身分界線、已解決後收據重試、實際重疊的回覆與撤權、V1 升級、V2 升級
@@ -14,6 +14,6 @@ Claude 已複核契約、V3 SQL 及回覆 migration，確認無 SQL 阻擋；`bo
 
 Claude 前端複核已確認無合併阻擋，並已補上四項建議：異常回覆收據保留原重試編號、隱藏空白唯讀表單、標示失效協作及精確的回覆重試提示
 
-仍待完成：遠端專案恢復與唯讀盤點／備份還原／部署、實體 iPhone Safari 驗收
+仍待完成：實體 iPhone Safari 驗收，見[受邀者操作卡](IPHONE_SAFARI_RUN_CARD.md)及[完整矩陣](IPHONE_SAFARI_CHECKLIST.md)
 
-公開 Pages 仍是展示版，沒有接上本機或正式資料庫
+目前 Pages 同時保留[展示版](https://chennn231-code.github.io/WinWin/)與接上原雲端資料庫的[正式驗收入口](https://chennn231-code.github.io/WinWin/app/)。展示版使用記憶體資料，正式入口僅供既有驗收帳號與虛構個案；兩者證據分開

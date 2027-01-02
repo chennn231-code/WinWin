@@ -1,0 +1,14 @@
+{
+  "typescript": "PASS",
+  "tests": 74,
+  "test_files": 6,
+  "scope": "Vitest DOM/unit regressions; not live-browser or phone acceptance",
+  "files": [
+    "coreV3Replies.test.tsx",
+    "v2QuestionReplyFlow.test.tsx",
+    "v2QuestionReplies.test.ts",
+    "coreEndingPrivacyPresentation.test.ts",
+    "coreMutationRecovery.test.tsx",
+    "coreMemoryDrafts.test.tsx"
+  ]
+}

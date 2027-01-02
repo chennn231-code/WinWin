@@ -37,3 +37,6 @@
 Auth 政策套用後，三個既有合成帳號仍能登入並讀取工作區，新註冊請求實際回覆 `signup_disabled`。郵件確認保持開啟，密碼與登入時效原設定不變；返回白名單僅保留精確正式 callback。登入資料私下提供，不公開到 GitHub
 
 實體 iPhone Safari 依使用者安排暫緩：已讀取 iPhone 鏡像的 Mac Touch ID 鎖定畫面，未操作實體 Safari、不以桌面或尺寸測試代替。仍待外部驗證信投遞驗收。尚未設定自訂 SMTP，不將 API 驗收當作寄信成功；實機步驟沿用 `docs/reports/core-v3-database/IPHONE_SAFARI_CHECKLIST.md`
+
+
+2027-01-02 後續狀態：一個測試信箱已完成實際收信、密碼重設與重新登入，見[信件返回驗收](../email-return-acceptance/README.md)；合成帳號取消／重用另有 Auth＋DOM 功能證據，不能視為真實信件操作或實機通過。首次註冊驗證信、其他信箱投遞及完整手機操作仍待驗

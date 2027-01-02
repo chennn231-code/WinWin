@@ -4,6 +4,8 @@
 
 原 Supabase 專案已恢復並完成正式資料庫部署，正式 HTTPS 入口為 https://chennn231-code.github.io/WinWin/app/，展示入口 https://chennn231-code.github.io/WinWin/ 保留。已在實體 iPhone Safari 觀察一般登入工作區，但下列完整流程尚未驗收；桌面與 API 結果不能代填實機結果
 
+雲端字數、回應遺失重試及收回原因隱私已完成[非手機補驗](../nonphone-acceptance/README.md)，不代填下表實機結果
+
 請只使用合成個案與兩個測試帳號，不記錄密碼、驗證碼、金鑰或私人資料
 
 先按 [iPhone Safari 單次操作卡](IPHONE_SAFARI_RUN_CARD.md) 執行受邀者主要流程；甲在電腦完成的準備不能代填下表甲的手機操作。取消／重用的 Auth 與 DOM 功能驗證另有報告，尚不能代填實機結果

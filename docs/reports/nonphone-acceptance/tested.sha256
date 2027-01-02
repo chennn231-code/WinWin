@@ -1,0 +1,5 @@
+43731ddba3c46b4e6d971300bd6f415a8c49f968fc8aeef55a6278adb5052198  app/integration/cloudRemaining.local.mjs
+5048b0128dc521b6615ec38ea1b06473e572a7ba04583b6d9b0a17d2bf2fa112  app/src/core-mvp/CoreV2Panels.tsx
+9dfa72391335a2d90f3c9e2140d1e769a30211641e06c598e32e1fca6029d12e  app/src/core-mvp/collaboration.ts
+279913225991c596f7bf05966cb9092ef75fd9053e5857181a7fa9ee2b2421f8  app/src/core-mvp/questionReplies.ts
+670b18701759c64356b12eb0d6dc08f008fdcaf3f9d12c9c8aae7fddfc9325bb  app/src/core-mvp/v2Collaboration.ts

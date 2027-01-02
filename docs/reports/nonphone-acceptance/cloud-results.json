@@ -1,0 +1,52 @@
+{
+  "result": "PASS",
+  "scope": "Selected remote Supabase Auth/PostgREST with three existing synthetic accounts; no physical device or rendered UI acceptance",
+  "checks": [
+    {
+      "check": "Server rejects empty, incomplete prefix and 301 codepoints; accepts 300 Chinese and 300 emoji; consecutive replies retained",
+      "result": "PASS"
+    },
+    {
+      "check": "Discarded successful RPC response retries with the same request ID exactly once; changed retry conflicts; replies create no work or resolution",
+      "result": "PASS"
+    },
+    {
+      "check": "Resolved question blocks new writes while recovering the original receipt without duplication",
+      "result": "PASS"
+    },
+    {
+      "check": "Withdrawal requires a reason, retries safely, retains unaccepted status and omits private reason from another collaborator ending/case response",
+      "result": "PASS"
+    },
+    {
+      "check": "New synthetic case collaborations stopped after acceptance; phone acceptance fixture not read or operated on",
+      "result": "PASS"
+    }
+  ],
+  "source_hashes": [
+    {
+      "path": "app/src/core-mvp/v2Collaboration.ts",
+      "sha256": "670b18701759c64356b12eb0d6dc08f008fdcaf3f9d12c9c8aae7fddfc9325bb"
+    },
+    {
+      "path": "app/src/core-mvp/questionReplies.ts",
+      "sha256": "279913225991c596f7bf05966cb9092ef75fd9053e5857181a7fa9ee2b2421f8"
+    },
+    {
+      "path": "app/src/core-mvp/collaboration.ts",
+      "sha256": "9dfa72391335a2d90f3c9e2140d1e769a30211641e06c598e32e1fca6029d12e"
+    },
+    {
+      "path": "app/integration/cloudRemaining.local.mjs",
+      "sha256": "43731ddba3c46b4e6d971300bd6f415a8c49f968fc8aeef55a6278adb5052198"
+    }
+  ],
+  "email_sent": false,
+  "password_changed": false,
+  "auth_settings_changed": false,
+  "phone_fixture_used": false,
+  "network_loss_scope": "Fetch-level lost-response injection after a real committed RPC; not physical offline mode",
+  "synthetic_collaboration_cleanup": "PASS",
+  "synthetic_sdk_signout": "PASS",
+  "claude_review": "Public script and contract review; no blocking findings; runtime executed by Codex"
+}
