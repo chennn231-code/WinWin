@@ -28,3 +28,5 @@ TypeScript 及 [74 項／6 檔相關回歸](local-validation.json)通過，涵�
 - 手機依[受邀者操作卡](../core-v3-database/IPHONE_SAFARI_RUN_CARD.md)及[完整矩陣](../core-v3-database/IPHONE_SAFARI_CHECKLIST.md)接續，開始前重查邀請期限
 
 [正式驗收入口](https://chennn231-code.github.io/WinWin/app/) · [展示版](https://chennn231-code.github.io/WinWin/)
+
+發布確認：GitHub Pages build／deploy 成功，完整 1,160 項／88 檔測試通過，展示與正式入口 HTTPS 200；正式入口實際引用的 CoreRoutes 分段檔含新原因說明。此為已發布來源檢查，不稱為登入後表單互動驗收，見[發布結果](publication-results.json)

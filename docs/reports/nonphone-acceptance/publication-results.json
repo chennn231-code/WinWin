@@ -1,0 +1,26 @@
+{
+  "result": "PASS",
+  "source_commit": "7afe5ec1aa5dd0be143c3bdbfde9791897e37ac8",
+  "pages_run": "https://github.com/chennn231-code/WinWin/actions/runs/53238977964",
+  "build": "success",
+  "deploy": "success",
+  "tests": 1160,
+  "test_files": 88,
+  "public_checks": [
+    {
+      "url": "https://chennn231-code.github.io/WinWin/",
+      "status": 200
+    },
+    {
+      "url": "https://chennn231-code.github.io/WinWin/app/",
+      "status": 200
+    },
+    {
+      "check": "Reviewed withdrawal visibility copy present in published formal CoreRoutes chunk",
+      "result": "PASS",
+      "scope": "Deployed source asset; not authenticated form interaction"
+    }
+  ],
+  "phone_acceptance": "DEFERRED",
+  "real_mail_cancel_reuse": "PENDING_USER_AVAILABILITY"
+}
