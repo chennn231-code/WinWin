@@ -29,5 +29,17 @@
       "session_not_found"
     ],
     "reused_link": "otp_expired"
+  },
+  "source_commit": "54aa1f661026a2fdc29dde37dbec9a8bafee2002",
+  "local_validation": {
+    "typescript": "PASS",
+    "relevant_tests": 19,
+    "test_files": 2,
+    "source_hash_manifest": "PASS"
+  },
+  "claude_review": {
+    "mode": "Public source and operation-card read-only review",
+    "blocking_findings_after_revision": 0,
+    "runtime_executor": "Codex"
   }
 }

@@ -1,7 +1,7 @@
 {
   "result": "PASS",
-  "application_commit": "616a27772dba384102585d7a3c000f075757e51d",
-  "pages_run": "https://github.com/chennn231-code/WinWin/actions/runs/53140757429",
+  "application_commit": "54aa1f661026a2fdc29dde37dbec9a8bafee2002",
+  "pages_run": "https://github.com/chennn231-code/WinWin/actions/runs/53237517496",
   "build": "success",
   "deploy": "success",
   "checks": [
@@ -37,7 +37,7 @@
   "recovery_session_revocation": "PASS_FOR_POST_RESET_SIGNOUT; CANCEL_WITHOUT_RESET_NOT_EXECUTED",
   "recovery_status_copy_browser_checks": [
     {
-      "check": "Published synthetic invalid recovery link shows 恢復連結尚未確認 and no new-password inputs",
+      "check": "Published synthetic invalid recovery link shows \u6062\u5fa9\u9023\u7d50\u5c1a\u672a\u78ba\u8a8d and no new-password inputs",
       "result": "PASS"
     },
     {
@@ -59,5 +59,16 @@
     "result": "PASS",
     "scope": "Public formal entry login and expanded test notice; anonymous one-mailbox password-reset/relogin scope displayed; no public signup"
   },
-  "device_observation_scope": "Partial mirrored iPhone Safari signed-in empty workspace; not comprehensive device acceptance"
+  "device_observation_scope": "Partial mirrored iPhone Safari signed-in empty workspace; not comprehensive device acceptance",
+  "ci_validation": {
+    "tests": 1160,
+    "test_files": 88,
+    "build": "success",
+    "deploy": "success"
+  },
+  "synthetic_cancel_reuse_functional": "PASS_AUTH_SDK_CORESESSION_DOM_ONLY",
+  "synthetic_cancel_reuse_report": "recovery-cancel-reuse-functional-results.json",
+  "phone_preparation": "SYNTHETIC_FIXTURE_READY_BY_API; DEVICE_EXECUTION_PENDING_USER_AVAILABILITY",
+  "phone_run_card": "../core-v3-database/IPHONE_SAFARI_RUN_CARD.md",
+  "latest_release_scope": "New manual functional acceptance script, anonymous result and phone operation card; no product UI behavior changes"
 }
