@@ -27,3 +27,5 @@
 後續可再延伸照顧需求、處理結果與其他低頻欄位；這輪未將空白開頭當作完成結果，也未加入醫療判斷選項
 
 [展示版](https://chennn231-code.github.io/WinWin/) · [正式入口](https://chennn231-code.github.io/WinWin/app/)
+
+發布完成：[Pages 流程](https://github.com/chennn231-code/WinWin/actions/runs/53241439251)建置與部署成功，完整 1,172 項／90 檔測試通過，展示與正式入口 HTTPS 200。公開展示表單已實際核對自訂來源保護，正式入口所引用的功能檔包含新捷徑與選項；本輪沒有以正式雲端登入操作表單，見[發布結果](publication-results.json)

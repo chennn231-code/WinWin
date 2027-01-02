@@ -1,0 +1,31 @@
+{
+  "result": "PASS",
+  "source_commit": "fb7dda42da71ecca49bfdb7067b6a6ad7e2e7ad1",
+  "pages_run": "https://github.com/chennn231-code/WinWin/actions/runs/53241439251",
+  "build": "success",
+  "deploy": "success",
+  "tests": 1172,
+  "test_files": 90,
+  "checks": [
+    {
+      "url": "https://chennn231-code.github.io/WinWin/",
+      "status": 200
+    },
+    {
+      "url": "https://chennn231-code.github.io/WinWin/app/",
+      "status": 200
+    },
+    {
+      "check": "Formal entry referenced CoreRoutes contains new choices and shortcut",
+      "scope": "Published asset, not authenticated UI",
+      "result": "PASS"
+    },
+    {
+      "check": "Public demo custom source preserved when another source option selected; explicit replacement offered; reload cleared synthetic input",
+      "scope": "Desktop browser actual published demo",
+      "result": "PASS"
+    }
+  ],
+  "formal_authenticated_ui": "NOT_PERFORMED_THIS_ROUND; synthetic component browser and public asset checks only",
+  "physical_iphone": "DEFERRED"
+}
