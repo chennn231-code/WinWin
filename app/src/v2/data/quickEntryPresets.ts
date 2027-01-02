@@ -9,9 +9,9 @@ export interface QuickEntryPreset {
 }
 export const QUICK_ENTRY_PRESETS: Record<'record'|'question'|'help',QuickEntryPreset[]> = {
   record:[
-    {id:'arrangement',label:'照顧安排有調整',kind:'ARRANGEMENT',content:'這次的照顧安排有調整，請一同確認。'},
-    {id:'change',label:'近況需要留意',kind:'OBSERVATION',content:'這次近況有變化，需要繼續留意。'},
-    {id:'handoff',label:'補充交接事項',kind:'ARRANGEMENT',content:'補充這次交接需要注意的事項。'}
+    {id:'arrangement',label:'照顧安排有調整',kind:'ARRANGEMENT',content:'安排有調整：'},
+    {id:'change',label:'近況需要留意',kind:'OBSERVATION',content:'今天的變化：'},
+    {id:'handoff',label:'補充交接事項',kind:'ARRANGEMENT',content:'交接時請留意：'}
   ],
   question:[
     {id:'meal-question',label:'確認用餐安排',kind:'QUESTION',content:'想確認這次用餐由誰準備，以及需要哪些協助？'},
@@ -33,3 +33,5 @@ export function applyQuickEntryPreset(current:NewUpdateInput,preset:QuickEntryPr
       temporalPattern:preset.assistance.recurrence==='DAILY' ? {recurrence:'DAILY' as const} : {recurrence:'ONE_TIME' as const,date:current.temporalPattern?.recurrence==='ONE_TIME'&&current.temporalPattern.date ? current.temporalPattern.date : (current.dueAt?.slice(0,10) || current.occurredDate)}}
     : {})};
 }
+
+export const incompleteRecordPreset=(body:string)=>QUICK_ENTRY_PRESETS.record.some(p=>p.content===body.trim());

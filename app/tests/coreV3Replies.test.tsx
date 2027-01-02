@@ -51,3 +51,12 @@ it('treats a malformed write receipt as uncertain so the same operation key can 
 it('hides the empty read-only form while leaving it mounted for later draft restoration',async()=>{
  await render(true);expect(host.querySelector('form')!.hidden).toBe(true);expect(input()).not.toBeNull();
 });
+
+
+it('does not misleadingly select a preset over custom text and appends only on request',async()=>{
+ await render();await type('自己的合成說明');await choose('這件事需要再確認');expect(input().value).toBe('自己的合成說明');expect(host.querySelector('select')!.value).toBe('');expect(host.textContent).toContain('已保留你寫的內容');
+ await act(async()=>[...host.querySelectorAll('button')].find(b=>b.textContent==='加在後面')!.click());expect(input().value).toBe('自己的合成說明\n這件事需要再確認');expect(document.activeElement).toBe(host.querySelector('select'));expect(run).not.toHaveBeenCalled();
+});
+it('keeps a long custom reply when appending would exceed the limit',async()=>{
+ await render();await type('字'.repeat(299));await choose('這件事需要再確認');await act(async()=>[...host.querySelectorAll('button')].find(b=>b.textContent==='加在後面')!.click());expect(input().value).toBe('字'.repeat(299));expect(host.textContent).toContain('超過 300 字');expect(run).not.toHaveBeenCalled();
+});

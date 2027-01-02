@@ -1,6 +1,7 @@
+import '../../components/choice-text-field.css';
 import { demoCareUpdateDefaults } from '../data/demoClock';
 import { recipientReminderMessage, SERVICE_PREVIEW_TIMES } from '../workload/serviceProtection';
-import { QUICK_ENTRY_PRESETS, applyQuickEntryPreset } from '../data/quickEntryPresets';
+import { QUICK_ENTRY_PRESETS, applyQuickEntryPreset, incompleteRecordPreset, type QuickEntryPreset } from '../data/quickEntryPresets';
 import { PURPOSE_EXPLANATION, DIRECT_PARTICIPANTS_EXPLANATION, UX_SHARING_SCOPE_LABELS } from '../data/uxCopy';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -53,6 +54,12 @@ export function PrototypeNewUpdatePage() {
     dueAt: suggestedDates.dueAt
   });
   const [form, setForm] = useState<NewUpdateInput>(initialForm);
+  const [pendingPreset,setPendingPreset]=useState<QuickEntryPreset|null>(null),[presetSettingsEdited,setPresetSettingsEdited]=useState(false);
+  const [pendingSource,setPendingSource]=useState<string|null>(null);
+  const focusChoice=(label:string)=>{if(typeof document!=='undefined')[...document.querySelectorAll<HTMLButtonElement>('.v2-quick-source-options button')].find(b=>b.textContent===label)?.focus();};
+  const applyPreset=(preset:QuickEntryPreset)=>{focusChoice(preset.label);setForm(current=>applyQuickEntryPreset(current,preset));setPendingPreset(null);setPresetSettingsEdited(false);setFieldErrors({});setError(null);};
+  const choosePreset=(preset:QuickEntryPreset)=>{const custom=form.content.trim()!==''&&!Object.values(QUICK_ENTRY_PRESETS).flat().some(item=>item.content===form.content);if(custom||presetSettingsEdited)setPendingPreset(preset);else applyPreset(preset);};
+  const chooseSource=(source:string)=>{if(form.source.trim()&&!SOURCE_CHOICES.some(item=>item===form.source))setPendingSource(source);else update('source',source);};
   const assigneeOptions = allowedUpdateAssignees(state, caseId, form.sharingScope).filter(option => option.participant.identityId !== form.actor.identityId || option.participant.membershipId !== form.actor.membershipId);
   const [draftTask, setDraftTask] = useState(task);
   const [context, setContext] = useState<CareUpdateFormContext>(() => ({
@@ -63,7 +70,7 @@ export function PrototypeNewUpdatePage() {
       || context.actor.membershipId !== activePath!.membership.id || context.purpose !== activePath!.grant.purpose));
   const restart = () => {
     const next = initialForm();
-    setForm(next); setDraftTask(task);
+    setForm(next); setDraftTask(task);setPendingPreset(null);setPendingSource(null);setPresetSettingsEdited(false);
     setContext({ accountId: state.currentAccountId, caseId, actor: next.actor, purpose: next.purpose });
     setError(null); setFieldErrors({});
   };
@@ -71,6 +78,9 @@ export function PrototypeNewUpdatePage() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const hint = (key: string) => fieldErrors[key] ? <span className="form-message error" id={`update-error-${key}`}>{fieldErrors[key]}</span> : null;
   const update = <K extends keyof NewUpdateInput>(key: K, value: NewUpdateInput[K]) => {
+    if(['kind','responsibilityKind','activityCategory'].includes(key)||key==='temporalPattern')setPresetSettingsEdited(true);
+    if(key==='source')setPendingSource(null);
+    setPendingPreset(null);
     setForm((current) => ({ ...current, [key]: value }));
     const changedKeys = key === 'temporalPattern' ? ['needDate', 'recurrence'] : key === 'careTime' ? ['daypart', 'careTime'] : [key];
     setFieldErrors((current) => Object.fromEntries(Object.entries(current).filter(([field]) => !changedKeys.includes(field))));
@@ -88,6 +98,7 @@ export function PrototypeNewUpdatePage() {
     if (!form.occurredTime) missing.occurredTime = '請填寫紀錄的發生時間';
     if (form.occurredDate && form.occurredTime && !validLocalDateTime(`${form.occurredDate}T${form.occurredTime}`)) missing.occurredDate = '請確認紀錄的日期與時間是否有效';
     if (!form.content.trim()) missing.content = '請填寫照顧紀錄內容';
+    else if(incompleteRecordPreset(form.content))missing.content='請在開頭後補充實際情況';
     if (!form.source.trim()) missing.source = '請填寫資訊來源';
     if (form.needsAction) {
       if (!form.responsibilityKind) missing.responsibilityKind = '請選擇責任類型';
@@ -131,16 +142,18 @@ export function PrototypeNewUpdatePage() {
         {task === 'record' && <label>類型<select value={form.kind} onChange={(event) => update('kind', event.target.value as NewUpdateInput['kind'])}><option value="OBSERVATION">觀察</option><option value="ARRANGEMENT">照顧安排</option><option value="QUESTION">問題</option></select></label>}
 
         <fieldset className="v2-quick-presets"><legend>{task === 'help' ? '先選一種常用協助' : '選擇常用內容，或直接輸入'}</legend>
-          <div className="v2-quick-source-options">{QUICK_ENTRY_PRESETS[task === 'help' ? 'help' : task === 'question' ? 'question' : 'record'].map(preset=><button type="button" className="secondary-button" key={preset.id} aria-pressed={form.content===preset.content} onClick={()=>{setForm(current=>applyQuickEntryPreset(current,preset));setFieldErrors({});setError(null);}}>{preset.label}</button>)}</div>
+          <div className="v2-quick-source-options">{QUICK_ENTRY_PRESETS[task === 'help' ? 'help' : task === 'question' ? 'question' : 'record'].map(preset=><button type="button" className="secondary-button" key={preset.id} onClick={()=>choosePreset(preset)}>{preset.label}</button>)}</div>
           <small>請選符合實際情況的內容，送出前都可以修改。已有自訂文字時不會被選項覆蓋。</small>
         </fieldset>
+        {pendingPreset&&<div className="text-choice-confirm"><p role="status">已保留你寫的內容與設定，要套用「{pendingPreset.label}」的類型與安排嗎？自訂文字會保留</p><div className="text-choice-options"><button className="secondary-button" type="button" onClick={()=>applyPreset(pendingPreset)}>套用選項設定</button><button className="secondary-button" type="button" onClick={()=>{focusChoice(pendingPreset.label);setPendingPreset(null);}}>保留原內容與設定</button></div></div>}
         <label>內容<textarea rows={3} name="content" aria-invalid={Boolean(fieldErrors.content)} aria-describedby={fieldErrors.content ? "update-error-content" : undefined} value={form.content} onChange={(event) => update('content', event.target.value)} placeholder={task === 'help' ? '例如：想請人幫忙聯絡下週的餐點安排' : '例如：今天沐浴時注意到左手臂有一小片泛紅，長輩表示沒有疼痛'} required />{hint("content")}</label>
         {form.needsAction && <label>邀請哪位展示成員幫忙<select name="assignee" aria-invalid={Boolean(fieldErrors.assignee)} aria-describedby={fieldErrors.assignee ? "update-error-assignee" : undefined} value={form.assignee ? `${form.assignee.identityId}|${form.assignee.membershipId}` : ''} onChange={(event) => { const matches = assigneeOptions.filter(({ participant }) => `${participant.identityId}|${participant.membershipId}` === event.target.value); if (matches.length > 1) throw new Error('MULTIPLE_EXACT_ASSIGNEE_OPTIONS'); const option = matches[0]; update('assignee', option?.participant); update('assigneeDisplayRole', option?.displayRole); }}><option value="">請選擇協助成員</option>{assigneeOptions.map((option) => <option value={`${option.participant.identityId}|${option.participant.membershipId}`} key={`${option.participant.identityId}|${option.participant.membershipId}`}>{option.displayName}（{DEMO_ROLE_LABELS[option.displayRole]}）</option>)}</select>{hint("assignee")}</label>}
         {form.needsAction && assigneeOptions.length === 0 && <p role="status">目前沒有可邀請的成員</p>}
         {task !== 'help' && <div className="v2-quick-source" role="group" aria-label="快速選擇資訊來源">
           <p>這些資訊從哪裡來？選擇符合實際情況的來源，也可以自行填寫</p>
-          <div className="v2-quick-source-options">{SOURCE_CHOICES.map((source) => <button className="secondary-button" type="button" key={source} aria-pressed={form.source === source} onClick={() => update('source', source)}>{source}</button>)}</div>
+          <div className="v2-quick-source-options">{SOURCE_CHOICES.map((source) => <button className="secondary-button" type="button" key={source} aria-pressed={form.source === source} onClick={() => chooseSource(source)}>{source}</button>)}</div>
         </div>}
+        {pendingSource&&<div className="text-choice-confirm"><p role="status">已保留你寫的來源，要改用「{pendingSource}」嗎？</p><div className="text-choice-options"><button className="secondary-button" type="button" onClick={()=>{focusChoice(pendingSource);update('source',pendingSource);}}>改用這個來源</button><button className="secondary-button" type="button" onClick={()=>{focusChoice(pendingSource);setPendingSource(null);}}>保留原來源</button></div></div>}
         <p className="v2-quick-help">目前來源：{form.source || '尚未選擇'}</p>
         <details className="v2-quick-details"><summary>其他來源或補充說明</summary>
         <label>來源<input name="source" aria-invalid={Boolean(fieldErrors.source)} aria-describedby={fieldErrors.source ? "update-error-source" : undefined} value={form.source} onChange={(event) => update('source', event.target.value)} placeholder="例如：家屬電話回報、日照服務觀察" required />{hint("source")}</label>

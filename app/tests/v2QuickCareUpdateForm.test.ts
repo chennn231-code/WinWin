@@ -60,7 +60,7 @@ function mount(query = '') {
   };
   render();
   return {
-    get state() { return state; }, get tree() { return tree; }, switchActor: () => { state = selectDemoActor(state, 'demo-case', recipient, 'DAY_CARE'); render(); }, get draft() { return hooks.values[0] as NewUpdateInput; }, addUpdate, field,
+    rerender:render, get state() { return state; }, get tree() { return tree; }, switchActor: () => { state = selectDemoActor(state, 'demo-case', recipient, 'DAY_CARE'); render(); }, get draft() { return hooks.values[0] as NewUpdateInput; }, addUpdate, field,
     click: (label: string) => { elements(tree).find(e => e.type === 'button' && text(e) === label)!.props.onClick!(); render(); },
     byName: (name: string) => elements(tree).find(e => e.props.name === name)!,
     change: (label: string, value: string) => { field(label).props.onChange!({ target: { value } }); render(); },
@@ -164,10 +164,10 @@ describe('choice-first care entry',()=>{
  });
  it('keeps custom words and an explicitly selected recipient when changing the request preset',()=>{
   const page=mount('task=help');page.change('內容','自訂的協助說明');page.change('邀請哪位展示成員幫忙',recipient.identityId+'|'+recipient.membershipId);page.click('單次外出陪同');
-  expect(page.draft.content).toBe('自訂的協助說明');expect(page.draft.assignee).toEqual(recipient);expect(page.draft.responsibilityKind).toBe('CARE_EXECUTION');expect(page.draft.activityCategory).toBe('OUTING_TRANSPORT');expect(page.addUpdate).not.toHaveBeenCalled();
+  expect(page.draft.content).toBe('自訂的協助說明');expect(page.draft.assignee).toEqual(recipient);expect(page.draft.responsibilityKind).toBeUndefined();page.click('套用選項設定');expect(page.draft.content).toBe('自訂的協助說明');expect(page.draft.responsibilityKind).toBe('CARE_EXECUTION');expect(page.draft.activityCategory).toBe('OUTING_TRANSPORT');expect(page.addUpdate).not.toHaveBeenCalled();
  });
  it('distinguishes daily assistance from a single occurrence and preserves an edited single date',()=>{
-  const page=mount('task=help');page.click('單次餐點協調');page.byName('needDate').props.onChange!({target:{value:'2026-09-20'}});page.click('單次外出陪同');expect(page.draft.temporalPattern).toEqual({recurrence:'ONE_TIME',date:'2026-09-20'});
+  const page=mount('task=help');page.click('單次餐點協調');page.byName('needDate').props.onChange!({target:{value:'2026-09-20'}});page.rerender();page.click('單次外出陪同');page.click('套用選項設定');expect(page.draft.temporalPattern).toEqual({recurrence:'ONE_TIME',date:'2026-09-20'});
   page.click('每天陪伴');expect(page.draft.temporalPattern).toEqual({recurrence:'DAILY'});expect(page.draft.activityCategory).toBe('COMPANIONSHIP');
  });
  it('prefills a prospective request source but still requires an explicit member',()=>{
@@ -191,4 +191,11 @@ it('returns the exact new action target and excludes the acting participant from
  expect(page.state.successActionId).toBe(action.id);
  expect(page.draft.responseRequestedBy).toBe('2026-09-21T17:00');
  expect(page.draft.dueAt).toBe('2026-09-22T17:00');
+});
+
+
+describe('protects explicit choices',()=>{
+ it('keeps a custom source until replacement is confirmed',()=>{const page=mount('task=record');page.change('來源','妹妹電話告知');page.click('家人告知');expect(page.draft.source).toBe('妹妹電話告知');page.click('保留原來源');expect(page.draft.source).toBe('妹妹電話告知');page.click('家人告知');page.click('改用這個來源');expect(page.draft.source).toBe('家人告知');expect(page.addUpdate).not.toHaveBeenCalled();});
+ it('does not submit an uncompleted record starter',()=>{const page=mount('task=record');page.click('近況需要留意');page.click('家人告知');page.submit();expect(page.addUpdate).not.toHaveBeenCalled();expect(text(page.tree)).toContain('請在開頭後補充實際情況');});
+ it('preserves manually selected assistance settings until the user confirms a preset',()=>{const page=mount('task=help');page.change('責任類型','COORDINATION');page.click('單次外出陪同');expect(page.draft.responsibilityKind).toBe('COORDINATION');expect(page.draft.content).toBe('');page.click('保留原內容與設定');expect(page.draft.responsibilityKind).toBe('COORDINATION');});
 });

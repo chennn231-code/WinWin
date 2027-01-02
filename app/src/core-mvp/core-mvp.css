@@ -164,3 +164,6 @@ body:has(.winwin-core) { background:#faf9f6; }
 .winwin-core .core-v2-invitation small { display:block; margin:.75rem 0; }
 
 .core-preserve-lines{white-space:pre-wrap;overflow-wrap:anywhere}
+
+.winwin-core .core-arrange-link { display:inline-flex; align-items:center; min-height:2.75rem; padding:.5rem 0; }
+.winwin-core .text-choice-options button { font-weight:400; border-radius:4px; }

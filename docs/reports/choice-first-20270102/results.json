@@ -1,0 +1,48 @@
+{
+  "scope": "Frontend workflow and choice improvements; no database or Auth policy changes",
+  "typescript": "PASS",
+  "full_tests": 1172,
+  "test_files": 90,
+  "demo_build": "PASS",
+  "browser": [
+    {
+      "scope": "Actual formal workspace components with synthetic read-only RPC fixture, not signed-in production",
+      "widths": [
+        390,
+        320
+      ],
+      "horizontal_overflow": false,
+      "source_choice_min_height_px": 44,
+      "final_shortcut_height_px": 44.046875,
+      "choice_font_weight": "400",
+      "observed": [
+        "Source choice fills only on click",
+        "Custom source remains until explicit replacement",
+        "Question shortcut selects source and focuses assignment heading",
+        "Assignee remains unselected"
+      ]
+    },
+    {
+      "scope": "Actual local demo entry with synthetic state",
+      "widths": [
+        390,
+        320
+      ],
+      "horizontal_overflow": false,
+      "observed": [
+        "Record preset fills a starter",
+        "Starter-only submission blocked with field error"
+      ]
+    }
+  ],
+  "claude_review": "Design discussion and public source review; visual checks performed by Codex",
+  "physical_iphone": "DEFERRED",
+  "real_mail": "NOT_USED",
+  "backend_changes": false,
+  "formal_build": "PASS",
+  "production_css_check": {
+    "scope": "Production global and CoreRoutes CSS loaded into synthetic component preview",
+    "choice_font_weight": "400",
+    "primary_font_weight": "650"
+  }
+}
