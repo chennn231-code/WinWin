@@ -17,14 +17,29 @@
 
 只實測上述兩個 RPC，不把它當成所有 RPC、Storage 或 Realtime 的逐項驗收。還原、搬移專案或改動平台設定後應重跑。測試會留下合成登入與稽核紀錄，不能稱為資料完全未變
 
+## 取消恢復與重用的獨立功能驗收
+
+`app/integration/cloudRecoveryCancel.local.mjs` 使用既有已確認合成帳號，在原 Supabase Auth 取得一次性恢復連結但不寄信，再以實際 SDK、CoreSession 與 callback helper 在 DOM 環境驗證：
+
+- 恢復狀態可設定密碼，但不呼叫密碼更新
+- 與取消按鈕相同的控制器方法執行後為未登入，本機 session 與恢復標記已清除
+- SDK 已移除 callback 網址中的憑證；canonical 路徑由測試程式自行設定，不當成正式畫面驗證
+- 原 refresh token 以明確的失效錯誤碼被拒，不把斷線或限流當成通過
+- 同一連結返回 `otp_expired` 且沒有新 tokens
+- 原合成密碼仍可登入；全程沒有呼叫受保護 repository
+
+結果見 [recovery-cancel-reuse-functional-results.json](recovery-cancel-reuse-functional-results.json)。SDK 登出及資源清理後才輸出 PASS。這不包含實際收信、正式頁面按鈕點擊或實體 Safari 操作，且會留下合成登入及稽核紀錄
+
 ## 發布與裝置範圍
 
 1,160 項既有測試、88 個測試檔與 TypeScript 驗證持續適用。新合成雲端測試結果見 recovery-boundary-results.json；目前已觀察 iPhone Safari 的一般登入工作區，但未完成個案操作、鍵盤操作等完整實機驗收
 
-首次註冊驗證信、非團隊信箱收信、只取消而不改密碼、同連結重用及完整手機操作仍不得列為全部通過。公開註冊持續暫停，請使用虛構資料
+首次註冊驗證信、非團隊信箱收信、真實信件的取消與同連結重用，以及完整手機操作仍不得列為全部通過。公開註冊持續暫停，請使用虛構資料
 
 正式入口：https://chennn231-code.github.io/WinWin/app/
 
 展示入口：https://chennn231-code.github.io/WinWin/
 
 第二輪最新結果以 synchronized-recovery-r2-results.json 為準；其他報告保留各自當時的範圍與歷史結果
+
+已備妥合成個案、兩個問題與待接受邀請；這是 API 準備，不能列為手機建立個案通過。實機操作請依 [受邀者單次操作卡](../core-v3-database/IPHONE_SAFARI_RUN_CARD.md)，本人方便後再寄一封新信並開始

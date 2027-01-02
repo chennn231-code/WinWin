@@ -1,0 +1,33 @@
+{
+  "result": "PASS",
+  "scope": "Actual selected Supabase Auth plus installed SDK, CoreSession and callback helpers in DOM test environment; no external email or real iPhone UI",
+  "checks": {
+    "recovery_form_ready": "PASS",
+    "protected_repository_reads": 0,
+    "cancel_to_signed_out": "PASS",
+    "persisted_session_and_recovery_marker_cleared": "PASS",
+    "sdk_removed_callback_credentials": "PASS",
+    "canonical_path_set_by_test_harness": true,
+    "cancelled_refresh_token_rejected": "PASS",
+    "same_one_time_link_rejected_without_new_tokens": "PASS",
+    "original_synthetic_password_still_works": "PASS"
+  },
+  "real_user_account_used": false,
+  "email_sent": false,
+  "password_update_called": false,
+  "device_ui_acceptance": "NOT_PERFORMED",
+  "synthetic_sdk_signout": "PASS",
+  "scope_limits": [
+    "No real email delivery or link click acceptance",
+    "No rendered CoreRoutes button interaction",
+    "No physical iPhone Safari acceptance",
+    "Synthetic login and audit records created"
+  ],
+  "rejection_codes": {
+    "refresh": [
+      "refresh_token_not_found",
+      "session_not_found"
+    ],
+    "reused_link": "otp_expired"
+  }
+}
